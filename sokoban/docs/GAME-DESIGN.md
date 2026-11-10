@@ -110,6 +110,23 @@ Hening rewards attention, not grinding. There are no coins, no stars, no streaks
 
 ---
 
+### 4.3 The young towers (Microban and Mas Microban)
+
+Two more towers stand behind the Halaman, reached by the bridges **Jembatan Benih** and **Jembatan Tunas** (`ART-DIRECTION.md` §13.13). They hold David W. Skinner's two beginner sets, credited in the game, the README and `CREDITS.md`.
+
+| | Menara Benih | Menara Tunas |
+|---|---|---|
+| Rooms | Microban 1–155, in the author's order | Mas Microban 1–135, in the author's order |
+| Stones | 11 (10 × 15 rooms, 1 × 5) | 9 × 15 rooms |
+| HUD place line | `BENIH · BATU 03 · RUANG 037` | `TUNAS · BATU 03 · RUANG 037` |
+
+- **Open from the start.** Both towers are a place to begin; nothing in Menara Hening has to be solved first, and nothing here unlocks Menara Hening.
+- **Inside a stone,** rooms open in order. **The next stone opens when 10 of a stone's 15 rooms are solved,** so one hard room never blocks the way.
+- **Rewards:** a stone's rim lights when all its rooms are solved; the top opens when the whole set is solved. Records per room and per mode as everywhere; Batu Catatan gets the tabs *Hening · Benih · Tunas*.
+- Modes, themes, the helper and Mimpi work here as in Menara Hening. Mimpi may dream any room the player has seen, in any tower.
+- The ending (§8) stays Menara Hening's.
+- **Each base stone is a small courtyard** (`ART-DIRECTION.md` §13.14): its own **Kolam kecil** (the same preferences), the **Kebun** where every solved room grows a plant (gold for a *jejak emas*: pushes ≤ the stored solution's), **Ruang hari ini** (one open, unsolved room per day, one press away), and the **Prasasti** with the credits and this tower's records.
+
 ## 5. Modes
 
 The mode is chosen at the Gerbang Menara each time the player goes up (the last choice is pre-selected).
@@ -163,7 +180,7 @@ Number keys 1–5 walk to the places in this order. Idle for 20 s starts Mimpi (
 A round stone platform rises along the axis of the floating stones, through their openings; each stone settles a little as it passes (`ART-DIRECTION.md` §13.4). 3.2 s per floor. Going down to the courtyard is the same ride in reverse. Any key skips the ride.
 
 ### 7.4 Lantai (floor = room choice)
-The floor stone with ten niches on its rim. ← / → (or tap) moves between niches; Enter enters; ↑ / ↓ rides the elevator to the floor above or below (only to floors that are open); Esc goes down to the courtyard. Niche states: locked, open, solved, current (`ART-DIRECTION.md` §13.5). A small caption under the current niche shows the room number and, if solved, the best moves and pushes for the current mode.
+The floor stone with ten niches on its rim. ← / → (or tap) moves between niches; Enter enters; ↑ / ↓ rides the elevator to the floor above or below (only to floors that are open); Esc goes down to the courtyard. Niche states: locked, open, solved, current (`ART-DIRECTION.md` §13.5). When the current niche's room is open, a small card shows its layout so the player can choose before entering (*Pratinjau ruang*, `ART-DIRECTION.md` §13.5). A small caption under the current niche shows the room number and, if solved, the best moves and pushes for the current mode.
 
 ### 7.5 Ruang (play)
 Exactly the reference scene: arrival through the torii gate, play, bow, departure through the gate, results.
@@ -197,6 +214,7 @@ A stele card: for each floor, ten rows: room, best moves, best pushes, and in Du
 | Suara | master, ambience, nada (sliders) | 80 / 60 / 80 |
 | Gerak halus | on / off (reduced motion) | follows the system setting |
 | Petunjuk tombol | show the hint line in rooms | on |
+| Pratinjau ruang | show the layout of the current room on the floors | on |
 
 ### 7.11 Jeda (pause)
 `ART-DIRECTION.md` §13.8: *lanjutkan · ulangi ruang · kembali ke menara · suara*.

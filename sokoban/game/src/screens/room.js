@@ -18,6 +18,8 @@ import { parseLevel, DIR_NAMES } from '../core/level.js';
 import { createGame } from '../core/game.js';
 import { findPath } from '../core/path.js';
 import { rooms, solutions } from '../data/rooms.js';
+import { room as setsRoom, normalizeTower } from '../data/sets.js';
+import { getSolution } from '../data/solutions.js';
 import { mulberry32, lerp, smooth, easeInOutSine, clamp } from '../render/math.js';
 import { cellX, cellZ } from '../render/board.js';
 import { view, screenToGrid, rotateView as rotateCamera, fitCamera } from '../render/camera.js';
@@ -28,7 +30,7 @@ import { createRoomWorld } from '../world/room-world.js';
 import { disposeTowerWorld } from '../world/tower-world.js';
 import { LOOK_AFTER, MEDITATE_AFTER } from '../world/wanderer.js';
 import { getSettings } from '../state/settings.js';
-import { getProgress, recordSolve, openRoom, isFloorLit, markFloorLit, saveProgress } from '../state/progress.js';
+import { getProgress, recordSolve, openRoom, isFloorLit, markFloorLit, saveProgress, stoneOf, isStoneLit, markStoneLit } from '../state/progress.js';
 import { getSessionMode, setSessionMode } from '../state/mode.js';
 import { getGarden, updateSlot, recordGardenSolve } from '../state/garden.js';
 import { openHelper, isHelperActive, update as updateHelper } from '../dev/solution-view.js';
@@ -48,8 +50,14 @@ let router = null;
 
 /** Set by `setPaused(true)` from the pause overlay; every input handler below ignores input while it's on. */
 let paused = false;
+let speedMultiplier = 1;
+
+export function setSpeed(mult) {
+  speedMultiplier = mult;
+}
 
 let roomNumber = 1;
+let currentTower = null;
 let themeId = 'lentera';
 let level = null;
 let game = null;
@@ -141,6 +149,10 @@ function updateHud() {
   if (!hud) return;
   if (gardenParams) {
     hud.setPlace(`TAMAN ${two(gardenParams.slot + 1)}`);
+  } else if (currentTower === 'benih' || currentTower === 'tunas') {
+    const towerName = currentTower.toUpperCase();
+    const stone = Math.ceil(roomNumber / 15);
+    hud.setPlace(`${towerName} · BATU ${two(stone)} · RUANG ${String(roomNumber).padStart(3, '0')}`);
   } else {
     const place = ((roomNumber - 1) % 10) + 1;
     const floor = Math.ceil(roomNumber / 10);
@@ -155,7 +167,12 @@ function updateHud() {
   });
 }
 
-function findRoomData(number) {
+function findRoomData(number, tower = null) {
+  const t = normalizeTower(tower);
+  if (t === 'benih' || t === 'tunas') {
+    const r = setsRoom(t, number);
+    if (r) return r;
+  }
   return rooms.find((r) => r.number === number) ?? rooms[0];
 }
 
@@ -165,17 +182,18 @@ function findRoomData(number) {
  * Loads a room's data, world and game state. Used by `enter()` and by the
  * QA hooks (`room(n)`, `level(i)`, `setTheme`) to switch rooms in place.
  * @param {number} number Room number (1-based)
- * @param {{ seed?: number, mood?: number, intro?: boolean }} [opts]
+ * @param {{ seed?: number, mood?: number, intro?: boolean, rows?: string[], tower?: string, speed?: number }} [opts]
  */
-function loadRoom(number, { seed, mood, intro = true, rows } = {}) {
+function loadRoom(number, { seed, mood, intro = true, rows, tower, speed } = {}) {
   generation += 1;
   if (world) world.dispose();
 
   roomNumber = number;
+  currentTower = tower !== undefined ? (tower ? normalizeTower(tower) : null) : null;
   if (gardenParams) {
     level = parseLevel(rows ?? gardenParams.rows);
   } else {
-    const data = findRoomData(number);
+    const data = findRoomData(number, currentTower);
     level = parseLevel(data.rows);
   }
   game = createGame(level);
@@ -184,6 +202,17 @@ function loadRoom(number, { seed, mood, intro = true, rows } = {}) {
 
   const seedValue = seed ?? number;
   world = createRoomWorld({ canvas, level, theme, rand: mulberry32(seedValue) });
+  if (currentTower === 'benih' || currentTower === 'tunas') {
+    if (world.decor?.stranger) {
+      world.decor.stranger.root?.removeFromParent();
+      world.decor.stranger = null;
+    }
+    if (world.decor?.crows?.length > 1) {
+      for (const extraCrow of world.decor.crows.splice(1)) {
+        extraCrow.root?.removeFromParent();
+      }
+    }
+  }
   wanderer = world.wanderer;
 
   queue = [];
@@ -195,9 +224,21 @@ function loadRoom(number, { seed, mood, intro = true, rows } = {}) {
   demoState = { kind: null, p: 0, step: 0 };
   arrival = { reachedStart: true, teleported: false };
   paused = false;
+  speedMultiplier = speed ?? speedMultiplier;
 
-  const place = ((number - 1) % 10) + 1;
-  const moodPosition = mood != null ? mood : (place - 1) / 3;
+  let defaultMood;
+  if (currentTower === 'benih') {
+    const idx = (number - 1) % 15;
+    const span = number > 150 ? 4 : 14;
+    defaultMood = 1.5 * (idx / Math.max(1, span));
+  } else if (currentTower === 'tunas') {
+    const idx = (number - 1) % 15;
+    defaultMood = 2.0 + 1.0 * (idx / 14);
+  } else {
+    const place = ((number - 1) % 10) + 1;
+    defaultMood = (place - 1) / 3;
+  }
+  const moodPosition = mood != null ? mood : defaultMood;
   setMoodPosition(moodPosition, true);
 
   const gate = gardenParams ? null : world.decor?.gate;
@@ -324,6 +365,15 @@ function finishMove(m) {
   }
   updateHud();
   if (game.state.solved) win();
+}
+
+function finishRewind(m) {
+  wanderer.move = null;
+  if (!m.rewound) return;
+  for (const { objIndex, to } of m.rewound) {
+    const obj = world.objects[objIndex];
+    if (obj) obj.setLit(isTargetAt(to.r, to.c));
+  }
 }
 
 // --- undo / restart -----------------------------------------------------
@@ -476,6 +526,38 @@ function win() {
     } else if (gardenParams.main) {
       recordGardenSolve(gardenParams.slot, { steps: game.state.steps, pushes: game.state.pushes });
     }
+  } else if (currentTower === 'benih' || currentTower === 'tunas') {
+    const p = getProgress();
+    const steps = game.state.steps;
+    const pushes = game.state.pushes;
+    const stone = stoneOf(roomNumber, currentTower);
+
+    if (isAssistedAttempt) {
+      if (!p.towers[currentTower].assisted) p.towers[currentTower].assisted = [];
+      if (!p.towers[currentTower].assisted.includes(roomNumber)) p.towers[currentTower].assisted.push(roomNumber);
+      openRoom(p, { tower: currentTower, n: roomNumber });
+      saveProgress();
+      isRecord = false;
+    } else {
+      if (roomMode === 'dupa') {
+        const prevDupa = p.towers[currentTower].solved[String(roomNumber)]?.dupa;
+        const prev = prevDupa ? { ...prevDupa } : undefined;
+        recordSolve(p, { tower: currentTower, n: roomNumber }, 'dupa', { steps, pushes, timeMs: elapsedMs });
+        isRecord = !!prev && (steps < prev.steps || pushes < prev.pushes || elapsedMs < prev.timeMs);
+      } else {
+        const prevBebas = p.towers[currentTower].solved[String(roomNumber)]?.bebas;
+        const prev = prevBebas ? { ...prevBebas } : undefined;
+        recordSolve(p, { tower: currentTower, n: roomNumber }, 'bebas', { steps, pushes });
+        isRecord = !!prev && (steps < prev.steps || pushes < prev.pushes);
+      }
+      openRoom(p, { tower: currentTower, n: roomNumber });
+      if (isStoneLit(p, stone, currentTower) && !p.towers[currentTower].stonesLit.includes(stone)) {
+        markStoneLit(p, stone, currentTower);
+        newlyLitFloor = stone;
+      }
+      p.towers[currentTower].lastRoom = roomNumber;
+      saveProgress();
+    }
   } else {
     const floorNumber = Math.ceil(roomNumber / 10);
     const p = getProgress();
@@ -513,6 +595,7 @@ function win() {
 
   phase = 'departing';
   queue = [];
+  actor = { ...game.state.player };
   const token = generation;
   setTimeout(() => {
     if (token !== generation) return;
@@ -543,6 +626,7 @@ function showResults({ isRecord, newlyLitFloor, elapsedMs }) {
   phase = 'results';
   const payload = {
     room: roomNumber,
+    tower: currentTower ?? 'hening',
     steps: game.state.steps,
     pushes: game.state.pushes,
     isRecord,
@@ -721,12 +805,15 @@ export function enter(ctx, params = {}) {
     hud?.setDupaVisible?.(false);
   }
 
+  currentTower = params.tower ? normalizeTower(params.tower) : null;
   hud.setVisible({ title: true, tools: true, counters: true, hint: getSettings().hints });
-  loadRoom(params.room ?? 1, { seed: params.seed, mood: params.mood, intro: !gardenParams });
+  loadRoom(params.room ?? 1, { seed: params.seed, mood: params.mood, intro: !gardenParams, tower: currentTower });
 }
 
 export function exit() {
   generation += 1;
+  speedMultiplier = 1;
+  currentTower = null;
   timeoutCard?.dispose();
   timeoutCard = null;
   timeoutChoices = null;
@@ -757,12 +844,12 @@ export function update(dt, t) {
     updateHelper(dt);
   }
 
-  if (scriptWait > 0) scriptWait -= dt;
+  if (scriptWait > 0) scriptWait -= dt * speedMultiplier;
   else if (!wanderer.move && script.length) runScript();
 
   const m = wanderer.move;
   if (m && !m.demo) {
-    m.p = Math.min(1, m.p + dt / (m.dur ?? DURATION[m.kind]));
+    m.p = Math.min(1, m.p + (dt * speedMultiplier) / (m.dur ?? DURATION[m.kind]));
     const e = m.kind === 'push' ? smooth(m.p) : easeInOutSine(m.p);
     wanderer.root.position.x = lerp(cellX(m.from.c), cellX(m.to.c), e);
     wanderer.root.position.z = lerp(cellZ(m.from.r), cellZ(m.to.r), e);
@@ -780,7 +867,8 @@ export function update(dt, t) {
       }
     }
     if (m.p >= 1) {
-      if (m.kind === 'rewind' || m.scripted) wanderer.move = null;
+      if (m.kind === 'rewind') finishRewind(m);
+      else if (m.scripted) wanderer.move = null;
       else finishMove(m);
       const next = queue.shift();
       if (next?.undo) undo();
@@ -1014,7 +1102,7 @@ export function freezeTime(on) {
 
 /** Plays the stored solution at full speed (never fails; falls back to `arrange`). */
 export function solve() {
-  const sol = solutions[String(roomNumber)];
+  const sol = getSolution(roomNumber, currentTower) || solutions[String(roomNumber)];
   if (!sol || !sol.lurd) {
     arrange(Infinity);
     return;
@@ -1051,19 +1139,43 @@ export function getState() {
   };
 }
 
-/** Opens room `n` (1-50) directly, or reloads the current room with a new seed/mood. */
-export function room(n, opts = {}) {
-  loadRoom(n, { ...opts, intro: opts.intro ?? false });
+/** Opens room `n` directly (or `room('benih', n)` / `room('tunas', n)`), or reloads the current room. */
+export function room(towerOrNumber, nOrOpts = {}, maybeOpts = {}) {
+  let tower = null;
+  let n = towerOrNumber;
+  let opts = nOrOpts;
+
+  if (towerOrNumber && typeof towerOrNumber === 'object') {
+    tower = normalizeTower(towerOrNumber.tower);
+    n = towerOrNumber.n ?? towerOrNumber.room ?? towerOrNumber.number ?? 1;
+    opts = towerOrNumber;
+  } else if (typeof towerOrNumber === 'string') {
+    tower = normalizeTower(towerOrNumber);
+    n = nOrOpts;
+    opts = maybeOpts;
+  } else if (typeof nOrOpts === 'string') {
+    tower = normalizeTower(nOrOpts);
+    opts = maybeOpts;
+  }
+
+  currentTower = tower;
+  loadRoom(n, { ...opts, tower, intro: opts.intro ?? false });
 }
 
 export function inspect() {
   return {
     room: roomNumber,
+    tower: currentTower,
     phase,
     arrival,
     mode: roomMode,
     dupaLeft: dupaRemainingMs,
-    ...world.inspect(),
+    wandererPos: wanderer ? { x: wanderer.root.position.x, y: wanderer.root.position.y, z: wanderer.root.position.z } : null,
+    walking: !!wanderer?.move,
+    gateOpen: (world?.decor?.gate?.target ?? 0) > 0,
+    solved: game ? game.state.solved : false,
+    player: game ? { ...game.state.player } : null,
+    ...(world?.inspect?.() ?? {}),
   };
 }
 
@@ -1085,7 +1197,13 @@ function onDupaTimeout() {
   );
   const items = [
     { label: 'ulangi', run: () => { timeoutCard?.dispose(); timeoutCard = null; timeoutChoices = null; restart(); } },
-    { label: 'kembali ke menara', run: () => { timeoutCard?.dispose(); timeoutCard = null; timeoutChoices = null; router.goto('floor', { floor: Math.ceil(roomNumber / 10), room: roomNumber }); } },
+    { label: 'kembali ke menara', run: () => {
+      timeoutCard?.dispose();
+      timeoutCard = null;
+      timeoutChoices = null;
+      const stone = stoneOf(roomNumber, currentTower);
+      router.goto('floor', { tower: currentTower ?? 'hening', floor: stone, room: roomNumber });
+    } },
   ];
   const choices = createChoices(items);
   timeoutChoices = choices;
@@ -1096,6 +1214,7 @@ export function triggerHelper() {
   if (phase !== 'playing') return;
   openHelper({
     roomNumber,
+    tower: currentTower ?? 'hening',
     level,
     game,
     wanderer,

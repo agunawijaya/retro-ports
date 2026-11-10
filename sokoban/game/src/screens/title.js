@@ -22,11 +22,28 @@ const startVeil = () => document.getElementById('start');
 
 /** The tower as it stands outside: every level in place, nothing in focus. */
 export function showWholeTower(w) {
+  w.tower.setActiveStone(null);
   w.tower.setFocusFloor(null);
   for (let k = 0; k <= 6; k++) w.tower.setLevelPresence(k, 1);
   for (let k = 0; k < 6; k++) for (let s = 0; s < 4; s++) w.tower.setBandFold(k, s, 0);
   w.tower.setPlatformLevel(0);
   w.hover.visible = false;
+
+  if (w.towerBenih) {
+    w.towerBenih.setActiveStone(null);
+    w.towerBenih.setTitleMode?.(false);
+    w.towerBenih.setFocusFloor(null);
+    for (let k = 0; k <= 12; k++) w.towerBenih.setLevelPresence(k, 1);
+    w.towerBenih.setPlatformLevel(0);
+  }
+  if (w.towerTunas) {
+    w.towerTunas.setActiveStone(null);
+    w.towerTunas.setTitleMode?.(false);
+    w.towerTunas.setFocusFloor(null);
+    for (let k = 0; k <= 10; k++) w.towerTunas.setLevelPresence(k, 1);
+    w.towerTunas.setPlatformLevel(0);
+  }
+  w.courtyard?.setTitleMode?.(true);
 }
 
 export function enter(c) {
@@ -35,6 +52,9 @@ export function enter(c) {
   world = getTowerWorld(ctx.canvas);
   world.setProgress(getProgress());
   showWholeTower(world);
+  world.towerBenih?.setTitleMode?.(true);
+  world.towerTunas?.setTitleMode?.(true);
+  world.courtyard?.setTitleMode?.(true);
   setMoodPosition(0, true);
   world.setView(titleView());
 
@@ -79,6 +99,8 @@ export function resize() {
 }
 
 export function exit() {
+  world?.towerBenih?.setTitleMode?.(false);
+  world?.towerTunas?.setTitleMode?.(false);
   // Left without the first gesture (the path back, a test): the words go too.
   if (!started) ctx.hud.hideStart();
   // The words keep their place while the veil fades (1.4 s), then step back.

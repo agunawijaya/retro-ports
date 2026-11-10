@@ -364,6 +364,63 @@ describe('room.js', () => {
     expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ steps: 0 }));
   });
 
+  it('undo puts lantern out when rewound off a target, and lights it when rewound onto a target', () => {
+    room.enter(ctx, { room: 4 });
+    const obj = world().objects[0];
+
+    // Push onto target 0 -> lit
+    room.screenMove(SCREEN.right);
+    advance(0.5);
+    expect(obj.isLit).toBe(true);
+    expect(obj.setLit).toHaveBeenLastCalledWith(true);
+    expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ lit: 1 }));
+
+    // Undo: rewind starts; light changes when object arrives, not before
+    room.undo();
+    advance(0.1);
+    expect(obj.isLit).toBe(true);
+    advance(0.15); // rewind finishes landing off-target
+    expect(obj.isLit).toBe(false);
+    expect(obj.setLit).toHaveBeenLastCalledWith(false);
+    expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ lit: 0, steps: 0, pushes: 0 }));
+
+    // Push through: onto target 0, onto target 1, then off target 1 onto plain floor -> unlit
+    room.screenMove(SCREEN.right); // onto target 0
+    advance(0.5);
+    room.screenMove(SCREEN.right); // onto target 1
+    advance(0.5);
+    room.screenMove(SCREEN.right); // off target 1 onto floor
+    advance(0.5);
+    expect(obj.isLit).toBe(false);
+    expect(obj.setLit).toHaveBeenLastCalledWith(false);
+    expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ lit: 0 }));
+
+    // Undo push off target: rewind lands back on target 1 -> lit again
+    room.undo();
+    advance(0.1);
+    expect(obj.isLit).toBe(false);
+    advance(0.15); // rewind finishes
+    expect(obj.isLit).toBe(true);
+    expect(obj.setLit).toHaveBeenLastCalledWith(true);
+    expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ lit: 1 }));
+  });
+
+  it('queues an undo requested mid-push and updates lantern light when rewind finishes', () => {
+    room.enter(ctx, { room: 4 });
+    const obj = world().objects[0];
+
+    room.screenMove(SCREEN.right); // push onto target in flight
+    room.undo(); // queued during push
+    advance(0.45); // push lands, sets lit, then queued undo triggers rewind
+    expect(obj.isLit).toBe(true);
+    expect(sound.rewind).toHaveBeenCalledOnce();
+
+    advance(0.25); // rewind runs to the end, object lands back off-target
+    expect(obj.isLit).toBe(false);
+    expect(obj.setLit).toHaveBeenLastCalledWith(false);
+    expect(hud.setCounters).toHaveBeenLastCalledWith(expect.objectContaining({ lit: 0, steps: 0, pushes: 0 }));
+  });
+
   it('restarts as one snap with a white ripple, and undo of a restart snaps back', () => {
     room.enter(ctx, { room: 3 });
     room.screenMove(SCREEN.right);
@@ -397,6 +454,7 @@ describe('room.js', () => {
 
     vi.advanceTimersByTime(2300 - 650);
     expect(router.open).toHaveBeenCalledWith('results', {
+      tower: 'hening',
       room: 2,
       steps: 1,
       pushes: 1,

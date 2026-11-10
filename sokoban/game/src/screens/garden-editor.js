@@ -644,6 +644,8 @@ export function exit() {
   hoverMesh = null;
   islandGroup = null;
   popMeshes.clear();
+  board.rows = 0;
+  board.cols = 0;
   ctx = null;
 }
 

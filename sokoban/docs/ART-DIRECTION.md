@@ -629,6 +629,13 @@ Seven stones, bottom to top, all on one vertical axis (the **axis**), with open 
 
 **Balance.** Each floor stone sits 0.42 off the axis, the offset direction turning 36° per floor (Lantai I at 0°, II at 36°…). The offset is measured from the axis, never added up, so every opening still clears the platform (1.45 − 0.42 = 1.03 > 0.8) and the platform rises straight. Lantai V, the smallest stone, uses opening 1.3 and offset 0.3 (clearance 1.0) so its niches are not crowded. *(0.22 / r 1.2 in the first build; raised 2026-11-03 so the lean is visible.)* Seen from the courtyard, the stack leans a little this way and that, and sky shows through the openings. The capstone sits **beside** the axis, its centre 2.3 from it toward 180° (screen-back at the default camera), so the platform can rise next to it (§13.12).
 
+**The accordion (decision 2026-11-03, owner).** The pitch of 2.4 in the table is the **resting** stack, used on the title and the ending, where the whole tower is seen as one shape. Everywhere the player navigates (the courtyard and the five floors), the stack opens like an accordion above the **active stone** so nothing covers it:
+
+- Every stone above the active one is lifted by the same amount `GAP`, so there is one tall opening of sky directly above the active stone; the stones below it and the stones above the opening keep the resting pitch of 2.4 between them (they read as compact).
+- `GAP` is chosen per camera framing, not by eye: at the screen's default camera for that stone (rooms' isometric camera, §3), the active stone and everything standing on it are fully visible, and only the underside of the stone above shows across the **top 10–15 % of the screen** as a sign that more floors follow. Start at `GAP = 4.6` (top-to-top 7.0) and tune; record the value, and one per aspect ratio if portrait phones need more.
+- The courtyard counts as a stone: in the courtyard, Lantai I and everything above are lifted.
+- Nothing else changes: radii, openings, offsets, breathing, rims of light.
+
 **Breathing.** Each stone bobs ±0.025 over 8 s and tilts ±0.4°, phase 0.7 s × floor; the capstone half as much. Off with reduced motion. The wanderer and everything on a stone move with it.
 
 **Rim of light.** A floor with all ten rooms solved gets a thin glowing ring along its rim (torus, tube 0.03, just under the rim's widest point, glow role at `glowAmt 0.6` in the mood glow). From the courtyard and the title it reads as a lit ring floating in the stack; five rings = the tower complete.
@@ -637,7 +644,7 @@ Seven stones, bottom to top, all on one vertical axis (the **axis**), with open 
 
 ### 13.3 Lobby — the courtyard (Halaman)
 
-The courtyard stone's top (§13.2) on a 9 × 9 walk grid centred on the axis. Walkable: cells whose centre lies within 4.2 of the axis, except the opening (the centre cell and its four neighbours, where the platform rests). The grid is not drawn; the hover tile is the room's. The wanderer walks; there is no menu.
+The courtyard stone's top (§13.2) on a 9 × 9 walk grid centred on the axis. Walkable: cells whose centre lies within 4.2 of the axis, except the opening (the centre cell and its four neighbours, where the platform rests). A very faint grid is drawn on the walkable cells only (lines 0.014 wide in the raked rings' colour, stopping short of the recess and the rim; owner's request 2026-11-05); the hover tile is the room's. The wanderer walks; there is no menu.
 
 Cells are `(r, c)`, rows back to front, columns left to right at the default camera; the activation tile is the cell in front of each place.
 
@@ -650,6 +657,8 @@ Cells are `(r, c)`, rows back to front, columns left to right at the default cam
 | **Jalan Setapak** | off the west rim at (5, 0) | five stepping stones descending into the cloud, each floating free, smaller as they go | Leave (to the title) |
 
 - Walking onto a place's activation tile shows its name in a small serif caption above it (fade 0.3 s). Enter (or a second tap) uses it. `1`–`5` walk there automatically.
+- **Places you can walk around** (owner, 2026-11-08): **Kolam** and **Batu Catatan** here, and **Kolam kecil** and **Prasasti** on the young towers' base stones, have no single front tile. Every walkable cell next to the place (its four side neighbours of each cell it covers) is an activation tile; standing on any of them shows the caption, and the wanderer turns to face the place. A key (`2`, `5`, …) or a tap on the place walks to the **nearest** such cell. The torii (Gerbang) and the bridges keep one tile, because they are passages.
+- **Bridges start at the rim** (owner, 2026-11-08): a bridge's activation tile (Jalan Setapak, Jembatan Benih, Jembatan Tunas, and each base stone's Jembatan ke Halaman) is the walkable cell **on the rim, nearest the bridge's first stepping stone**, and the wanderer arriving over a bridge lands on that same cell. He sets off from, and arrives at, the edge of the plate, never from its middle.
 - The figure in black is **not** in the courtyard: he sits on the capstone, visible far above. One or two crows use the courtyard's perches (the stele, the torii, the pavilion roof).
 - Idle in the courtyard for 20 s starts the dream (§13.9).
 
@@ -657,6 +666,7 @@ Cells are `(r, c)`, rows back to front, columns left to right at the default cam
 
 - The round stone platform (cylinder r 0.8, h 0.15, `cap` top, `stone` side) rests in the courtyard stone's recess and rises **along the axis, through the openings**.
 - 3.2 s per floor, `easeInOutSine`. The camera rises with it, keeping the platform at screen centre; the stones pass around it like rings.
+- **The gap travels with the platform** (the accordion, §13.2). The platform rides the resting distances (2.4 per floor). Going **up** from stone *a* to stone *b*: each stone between them (a+1 … b) comes **down** by `GAP` while the platform passes through its opening, closing up onto the stack below it, so when the platform arrives the opening of sky sits above *b*. Going **down**: each stone the platform leaves (b+1 … a) rises by `GAP` as the platform passes out of it. Each stone moves over the time the platform takes to cross one pitch, `easeInOutSine`, in step with its settle (below), so the stack visibly opens and closes like an accordion around the ride. The stones above *b* stay where they are.
 - **The stones settle.** As the platform passes through a stone, that stone acknowledges it: it turns 4° about the axis and dips 3 cm, then returns over 1.6 s with a soft overshoot, and a quiet stone knock sounds (bandpass noise 180 Hz, Q 3, 0.2 s, plus a 70 Hz thump at a third of the level). This replaces v1.1's rotating arch bands and sliding stairs. **Purely visual** — nothing here affects play.
 - Arrival: the platform stops level with the floor's top with a 2 cm overshoot (spring), a low bell (D3, quiet). Going down is the same ride reversed. Any key skips to the arrival.
 
@@ -683,6 +693,8 @@ Cells are `(r, c)`, rows back to front, columns left to right at the default cam
 
 - Rooms open in order. A solved floor lights its **rim of light** (§13.2).
 - The mood of a floor stone = the mood of its next unsolved room (§5.3); a fully solved floor shows Malam with every niche lit.
+
+- **Room preview (decision 2026-11-06, owner).** When a niche is current and its room is open (or solved), a small veiled card beside the niche caption shows the room's layout, in every tower: a flat schematic drawn on a canvas in the current mood's palette — walls in the `cap` tint, floor in `floorA`/`floorB`, targets as thin rings in the mood glow, objects as small hexagons in the theme's unlit object colour, the start as a dot in the wanderer's robe colour — scaled to fit 160 × 160 px (120 on phones), with a 1 px `ink` 20 % frame and the card's breathing fade-in (0.3 s). Locked rooms show no preview. Off when *Pratinjau ruang* is off (GAME-DESIGN §7.10).
 
 ### 13.6 Room
 
@@ -732,6 +744,73 @@ As in the reference: last light, 0.65 s pause, bow + finale sound + petals, the 
 - Slow fade to the Fajar sky, the word "Hening", then the courtyard. Skippable at any point.
 
 ---
+
+### 13.13 The young towers — Menara Benih and Menara Tunas
+
+*Decision 2026-11-05 (owner + architect). Two more towers for David W. Skinner's beginner sets, standing behind the Halaman on either side of Menara Hening. They are younger and smaller than Menara Hening, never taller, and use the same kit: floating ring-stones, niches, the platform, the accordion (§13.2), rims of light.*
+
+| | Menara Benih (seed) | Menara Tunas (sprout) |
+|---|---|---|
+| Set | Microban, 155 rooms | Mas Microban, 135 rooms |
+| Where | behind the Halaman, back-left of Menara Hening at the default camera | behind the Halaman, back-right |
+| Stones | 11: ten of 15 niches, the top one of 5 | 9 of 15 niches |
+| Mood | morning: a stone's mood runs Fajar → Siang across its rooms | evening: Senja → Malam |
+| Top | a closed lotus bud on a small capstone; it opens and lights when all 155 are solved | a young pine of five stacked cone-tiers on a small capstone; it lights when all 135 are solved |
+
+**Stones** (same lathe profile as §13.2, scaled):
+
+| | Value |
+|---|---|
+| Outer radius | **3.6 at the bottom stone, tapering evenly to 2.6 at the top stone** (Benih 0.1 less per stone, Tunas 0.125 less): the young towers narrow upward like a shoot, clearly, not as a straight column. 2.6 is the floor: below it the niche back stone (`R − 1.0`) would meet the opening. *(First build 3.4 → 2.8 / 2.92 read as a straight leaning column; changed 2026-11-06.)* |
+| Opening | r 1.3, **on the tower's axis** (offset 0): the young towers stand straight, one clean cone; breathing keeps its bob, its lean halved. *(Was offset 0.3 turning 36°; the owner found the stacks looked bent. Changed 2026-11-06, fix-1.)* |
+| Thickness | floor stones **0.45** at the rim, rim rounding 0.25 out × 0.25 down; base stone 0.6. *(Was 0.6 for all; at pitch 1.2 the resting stack read as a solid column. Thinner stones leave 0.75 of sky between them, so it reads as floating stones. Changed 2026-11-07.)* |
+| Resting pitch | **1.2** (top to top) between floor stones, and each young tower's base stone sits **1.8 below** the Halaman, so it has **2.4 of pitch to the first floor stone** (1.95 of headroom under it, room for the torii and the wanderer). The floor stones keep their heights (first floor top y 0.6). Resting tops: Benih capstone y 13.8, Tunas y 11.4, both below Menara Hening's capstone (14.4). *(First spec said 1.6 and miscounted the capstone: Benih stood at 19.2, taller than Menara Hening; corrected 2026-11-06. Then the base stone sat 0.6 below with only 0.75 of headroom, so seen from the Halaman the torii went through the first floor stone; base lowered to 1.8, 2026-11-08.)* At rest nothing on the base stone (torii, stele, lantern, pond, plants, the wanderer) may reach the underside of the first floor stone. The resting stack is only seen on the title and from the Halaman; in play the accordion opens it (its `GAP` grows by the 0.4 taken from the pitch, so the floors look as they do now). At rest no niche object, back stone or rim may touch the stone above (1.2 − 0.45 thickness = 0.75 of sky; objects at 0.6 × are ≤ 0.51 tall). |
+| Niches | 15 per stone at 24°; target at `R − 0.35`, object at `R − 0.7`, back stone (10° of arc, h 0.22) at `R − 1.0` |
+| Theme object and target in the niches | the current theme's, at **0.6 ×** scale (the rooms are small; the towers are young) |
+| Base stone | r 3.8, the same courtyard-stone profile, with the tower's torii and its credit stele. **Young torii:** as tall as the wanderer needs (lintel underside ≥ hat + 0.15, fix-1), but slim: pillars and beams 0.75 × the Halaman torii's thickness, kasagi overhang 0.8 ×, so it reads light on the small stone. From the base stone's camera, no place's model may cover another place (the torii must not hide the Prasasti). |
+| Base stone camera | frames the stone **and the first three stepping stones of the bridge back**, so the way home is always in view (both 1440 × 900 and 390 × 844). |
+
+The accordion applies with its own `GAP` (start 3.4), measured by the same rule (the stone above peeks across the top 10–15 % of the screen). The camera for these floors frames the smaller stone, so it sits one zoom step closer than on Menara Hening.
+
+**Getting there.** Two new places on the Halaman's back rim, left and right of the axis: **Jembatan Benih** and **Jembatan Tunas**, each a path of seven free-floating stepping stones (Jalan Setapak's river stones, descending 1.8 evenly like a gentle stair, rim to rim with no gap wider than Jalan Setapak's) to the young tower's base stone. Walking onto the bridge's activation tile and pressing Enter walks the wanderer across (2.4 s, skippable) to the base stone, which is its own small courtyard: the torii in front of the opening (its platform), the credit stele, and the bridge back. Keys `6` and `7` walk to the bridges.
+
+**Credit stele** (Prasasti): an upright stone like Batu Catatan but lower (0.45 × 0.8 × 0.14), engraved in the serif caption style, legible when the wanderer stands in front of it (the caption appears as for places):
+
+- Benih: `Microban · David W. Skinner` / `dari karya beliau, dengan izin untuk dibagikan`
+- Tunas: `Mas Microban · David W. Skinner` / `dari karya beliau, dengan izin untuk dibagikan`
+
+**Life.** One crow at most per young tower. No figure in black: he belongs to Menara Hening.
+
+**Title.** The three towers in one composition: Menara Hening in front and centre; Benih and Tunas behind it, smaller, a little paler in the mist (fog mix +15 %). Their rims of light show progress like Menara Hening's. Draw calls stay within §14: the distant towers use merged stone geometry and instanced niches.
+
+**Completing a set.** No cut-scene: the platform rises to the top stone, the bud opens (or the pine lights) with the theme's root note and a bell, the camera holds 3 s, then the floor. Seen from then on from the courtyard and the title.
+
+### 13.14 The young towers' base stones — life and play
+
+*Decision 2026-11-06 (owner + architect): the base stones of Benih and Tunas were empty except for the stele. Each becomes a small courtyard of its own, with its own Kolam and quiet rewards that grow with play (no coins, stars or streaks, GAME-DESIGN §4.2).*
+
+Places on each base stone (walk + Enter, or keys `1`–`5`, captions as on the Halaman):
+
+| Key | Place | Build | Does |
+|---|---|---|---|
+| 1 | Gerbang | the tower's torii at the opening; activation **the cell in front of the torii**, exactly like Gerbang Menara | Enter: the wanderer **walks through the torii onto the platform**, mode choice, then the platform rides up. This is the only way onto the elevator by choice; the lantern (4) does not stand in for it. Coming **down** to the base stone, the wanderer **walks off the platform out through the torii** and stops on its activation cell, as on Menara Hening; he never jumps or snaps off the platform. (Owner, 2026-11-08.) |
+| 2 | **Kolam kecil** | a 1.5 × 1.5 pond in a stone rim, one lotus, one koi | the same preferences card as the Halaman's Kolam (same module) |
+| 3 | **Kebun** | the garden itself (below); its activation tile is at the garden's edge | a veiled card: `kebun benih · 37 / 155 tumbuh · jejak emas 12` and the stone-by-stone counts |
+| 4 | **Ruang hari ini** | a small stone lantern on a low plinth, lit | rides straight to today's room (below) |
+| 5 | **Prasasti** | the credit stele (§13.13) | shows the credit; Enter opens Batu Catatan on this tower's tab |
+| — | Jembatan | the bridge back to the Halaman | walks back |
+
+**Kebun (the garden).** One small **bed per tower stone** (11 on Benih, 9 on Tunas), set in an arc along the base stone's outer ring, between the places, with the stone's centre and the paths between places left bare. A bed is a low moss patch (r 0.32, h 0.02, role `moss`) holding its stone's 15 planting spots in a tight cluster (spacing about 0.13). The bed of the stone that is open now gets a faint rim of light. Each solved room grows its plant in its stone's bed. *(First spec laid all 155 spots in one spiral over the whole stone; with many rooms solved it read as a scatter of dots, not a garden. Changed 2026-11-07.)*
+
+- **Benih:** a closed lotus bud on a short stem (h 0.12) that opens to a small lotus when grown; pale pink in morning moods.
+- **Tunas:** a tiny pine of three cone tiers (h 0.14); pale green-blue in evening moods.
+- Growth plays once, the first time the player arrives after solving (scale 0 → 1, `easeOutBack`, 0.5 s, staggered 60 ms), with a soft pluck; later visits show the garden as it is.
+- **Jejak emas (golden mark):** a room solved with **pushes ≤ the stored solution's pushes** grows its plant in gold (the mood glow mixed 60 % with `#f2d48a`, a faint halo). Improving a record later turns an existing plant gold, with a single chime.
+- All plants of one base stone are one instanced mesh per part; the garden costs ≤ 4 draw calls.
+
+**Ruang hari ini.** Each calendar day (the device's local date) picks one **open, unsolved** room of that tower, deterministically from the date and the tower (the same room all day); if none is open and unsolved, the lantern is unlit and the place says `semua ruang terbuka sudah selesai`. The caption shows `ruang hari ini · batu 04 · ruang 052`. Nothing counts consecutive days.
+
+**Life.** The tower's one crow perches on the lantern, the stele or a pond rock.
 
 ## 14. Never
 

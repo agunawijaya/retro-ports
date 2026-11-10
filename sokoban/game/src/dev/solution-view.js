@@ -183,7 +183,7 @@ export function openHelper(ctx) {
   ctx.markAssisted();
 
   // 2. Fetch stored solution or start Web Worker
-  const sol = getSolution(ctx.roomNumber);
+  const sol = getSolution(ctx.roomNumber, ctx.tower);
   if (sol && sol.lurd) {
     solutionLurd = sol.lurd;
     startPlayback();

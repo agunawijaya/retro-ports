@@ -142,6 +142,14 @@ The generated files, anything that shows original rooms (screenshots, review she
 
 ---
 
+### 4.5 The young towers' rooms (Microban, Mas Microban)
+
+- Source: David W. Skinner's sets as published at <https://www.onlinespiele-sammlung.de/sokoban/sokobangames/skinner/> (and his own site if reachable). Author's terms: *"These sets may be freely distributed provided they remain properly credited."*
+- Stored **in the repo** (they may be committed, unlike the 1984 rooms): `game/src/data/sets/microban.xsb`, `game/src/data/sets/mas-microban.xsb` as downloaded, plus `game/src/data/sets/SOURCE.md` (URL, date, checksum) and `CREDITS.md` at the game root.
+- `tools/import-sets.mjs` → `src/data/sets.generated.json` `{ benih: [rows…] × 155, tunas: [rows…] × 135 }`, each validated with `validateLevel`; counts asserted.
+- Solutions: `tools/solve.mjs --set benih|tunas` with the §6.2 budgets, verified with `replayLurd`, into `src/data/sets-solutions.json` (committed). Rooms the solver cannot solve may take a solution from the author's published solutions or another named source, verified and stored with its source (owner's rule of 2026-10-30).
+- Storage: `hening.progress.v1` gains `towers: { benih: { solved: {…}, stonesLit: […], top: bool }, tunas: {…} }` with the same `Rec`; migrated from the current version without loss.
+
 ## 5. Core rules (`src/core/`)
 
 ### 5.1 Level

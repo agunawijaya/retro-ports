@@ -1,17 +1,22 @@
 /**
  * @file Batu Catatan — the records stele (GAME-DESIGN §7.9): one tab per
- * floor, ten rows of best moves and pushes; in Dupa mode also shows best time.
- * Tab / ↑ ↓ switches mode, ← → floors.
+ * tower (Hening, Benih, Tunas), stones as pages, best moves and pushes;
+ * in Dupa mode also shows best time.
+ * Tab toggles mode, ← → stones, 1/2/3 or T or tab click switches tower.
  */
 
-import { getProgress } from '../state/progress.js';
+import { getProgress, totalStones, roomsOnStone } from '../state/progress.js';
+import { normalizeTower } from '../world/stone-layout.js';
 import { el, createCard } from '../ui/veil.js';
 import { roman, two } from '../world/tower-views.js';
 
 let ctx = null;
 let card = null;
+let currentTower = 'hening';
 let tab = 1;
 let mode = 'bebas';
+let towerButtons = [];
+let floorStrip = null;
 let tabs = [];
 let modeBtn = null;
 let rows = null;
@@ -28,17 +33,28 @@ function formatTime(ms) {
 export function enter(c, params = {}) {
   ctx = c;
   const p = getProgress();
-  tab = Math.min(5, Math.max(1, Math.ceil((p.lastRoom || 1) / 10)));
+  currentTower = params.tower ? normalizeTower(params.tower) : 'hening';
+  if (currentTower === 'hening') {
+    tab = Math.min(5, Math.max(1, Math.ceil((p.lastRoom || 1) / 10)));
+  } else {
+    const tData = p.towers?.[currentTower];
+    const last = tData?.lastRoom || 1;
+    tab = Math.min(totalStones(currentTower), Math.max(1, Math.ceil(last / 15)));
+  }
   mode = params.mode ?? 'bebas';
   card = createCard('stele');
-  const strip = el('div', 'tabs');
-  tabs = [1, 2, 3, 4, 5].map((f) => {
-    const b = el('button', 'tab', roman(f));
+
+  const towerStrip = el('div', 'tower-tabs');
+  const towerKeys = ['hening', 'benih', 'tunas'];
+  const towerLabels = { hening: 'Hening', benih: 'Benih', tunas: 'Tunas' };
+  towerButtons = towerKeys.map((k) => {
+    const b = el('button', 'tower-tab', towerLabels[k]);
+    b.dataset.tower = k;
     b.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      show(f, mode);
+      setTower(k);
     });
-    strip.appendChild(b);
+    towerStrip.appendChild(b);
     return b;
   });
 
@@ -47,15 +63,44 @@ export function enter(c, params = {}) {
     e.stopPropagation();
     toggleMode();
   });
-  strip.appendChild(modeBtn);
 
+  floorStrip = el('div', 'tabs');
   subhead = el('div', 'card-hint');
   rows = el('div', 'rows');
-  card.inner.append(el('div', 'headline', 'Batu Catatan'), strip, subhead, rows);
+
+  card.inner.append(el('div', 'headline', 'Batu Catatan'), towerStrip, floorStrip, subhead, rows);
   card.root.addEventListener('pointerdown', (e) => {
     if (e.target === card.root) ctx.router.close();
   });
+
+  rebuildFloorTabs();
   show(tab, mode);
+}
+
+export function setTower(tower) {
+  currentTower = normalizeTower(tower);
+  const max = totalStones(currentTower);
+  tab = Math.min(tab, max);
+  rebuildFloorTabs();
+  show(tab, mode);
+}
+
+function rebuildFloorTabs() {
+  if (!floorStrip) return;
+  floorStrip.replaceChildren();
+  const max = totalStones(currentTower);
+  tabs = Array.from({ length: max }, (_, idx) => {
+    const f = idx + 1;
+    const label = currentTower === 'hening' ? roman(f) : two(f);
+    const b = el('button', 'tab', label);
+    b.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      show(f, mode);
+    });
+    floorStrip.appendChild(b);
+    return b;
+  });
+  floorStrip.appendChild(modeBtn);
 }
 
 function toggleMode() {
@@ -71,19 +116,31 @@ export function setMode(newMode) {
 function show(f, m = mode) {
   tab = f;
   mode = m;
+  towerButtons.forEach((b) => b.classList.toggle('sel', b.dataset.tower === currentTower));
   tabs.forEach((b, i) => b.classList.toggle('sel', i + 1 === f));
   if (modeBtn) {
     modeBtn.classList.toggle('sel', mode === 'dupa');
     modeBtn.textContent = mode === 'dupa' ? 'tanpa batas' : 'dupa';
   }
-  subhead.textContent = `lantai ${roman(f)} · ${mode === 'dupa' ? 'dupa' : 'tanpa batas'}`;
-  const solved = getProgress().solved ?? {};
+  const modeLabel = mode === 'dupa' ? 'dupa' : 'tanpa batas';
+  if (currentTower === 'hening') {
+    subhead.textContent = `lantai ${roman(f)} · ${modeLabel}`;
+  } else {
+    subhead.textContent = `menara ${currentTower} · batu ${two(f)} · ${modeLabel}`;
+  }
+
+  const p = getProgress();
+  const solved = currentTower === 'hening'
+    ? (p.solved ?? {})
+    : (p.towers?.[currentTower]?.solved ?? {});
+
+  const roomList = roomsOnStone(currentTower, f);
   rows.replaceChildren(
-    ...Array.from({ length: 10 }, (_, i) => {
-      const n = (f - 1) * 10 + i + 1;
-      const rec = solved[n]?.[mode];
+    ...roomList.map((n) => {
+      const rec = solved[String(n)]?.[mode];
       const row = el('div', 'row');
-      row.appendChild(el('span', 'room', `ruang ${two(n)}`));
+      const roomLabel = currentTower === 'hening' ? `ruang ${two(n)}` : `ruang ${String(n).padStart(3, '0')}`;
+      row.appendChild(el('span', 'room', roomLabel));
       const right = el('span');
       if (rec) {
         if (mode === 'dupa') {
@@ -121,12 +178,21 @@ export function update() {}
 
 export const input = {
   onDirection(d) {
-    if (d === 1) show(tab === 5 ? 1 : tab + 1); // Right
-    else if (d === 3) show(tab === 1 ? 5 : tab - 1); // Left
+    const max = totalStones(currentTower);
+    if (d === 1) show(tab === max ? 1 : tab + 1); // Right
+    else if (d === 3) show(tab === 1 ? max : tab - 1); // Left
     else if (d === 0 || d === 2) toggleMode(); // Up / Down
   },
   onAnyKey(code) {
     if (code === 'Tab') toggleMode();
+    else if (code === 'Digit1') setTower('hening');
+    else if (code === 'Digit2') setTower('benih');
+    else if (code === 'Digit3') setTower('tunas');
+    else if (code === 'KeyT') {
+      const order = ['hening', 'benih', 'tunas'];
+      const nextIdx = (order.indexOf(currentTower) + 1) % order.length;
+      setTower(order[nextIdx]);
+    }
   },
   onBack: () => ctx.router.close(),
   onConfirm: () => ctx.router.close(),

@@ -42,13 +42,17 @@ The fifty tower rooms are the owner's 1984 originals. `original/sokoban/` holds 
 
 From `ARCHITECTURE.md` §12:
 
-- `src/data/*.generated.json` — the imported room layouts and their solutions. They contain the original game's fifty rooms, which are for the owner's personal use and must not be redistributed.
+- `src/data/*.generated.json` (except `sets.generated.json`) — the imported room layouts and their solutions. They contain the original game's fifty rooms, which are for the owner's personal use and must not be redistributed. Skinner's sets (`src/data/sets/`, `src/data/sets.generated.json`, `src/data/sets-solutions.json`) are committed per author's permission terms.
 - `src/data/solutions.manual.json` — the owner-supplied solutions, kept under the same personal-use rule and the source's own terms.
 - `review/` — generated review frames, sheets and summaries; they show the original rooms.
 - `dist/` — the built game, which inlines those same rooms; it is an artifact, rebuilt with `npm run build`.
 - `.scratch/` and `node_modules/` — throwaway renders and installed packages.
 
 Nothing is committed or pushed unless the owner asks.
+
+## Credits
+
+See [CREDITS.md](CREDITS.md) for full credits including the 1984 original (Thinking Rabbit / Spectrum HoloByte), David W. Skinner's Microban and Mas Microban level sets, bundled OFL fonts, and Three.js.
 
 ## Controls
 

@@ -268,13 +268,13 @@ class NodeStore {
       if (src) a.set(src.subarray(0, this.count * stride));
       return a;
     };
-    this.boxes = grow(Uint8Array, this.B, old?.boxes);
+    this.boxes = grow(Uint16Array, this.B, old?.boxes);
     this.parent = grow(Int32Array, 1, old?.parent);
     this.g = grow(Uint16Array, 1, old?.g);
     this.h = grow(Uint16Array, 1, old?.h);
-    this.player = grow(Uint8Array, 1, old?.player);
+    this.player = grow(Uint16Array, 1, old?.player);
     this.dir = grow(Uint8Array, 1, old?.dir);
-    this.norm = grow(Uint8Array, 1, old?.norm);
+    this.norm = grow(Uint16Array, 1, old?.norm);
     this.bh1 = grow(Uint32Array, 1, old?.bh1);
     this.bh2 = grow(Uint32Array, 1, old?.bh2);
     this.cap = cap;
@@ -407,7 +407,7 @@ export function solve(level, options = {}) {
   let stamp2 = 0;
   let stamp3 = 0;
   const queue = new Int16Array(n);
-  const cells = new Uint8Array(B);
+  const cells = new Uint16Array(B);
 
   /** Flood the wanderer's region from `from` into `marks`; returns its smallest cell. */
   function flood(from, marks, s) {

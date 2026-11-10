@@ -356,5 +356,28 @@ describe('solver.js', () => {
       expect(dependsOn.has(nearTargetIdx)).toBe(true);
       expect(dependsOn.get(nearTargetIdx)).toContain(deepTargetIdx);
     });
+
+    it('handles boards with >255 floor cells without truncating cell indices to Uint8', () => {
+      // Create a 20x20 open room (>300 floor cells)
+      const rows = [];
+      rows.push('#'.repeat(20));
+      for (let r = 1; r < 19; r++) {
+        if (r === 1) {
+          rows.push('#@' + ' '.repeat(17) + '#');
+        } else if (r === 18) {
+          rows.push('#' + ' '.repeat(16) + '$.#');
+        } else {
+          rows.push('#' + ' '.repeat(18) + '#');
+        }
+      }
+      rows.push('#'.repeat(20));
+      const level = parseLevel(rows);
+      expect(level.inside.flat().filter(Boolean).length).toBeGreaterThan(256);
+
+      const result = solve(level, { weight: 1, maxTimeMs: 5000 });
+      expect(result.solved).toBe(true);
+      const verify = replayLurd(level, result.lurd);
+      expect(verify.ok && verify.solved).toBe(true);
+    });
   });
 });

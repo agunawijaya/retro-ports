@@ -16,10 +16,13 @@ let sel = 0;
 const STEP = 0.1;
 const round = (v) => Math.round(Math.min(1, Math.max(0, v)) * 10) / 10;
 
-/** A row of named options, the current one in full ink. */
-function optionRow(label, options, get, set) {
-  const root = el('div', 'pref');
-  const opts = el('div', 'opts');
+/**
+ * A row of named options, the current one in full ink. With `wrap`, the
+ * options may run onto a second line (the five themes do not fit one).
+ */
+function optionRow(label, options, get, set, { wrap = false } = {}) {
+  const root = el('div', wrap ? 'pref wrap' : 'pref');
+  const opts = el('div', wrap ? 'opts wrap' : 'opts');
   const buttons = options.map(([value, text]) => {
     const b = el('button', 'opt', text);
     b.addEventListener('pointerdown', (e) => {
@@ -81,7 +84,7 @@ export function enter(c) {
   card = createCard('pond-card');
   const themes = themeIds().map((id) => [id, getTheme(id).name]);
   rows = [
-    optionRow('tema', themes, () => getSettings().theme, (v) => updateSettings({ theme: v })),
+    optionRow('tema', themes, () => getSettings().theme, (v) => updateSettings({ theme: v }), { wrap: true }),
     sliderRow('suara · utama', 'master'),
     sliderRow('suasana', 'ambience', true),
     sliderRow('nada', 'notes', true),
@@ -89,6 +92,8 @@ export function enter(c) {
       () => getSettings().reducedMotion, (v) => updateSettings({ reducedMotion: v })),
     optionRow('petunjuk tombol', [[true, 'nyala'], [false, 'mati']],
       () => getSettings().hints, (v) => updateSettings({ hints: v })),
+    optionRow('pratinjau ruang', [[true, 'nyala'], [false, 'mati']],
+      () => getSettings().roomPreview, (v) => updateSettings({ roomPreview: v })),
     optionRow('mode awal', [['bebas', 'tanpa batas'], ['dupa', 'dupa']],
       () => getSettings().mode, (v) => updateSettings({ mode: v })),
     optionRow('panjang dupa', [[10, '10 menit'], [20, '20 menit'], [30, '30 menit']],

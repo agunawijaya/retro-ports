@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { rooms } from '../data/rooms.js';
+import { room as setsRoom, normalizeTower } from '../data/sets.js';
 import { parseLevel } from '../core/level.js';
 import { getSolution } from '../data/solutions.js';
 import { createRoomWorld } from '../world/room-world.js';
@@ -97,13 +98,21 @@ export function enter(c, params = {}) {
   currentMove = null;
   stepCounter = 0;
 
+  const tower = normalizeTower(params.tower);
   const roomNum = params.room ?? 1;
-  const roomDef = rooms.find((r) => r.number === roomNum) ?? rooms[0];
+  const roomDef = tower === 'hening'
+    ? (rooms.find((r) => r.number === roomNum) ?? rooms[0])
+    : (setsRoom(tower, roomNum) ?? rooms[0]);
   level = parseLevel(roomDef.rows);
   pos = { r: level.start.r, c: level.start.c };
 
-  // Room mood follows chapter progress (§5.3: 0 = Fajar … 3 = Malam)
-  const moodPosition = ((roomNum - 1) % 10) / 3;
+  // Room mood follows tower / chapter progress
+  let moodPosition = ((roomNum - 1) % 10) / 3;
+  if (tower === 'benih') {
+    moodPosition = ((roomNum - 1) % 15) / 10;
+  } else if (tower === 'tunas') {
+    moodPosition = 2.0 + (((roomNum - 1) % 15) / 15);
+  }
   setMoodPosition(moodPosition, true);
 
   theme = getTheme(getSettings().theme ?? 'lentera');
@@ -118,7 +127,7 @@ export function enter(c, params = {}) {
 
   applyDreamLook(world.wanderer);
 
-  const solData = getSolution(roomNum);
+  const solData = getSolution(roomNum, tower);
   solution = solData?.lurd ?? '';
 
   vignetteEl = createDreamUi();

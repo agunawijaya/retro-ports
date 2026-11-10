@@ -5,6 +5,7 @@
 
 import * as room from './room.js';
 import { el, createCard, createChoices } from '../ui/veil.js';
+import { stoneOf } from '../state/progress.js';
 
 let ctx = null;
 let card = null;
@@ -15,13 +16,15 @@ export function enter(c) {
   ctx.canvas.classList.add('paused');
   room.setPaused(true);
   const n = room.currentRoom();
+  const tower = room.inspect()?.tower ?? 'hening';
+  const floor = stoneOf(n, tower);
   const resume = () => ctx.router.close();
   card = createCard();
   choices = createChoices(
     [
       { label: 'lanjutkan', run: resume },
       { label: 'ulangi ruang', run: () => { ctx.router.close(); room.restart(); } },
-      { label: 'kembali ke menara', run: () => ctx.router.goto('floor', { floor: Math.ceil(n / 10), room: n }) },
+      { label: 'kembali ke menara', run: () => ctx.router.goto('floor', { tower, floor, room: n }) },
       { label: 'suara', run: () => ctx.router.open('settings', { from: 'pause' }) },
     ],
     { vertical: true },

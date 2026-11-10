@@ -45,13 +45,15 @@ const REPO_DIR = path.resolve(GAME_DIR, '..');
 const DESKTOP = { width: 1440, height: 900 };
 const WAIT = 15000; // one screen choice
 const WAIT_LONG = 40000; // an elevator ride, a cross-fade, a departure
-const WAIT_RESULTS = 120000; // solve + bow + the walk out through the gate
+const WAIT_RESULTS = 180000; // solve + bow + the walk out through the gate
 const ENDING_WAIT = 120000; // ending → courtyard (6 s pull-back, 6 s hold, dawn)
 const LOAD_WAIT = 30000;
 
 const flags = parseFlags(process.argv.slice(2));
-const roomSelection = parseRoomSelection(flags.rooms);
-const fullRun = roomSelection.length === 50 && roomSelection.every((n, i) => n === i + 1);
+const tower = flags.tower ? (flags.tower === 'tunas' ? 'tunas' : (flags.tower === 'benih' ? 'benih' : 'hening')) : 'hening';
+const maxRooms = tower === 'benih' ? 155 : (tower === 'tunas' ? 135 : 50);
+const roomSelection = parseRoomSelection(flags.rooms, maxRooms);
+const fullRun = roomSelection.length === maxRooms && roomSelection.every((n, i) => n === i + 1);
 
 // --- tiny reporting helpers --------------------------------------------------
 
@@ -76,21 +78,22 @@ function fmt(n, digits = 0) {
 // --- flags -------------------------------------------------------------------
 
 /**
- * `--rooms 1-12,15` → [1..12, 15]. With no flag, all 50 in order.
+ * `--rooms 1-12,15` → [1..12, 15]. With no flag, all rooms of tower in order.
  * @param {string|boolean|undefined} value
+ * @param {number} [max]
  * @returns {number[]}
  */
-function parseRoomSelection(value) {
-  if (typeof value !== 'string') return Array.from({ length: 50 }, (_, i) => i + 1);
+function parseRoomSelection(value, max = 50) {
+  if (typeof value !== 'string') return Array.from({ length: max }, (_, i) => i + 1);
   const out = new Set();
   for (const part of value.split(',')) {
     const trimmed = part.trim();
     if (!trimmed) continue;
     const [a, b] = trimmed.split('-').map((s) => parseInt(s, 10));
     if (Number.isFinite(b)) {
-      for (let n = Math.max(1, a); n <= Math.min(50, b); n++) out.add(n);
+      for (let n = Math.max(1, a); n <= Math.min(max, b); n++) out.add(n);
     } else if (Number.isFinite(a)) {
-      out.add(Math.min(50, Math.max(1, a)));
+      out.add(Math.min(max, Math.max(1, a)));
     }
   }
   return [...out].sort((a, b) => a - b);
@@ -123,15 +126,27 @@ function resolveBuild() {
 const build = resolveBuild();
 const pageUrl = withParams(build.url, { qa: 1 });
 
+const defaultReportPath = tower === 'hening'
+  ? path.join(REPO_DIR, 'review', 'prompts', '05-polish', 'playthrough.md')
+  : path.join(REPO_DIR, 'review', 'prompts', '06b-young-towers', `playthrough-${tower}.md`);
+
 const outPath = typeof flags.out === 'string'
   ? path.resolve(GAME_DIR, flags.out)
   : fullRun
-    ? path.join(REPO_DIR, 'review', 'prompts', '05-polish', 'playthrough.md')
-    : path.join(REPO_DIR, '.scratch', '05ds-playthrough', 'partial.md');
+    ? defaultReportPath
+    : path.join(REPO_DIR, '.scratch', `06b-playthrough-${tower}`, 'partial.md');
 
-const storedSolutions = JSON.parse(
-  fs.readFileSync(path.join(GAME_DIR, 'src', 'data', 'solutions.generated.json'), 'utf8'),
-).solutions;
+let storedSolutions = {};
+if (tower === 'hening') {
+  storedSolutions = JSON.parse(
+    fs.readFileSync(path.join(GAME_DIR, 'src', 'data', 'solutions.generated.json'), 'utf8'),
+  ).solutions;
+} else {
+  const setsSolutions = JSON.parse(
+    fs.readFileSync(path.join(GAME_DIR, 'src', 'data', 'sets-solutions.json'), 'utf8'),
+  );
+  storedSolutions = setsSolutions[tower] || {};
+}
 
 // --- page helpers ------------------------------------------------------------
 
@@ -279,20 +294,47 @@ async function walkToFloorI() {
   await page.click('#start');
   await waitUntil(() => window.hening.current()?.base === 'courtyard', null, WAIT, 'courtyard after start');
 
-  await page.keyboard.press('Digit1');
-  await waitUntil(() => window.hening.screenInfo()?.place === 'gerbang', null, WAIT, 'Gerbang Menara in front of the wanderer');
-  await page.keyboard.press('Enter');
-  await waitUntil(() => window.hening.current()?.top === 'gate-choice', null, WAIT, 'gate choice card');
+  if (tower === 'hening') {
+    await page.keyboard.press('Digit1');
+    await waitUntil(() => window.hening.screenInfo()?.place === 'gerbang', null, WAIT, 'Gerbang Menara in front of the wanderer');
+    await page.keyboard.press('Enter');
+    await waitUntil(() => window.hening.current()?.top === 'gate-choice', null, WAIT, 'gate choice card');
 
-  await page.keyboard.press('ArrowRight'); // tanpa batas (the default, chosen explicitly)
+    await page.keyboard.press('ArrowRight'); // tanpa batas (the default, chosen explicitly)
+    await page.keyboard.press('Enter');
+    await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, 'elevator after the gate choice');
+    await page.keyboard.press('Space'); // any key skips the ride
+    await waitUntil(() => window.hening.current()?.base === 'floor', null, WAIT_LONG, 'floor I');
+    await setPhase('floor I');
+
+    const info = await screenInfo();
+    if (info?.floor !== 1) throw new Error(`expected floor I, got floor ${info?.floor}`);
+    return info;
+  }
+
+  // Young towers: Benih (6) or Tunas (7)
+  const bridgeKey = tower === 'benih' ? 'Digit6' : 'Digit7';
+  const bridgePlace = tower === 'benih' ? 'jembatan-benih' : 'jembatan-tunas';
+  await page.keyboard.press(bridgeKey);
+  await waitUntil((bp) => window.hening.screenInfo()?.place === bp, bridgePlace, WAIT, `${bridgePlace} in front of wanderer`);
   await page.keyboard.press('Enter');
-  await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, 'elevator after the gate choice');
-  await page.keyboard.press('Space'); // any key skips the ride
-  await waitUntil(() => window.hening.current()?.base === 'floor', null, WAIT_LONG, 'floor I');
-  await setPhase('floor I');
+  await waitUntil((t) => window.hening.screenInfo()?.tower === t && !window.hening.screenInfo()?.walking, tower, WAIT, `${tower} base stone`);
+
+  await page.keyboard.press('Digit1');
+  await waitUntil(() => window.hening.screenInfo()?.place === 'gerbang' && !window.hening.screenInfo()?.walking, null, WAIT, `${tower} gerbang (torii)`);
+  await page.keyboard.press('Enter');
+  await waitUntil(() => window.hening.current()?.top === 'gate-choice' || window.hening.current()?.base === 'elevator', null, WAIT, 'gate choice or elevator');
+  if (await page.evaluate(() => window.hening.current()?.top === 'gate-choice')) {
+    await page.keyboard.press('ArrowRight'); // tanpa batas
+    await page.keyboard.press('Enter');
+  }
+  await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, 'elevator after gate choice');
+  await page.keyboard.press('Space');
+  await waitUntil(() => window.hening.current()?.base === 'floor', null, WAIT_LONG, `${tower} stone 1`);
+  await setPhase(`${tower} stone 1`);
 
   const info = await screenInfo();
-  if (info?.floor !== 1) throw new Error(`expected floor I, got floor ${info?.floor}`);
+  if (info?.floor !== 1 || info?.tower !== tower) throw new Error(`expected ${tower} stone 1, got ${info?.tower} stone ${info?.floor}`);
   return info;
 }
 
@@ -498,10 +540,10 @@ async function main() {
   await openGame();
 
   const initialProgress = await progress();
-  const fresh = initialProgress.open === 1
-    && Object.keys(initialProgress.solved ?? {}).length === 0
-    && (initialProgress.floorsLit ?? []).length === 0;
-  addCheck('fresh storage at load', fresh, fresh ? 'open 1, no solved rooms, no lit floors' : JSON.stringify(initialProgress));
+  const fresh = (tower === 'hening')
+    ? (initialProgress.open === 1 && Object.keys(initialProgress.solved ?? {}).length === 0 && (initialProgress.floorsLit ?? []).length === 0)
+    : (initialProgress.towers?.[tower]?.open === 1 && Object.keys(initialProgress.towers?.[tower]?.solved ?? {}).length === 0);
+  addCheck('fresh storage at load', fresh, fresh ? `open 1, no solved rooms in ${tower}` : JSON.stringify(initialProgress));
   if (!fresh) throw new Error('storage was not fresh; use a fresh browser context');
 
   const loadTitle = await current();
@@ -510,7 +552,7 @@ async function main() {
   // --- title → courtyard → gate → tanpa batas → floor I --------------------
   const floorI = await walkToFloorI();
   addCheck(
-    'title → courtyard → gate → tanpa batas → floor I',
+    `title → courtyard → ${tower} → tanpa batas → stone 1`,
     floorI?.floor === 1 && floorI?.alcoves?.[0]?.state === 'open',
     `floor ${floorI?.floor}, room ${floorI?.room}, room 1 ${floorI?.alcoves?.[0]?.state}`,
   );
@@ -519,14 +561,14 @@ async function main() {
   const first = roomSelection[0];
   if (first === 1) await enterRoomFromNiche(1);
   else {
-    await page.evaluate(({ room }) => window.hening.screen('room', { room }), { room: first });
+    await page.evaluate(({ r, t }) => window.hening.screen('room', { room: r, tower: t }), { r: first, t: tower });
     await finishArrival(first);
   }
 
   for (const room of roomSelection) {
     if (!fullRun && room !== first) {
       // A smoke run of a later range: jump directly, no progression path.
-      await page.evaluate(({ room }) => window.hening.screen('room', { room }), { room });
+      await page.evaluate(({ r, t }) => window.hening.screen('room', { room: r, tower: t }), { r: room, t: tower });
       await finishArrival(room);
     }
 
@@ -550,19 +592,27 @@ async function main() {
 
     const expected = solution ? `${solution.steps}/${solution.pushes}` : 'no stored solution';
     const recorded = await progress();
-    const rec = recorded.solved?.[String(room)]?.bebas;
+    const rec = (tower === 'hening')
+      ? recorded.solved?.[String(room)]?.bebas
+      : recorded.towers?.[tower]?.solved?.[String(room)]?.bebas;
     const recordMatches = !!rec && !!solution && rec.steps === solution.steps && rec.pushes === solution.pushes;
     const statsMatch = !!solution && result.steps === solution.steps && result.pushes === solution.pushes;
-    const floor = Math.ceil(room / 10);
-    const ring = room % 10 === 0 ? recorded.floorsLit?.includes(floor) : null;
+    const stoneSize = tower === 'hening' ? 10 : 15;
+    const floor = Math.ceil(room / stoneSize);
+    const isEndOfStone = (tower === 'hening')
+      ? (room % 10 === 0)
+      : ((room % 15 === 0) || (room === maxRooms));
+    const ring = isEndOfStone
+      ? (tower === 'hening' ? recorded.floorsLit?.includes(floor) : recorded.towers?.[tower]?.stonesLit?.includes(floor))
+      : null;
 
     const noteParts = [];
     if (!solution) noteParts.push('no stored solution');
     if (result.forced) noteParts.push('stored solution did not solve it; arrange() finished the room');
     if (!statsMatch) noteParts.push(`results ${result.steps}/${result.pushes} ≠ stored ${expected}`);
     if (!recordMatches) noteParts.push(`record ${rec ? `${rec.steps}/${rec.pushes}` : 'missing'} ≠ stored ${expected}`);
-    if (ring === true) noteParts.push(`ring ${floor} lit`);
-    if (ring === false) noteParts.push(`ring ${floor} NOT lit`);
+    if (ring === true) noteParts.push(`stone ${floor} lit`);
+    if (ring === false) noteParts.push(`stone ${floor} NOT lit`);
     if (result.card.record) noteParts.push('rekor baru shown');
 
     rows.push({
@@ -574,7 +624,7 @@ async function main() {
       note: noteParts.join('; '),
     });
     say(
-      `room ${String(room).padStart(2, '0')}: ${result.solved && !result.forced ? 'solved' : 'FAILED'}`
+      `room ${String(room).padStart(3, '0')}: ${result.solved && !result.forced ? 'solved' : 'FAILED'}`
       + ` · ${result.steps} langkah · ${result.pushes} dorongan · ${fmt(result.seconds, 3)} s`
       + (noteParts.length ? ` — ${noteParts.join('; ')}` : ''),
     );
@@ -582,26 +632,32 @@ async function main() {
     // --- advance to the next room -----------------------------------------
     if (!fullRun) continue;
 
-    if (room === 50) {
-      await setPhase('ending');
-      const labels = result.card.choices;
-      addCheck('room 50 results offer only "naik"', labels.length === 1 && labels[0] === 'naik', `choices [${labels.join(', ')}]`);
-      await pickResult('naik');
-      await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, 'elevator after naik');
-      await waitUntil(() => window.hening.current()?.base === 'ending', null, WAIT_LONG, 'ending after the platform rises');
-      await waitUntil(() => window.hening.current()?.base === 'courtyard', null, ENDING_WAIT, 'courtyard after the ending');
-      addCheck('ending → courtyard', true, 'ending played unskipped to the courtyard');
+    if (room === maxRooms) {
+      if (tower === 'hening') {
+        await setPhase('ending');
+        const labels = result.card.choices;
+        addCheck('room 50 results offer only "naik"', labels.length === 1 && labels[0] === 'naik', `choices [${labels.join(', ')}]`);
+        await pickResult('naik');
+        await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, 'elevator after naik');
+        await waitUntil(() => window.hening.current()?.base === 'ending', null, WAIT_LONG, 'ending after the platform rises');
+        await waitUntil(() => window.hening.current()?.base === 'courtyard', null, ENDING_WAIT, 'courtyard after the ending');
+        addCheck('ending → courtyard', true, 'ending played unskipped to the courtyard');
+      } else {
+        const finalP = await progress();
+        const topLit = finalP.towers?.[tower]?.top === true;
+        addCheck(`${tower} top lights on completion`, topLit, `top = ${finalP.towers?.[tower]?.top}`);
+      }
       continue;
     }
 
-    if (room % 10 === 0) {
+    if (room % stoneSize === 0) {
       await setPhase(`elevator after room ${room}`);
       await pickResult('ruang berikutnya');
       await waitUntil(() => window.hening.current()?.base === 'elevator', null, WAIT, `elevator after room ${room}`);
-      await waitUntil(() => window.hening.current()?.base === 'floor', null, WAIT_LONG, `floor ${floor + 1} after the elevator`);
+      await waitUntil(() => window.hening.current()?.base === 'floor', null, WAIT_LONG, `stone ${floor + 1} after the elevator`);
       const nextInfo = await screenInfo();
       addCheck(
-        `elevator after room ${room} → Lantai ${ROMAN[floor]}`,
+        `elevator after room ${room} → stone ${floor + 1}`,
         nextInfo?.floor === floor + 1 && nextInfo?.room === room + 1,
         `floor ${nextInfo?.floor}, room ${nextInfo?.room}`,
       );
@@ -616,7 +672,57 @@ async function main() {
   if (!fullRun) {
     say('smoke run: stopping before the whole-run checks');
     await browser.close();
-    await writeReport();
+    await writeReport({ tower });
+    return;
+  }
+
+  if (tower !== 'hening') {
+    const finalProgress = await progress();
+    const tData = finalProgress.towers?.[tower];
+    const solvedCount = Object.keys(tData?.solved ?? {}).length;
+    const stonesLit = tData?.stonesLit ?? [];
+    const expectedStones = tower === 'benih' ? 11 : 9;
+    addCheck(
+      `after run: ${maxRooms} solved, all ${expectedStones} stones lit, top lit`,
+      solvedCount === maxRooms && stonesLit.length === expectedStones && tData?.top === true,
+      `solved ${solvedCount}/${maxRooms}, stonesLit [${stonesLit}], top ${tData?.top}`,
+    );
+
+    await takeFrameSegment('after run');
+    const worst = frameSegments.reduce((acc, seg) => (seg.worst > acc.worst ? seg : acc), { worst: 0, p95: 0, p99: 0, avg: 0, label: '—', worstPhase: '—' });
+
+    const network = requests.filter((r) => /^https?:/i.test(r.url));
+    const afterLoad = requests.filter((r) => r.afterLoad);
+    const fileSubresources = afterLoad.filter((r) => r.type !== 'document');
+    addCheck(
+      'no network requests after load',
+      network.length === 0,
+      network.length === 0
+        ? `${fileSubresources.length} file:// subresource request(s) after load (fonts), 0 HTTP(S)`
+        : network.map((r) => r.url).slice(0, 5).join('; '),
+    );
+
+    addCheck(
+      'no console errors',
+      consoleErrors.length === 0,
+      consoleErrors.length === 0 ? '0 console errors, 0 page errors' : consoleErrors.slice(0, 5).join(' | '),
+    );
+
+    say(`worst frame: ${fmt(worst.worst, 2)} ms`);
+
+    await context.close();
+    await browser.close();
+
+    await writeReport({
+      build,
+      initialProgress,
+      finalProgress,
+      worst,
+      afterLoad,
+      network,
+      tower,
+      partial: false,
+    });
     return;
   }
 
@@ -847,10 +953,17 @@ async function writeReport(extra = {}) {
   const worst = extra.worst ?? { worst: 0, p95: 0, p99: 0, avg: 0, label: '—' };
   const afterLoad = extra.afterLoad ?? requests.filter((r) => r.afterLoad);
 
+  const currentTowerName = tower === 'hening' ? 'Menara Hening' : (tower === 'benih' ? 'Menara Benih' : 'Menara Tunas');
+  const towerSub = tower === 'benih' ? 'Microban, 155 rooms' : (tower === 'tunas' ? 'Mas Microban, 135 rooms' : '50 rooms');
+
   const lines = [];
-  lines.push('# Playthrough — prompt 05 §7');
+  lines.push(tower === 'hening' ? '# Playthrough — prompt 05 §7' : `# Playthrough — ${currentTowerName} (${towerSub})`);
   lines.push('');
-  lines.push('The full game, one run: fresh storage, the built file opened from disk, rooms 1–50 in order, the ending, the records, a reload, and rooms 1–3 again in Dupa. Generated by `tools/playthrough.mjs`; the game was not modified.');
+  if (tower === 'hening') {
+    lines.push('The full game, one run: fresh storage, the built file opened from disk, rooms 1–50 in order, the ending, the records, a reload, and rooms 1–3 again in Dupa. Generated by `tools/playthrough.mjs`; the game was not modified.');
+  } else {
+    lines.push(`The full young tower playthrough, one run: fresh storage, the built file opened from disk, rooms 1–${maxRooms} in order through the real input path, until the top lights. Generated by \`tools/playthrough.mjs --tower ${tower}\`; the game was not modified.`);
+  }
   lines.push('');
   lines.push('## How to run');
   lines.push('');
@@ -858,7 +971,11 @@ async function writeReport(extra = {}) {
   lines.push('cd game');
   lines.push('npm install');
   lines.push('npm run build                  # dist/hening.html');
-  lines.push('node tools/playthrough.mjs    # full run; writes this file');
+  if (tower === 'hening') {
+    lines.push('node tools/playthrough.mjs    # full run; writes this file');
+  } else {
+    lines.push(`node tools/playthrough.mjs --tower ${tower}    # full run; writes this file`);
+  }
   lines.push('');
   lines.push('# against a throwaway build (prompt 05 parallel run):');
   lines.push('npx vite build --outDir ../.scratch/05ds-dist');

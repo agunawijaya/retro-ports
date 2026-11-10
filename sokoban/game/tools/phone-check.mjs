@@ -70,6 +70,9 @@ const SCREENS = [
   { id: 'mimpi', steps: [`h.progress({ solvedUpTo: 8 })`, `h.screen('dream', { room: 10 })`], wait: 4000 },
   { id: 'editor', steps: [`h.garden(${JSON.stringify(GARDEN)})`, `h.screen('garden-editor', { slot: 0 })`], wait: 2200, touch: 'editor' },
   { id: 'ending', steps: [`h.progress({ solvedUpTo: 50 })`, `h.screen('ending')`], wait: 3500 },
+  { id: 'benih-base', steps: [`h.progress({ tower: 'benih', solvedUpTo: 5 })`, `h.screen('courtyard', { tower: 'benih' })`], wait: 2000 },
+  { id: 'tunas-base', steps: [`h.progress({ tower: 'tunas', solvedUpTo: 5 })`, `h.screen('courtyard', { tower: 'tunas' })`], wait: 2000 },
+  { id: 'floor-preview', steps: [`h.progress({ tower: 'benih', solvedUpTo: 5 })`, `h.screen('floor', { tower: 'benih', floor: 1 })`], wait: 2000 },
 ];
 
 // --- the in-page checks (1-6) -------------------------------------------------

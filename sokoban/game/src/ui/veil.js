@@ -36,7 +36,11 @@ export function createCaption({ below = false } = {}) {
       root.classList.remove('on');
     },
     place(x, y) {
-      root.style.left = `${x}px`;
+      const margin = 8;
+      const half = (root.offsetWidth || 140) / 2;
+      const vw = window.innerWidth;
+      const clampedX = Math.max(half + margin, Math.min(vw - half - margin, x));
+      root.style.left = `${clampedX}px`;
       root.style.top = `${y}px`;
     },
     get visible() {
@@ -45,6 +49,40 @@ export function createCaption({ below = false } = {}) {
     dispose() {
       root.remove();
     },
+  };
+}
+
+/**
+ * A caption with tappable choices beneath its name: the platform's rides on
+ * a floor (05c). The choices take taps only while the caption shows, so a
+ * hidden caption never catches a tap meant for the world under it.
+ * @param {string} name
+ * @param {(id: string) => void} onChoice
+ */
+export function createChoiceCaption(name, onChoice) {
+  const caption = createCaption();
+  caption.root.classList.add('choosing');
+  const list = el('div', 'caption-choices');
+  caption.root.appendChild(list);
+  let listed = '';
+  return {
+    root: caption.root,
+    /** Shows the caption with these choices ({ id, label }), rebuilding them only when they change. */
+    show(items) {
+      const key = items.map((c) => c.id + c.label).join('|');
+      if (key !== listed) {
+        list.replaceChildren(...items.map((c) => {
+          const button = el('button', 'choice', c.label);
+          button.addEventListener('click', () => onChoice(c.id));
+          return button;
+        }));
+        listed = key;
+      }
+      caption.show(name);
+    },
+    hide: caption.hide,
+    place: caption.place,
+    dispose: caption.dispose,
   };
 }
 

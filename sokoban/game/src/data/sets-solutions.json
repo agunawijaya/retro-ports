@@ -1,0 +1,2039 @@
+{
+  "benih": {
+    "1": {
+      "lurd": "dlUrrrdLullddrUluRuulDrddrruLdlUU",
+      "steps": 33,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 13
+    },
+    "2": {
+      "lurd": "rddLruulDuullddR",
+      "steps": 16,
+      "pushes": 3,
+      "weight": 1,
+      "ms": 9
+    },
+    "3": {
+      "lurd": "ruuLLLulDrrrrddlUruLLLddllluurRDrdLuuurDD",
+      "steps": 41,
+      "pushes": 13,
+      "weight": 1,
+      "ms": 16
+    },
+    "4": {
+      "lurd": "ullDullddrRuLurrrdLLrrddlUruL",
+      "steps": 29,
+      "pushes": 7,
+      "weight": 1,
+      "ms": 14
+    },
+    "5": {
+      "lurd": "LulDuurrrdLrrddlUlldRdllluR",
+      "steps": 27,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 18
+    },
+    "6": {
+      "lurd": "ulldllllulllddRluurDRRRllllddrrUdlluuurrrdrRRlllulldRRRRdrrrruullDurrddlLLLuRdrrruullDurrddlLLulllllldRdrUluRRRRRdrrruullDurrddlL",
+      "steps": 129,
+      "pushes": 29,
+      "weight": 1,
+      "ms": 17
+    },
+    "7": {
+      "lurd": "rruLdllluurRlluuurrrdrdLuulldRllddrUdlddrU",
+      "steps": 42,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 41
+    },
+    "8": {
+      "lurd": "llDDDDDDldddrruuLuuuuuuurrdLulDDDDDDlllddrrUddrruuLrddllulluurRllddrrdrruulUUUUUdddddrddlluUruuuuuUluRdddddddldlluurRdrUUUUUU",
+      "steps": 125,
+      "pushes": 32,
+      "weight": 1,
+      "ms": 95
+    },
+    "9": {
+      "lurd": "urrDulldRdRluurDrDDlUruLdlUruL",
+      "steps": 30,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 11
+    },
+    "10": {
+      "lurd": "rddrruuLLddrrrruuLLrruuurrdddLLddlluuRlddrruUUUddddlllluuRRRlddrruUUdddlllllluuRRRRRlddrruU",
+      "steps": 91,
+      "pushes": 21,
+      "weight": 1,
+      "ms": 157
+    },
+    "11": {
+      "lurd": "ulllddddrrrruLdllluuuurrrdDlDurrddlLLLullddrUluRdrrrrruLulDrdLLLUllddrUrrruuruullldD",
+      "steps": 84,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 89
+    },
+    "12": {
+      "lurd": "uululldRdRluurDrDDrddlluRuuulldRurDDrrrddllUdlluR",
+      "steps": 49,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 16
+    },
+    "13": {
+      "lurd": "rDlDDRdrruLdldlUUUUruLddddrruLdlUUUlUdrruLdrDlddrruLdlUUruL",
+      "steps": 59,
+      "pushes": 21,
+      "weight": 1,
+      "ms": 111
+    },
+    "14": {
+      "lurd": "uulllldddrrUlluurrrrddLLLrrruullDurrddlLdllURRuullD",
+      "steps": 51,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 51
+    },
+    "15": {
+      "lurd": "DrdddllUUddrruuulLLLdlluRRRRdddrruuLrddlluU",
+      "steps": 43,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 77
+    },
+    "16": {
+      "lurd": "lddrUdrruLLdlUUUruLLLulDDurrrdrrDulldddrrruLLruululllldDldRdrUluuurrrdrrddlUruLdlUruLLLulDDurrrddrddlUUruulllldDlddrruLdlUruuurrrrddlUruLLLulDDDDldR",
+      "steps": 148,
+      "pushes": 39,
+      "weight": 1,
+      "ms": 76
+    },
+    "17": {
+      "lurd": "drDullDRddrruLdlUUdrUddllUU",
+      "steps": 27,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 23
+    },
+    "18": {
+      "lurd": "ruuuulllddrRDrddlUruUUdllluuurrrrdLddddlUruuuulldlddrRdrUllluuurrrdLulldddrrrUdllluuurrdLurrrdL",
+      "steps": 95,
+      "pushes": 13,
+      "weight": 1,
+      "ms": 39
+    },
+    "19": {
+      "lurd": "urrDDDlddrUUUUruLLLdRllluRdrrurDDDuullluRdrrddlddrUUUU",
+      "steps": 54,
+      "pushes": 20,
+      "weight": 1,
+      "ms": 150
+    },
+    "20": {
+      "lurd": "urDDDlddrUUrrruulLLLrrrrddlllUdrrruullulldRullldRurrdRullldRurrdRlulldRR",
+      "steps": 72,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 154
+    },
+    "21": {
+      "lurd": "dllUdlUluurDRddlU",
+      "steps": 17,
+      "pushes": 5,
+      "weight": 1,
+      "ms": 127
+    },
+    "22": {
+      "lurd": "drrruulDLdlUrrrdLLulUUluRRdlddrddlUUUUruLdddrruruuL",
+      "steps": 51,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 60
+    },
+    "23": {
+      "lurd": "dlUrruulluRdrddllUdrruululldRddrruuruLLrdddlluuRurDDullluR",
+      "steps": 58,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 27
+    },
+    "24": {
+      "lurd": "ullDDlddrruLuuurrdLulDDDullddrRuulD",
+      "steps": 35,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 75
+    },
+    "25": {
+      "lurd": "urrdLLuluurDldRdrruuLrddlluluurDrrddlldlU",
+      "steps": 41,
+      "pushes": 7,
+      "weight": 1,
+      "ms": 166
+    },
+    "26": {
+      "lurd": "drddlUdrddlUUlldRurrddlUruLruuulldRDuurDD",
+      "steps": 41,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 114
+    },
+    "27": {
+      "lurd": "dlULddlluuuurrrDulllddddrruuLrdrruLuullldDrRdrUUdlllD",
+      "steps": 53,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 46
+    },
+    "28": {
+      "lurd": "rDulldRddrruLdlUUluurrdDldRuuulDD",
+      "steps": 33,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 116
+    },
+    "29": {
+      "lurd": "ullldRurrdrrddllllllluuRurrdRRRlulllldlddrrrrrrruUllulllldRRRRlllllddrrrrrrruuUUddddllllllluurrrrrRllllllddrrrrrrruUUruuLDDDuuuulldRurDD",
+      "steps": 136,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 120
+    },
+    "30": {
+      "lurd": "drUluluurDlddrrruuLLulD",
+      "steps": 23,
+      "pushes": 5,
+      "weight": 1,
+      "ms": 95
+    },
+    "31": {
+      "lurd": "RurDDullDurrdrddlluUluR",
+      "steps": 23,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 137
+    },
+    "32": {
+      "lurd": "ullDullddrUrurrdLLLddrUluRurrdLululD",
+      "steps": 36,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 127
+    },
+    "33": {
+      "lurd": "dlLLulDrrrruulLrrddllUlluurDlddrrrruulLLrddlluUrrdL",
+      "steps": 51,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 166
+    },
+    "34": {
+      "lurd": "drrrURdlllluurrurDrddllURdllluurRurDllldR",
+      "steps": 41,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 167
+    },
+    "35": {
+      "lurd": "lluluuRDrDullddrUddrruLdlUluuuuurDlddddrruLdlUUUUrrDDLdlUUdrrDlddrruLdlUruLdlUruruLuuurDDDDDlddrruLdlUruL",
+      "steps": 105,
+      "pushes": 31,
+      "weight": 1,
+      "ms": 162
+    },
+    "36": {
+      "lurd": "dllllllluLdrrruLdrrruLdllllllluurDldRRRRRRRurRlldlllluLdrrruLLdllluurDldRRRuLrrrdrruLLLLdRRllllluurDldRRRuLdlluurDldRurrrrrrrrRllldRullldRullldRullldRurrrrrrrrdrruLLLLLLLLLLdlluurDrrrdLurrrdLLurrrrdLLLurrrrrdLLLL",
+      "steps": 212,
+      "pushes": 59,
+      "weight": 1,
+      "ms": 397
+    },
+    "37": {
+      "lurd": "drruulLuLLdRRRlddrruUUUddllullullddRRRRRlddrruUUdlllllluRurDldRRRRlddrruU",
+      "steps": 73,
+      "pushes": 23,
+      "weight": 1,
+      "ms": 168
+    },
+    "38": {
+      "lurd": "llluuurrrdDuurrrrddllLrrrddlllULURRldlL",
+      "steps": 39,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 160
+    },
+    "39": {
+      "lurd": "ruuLLLuullddRluurrdDDDuurrrddlUruLLLuullddRRRRurDlllddllddrrUUUUlluurrDullddrRRRdRUddrruL",
+      "steps": 89,
+      "pushes": 27,
+      "weight": 1,
+      "ms": 176
+    },
+    "40": {
+      "lurd": "UdrruLuulldRDulDuurrDD",
+      "steps": 22,
+      "pushes": 7,
+      "weight": 1,
+      "ms": 169
+    },
+    "41": {
+      "lurd": "urrrDullDRurrdddlllUluurrdRurDulllldRRRllddrrURdllluuurrDurD",
+      "steps": 60,
+      "pushes": 13,
+      "weight": 1,
+      "ms": 174
+    },
+    "42": {
+      "lurd": "rdddLdllluurrRUruulDDDlllddrrrUrUUluurDldDlllddrrUdlluurRRldR",
+      "steps": 61,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 175
+    },
+    "43": {
+      "lurd": "dddllLDLdlluRuRRRlllddrUrurRdrUUdllldlddrUluluRRRRurDllllddrUluRRRuuurD",
+      "steps": 71,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 174
+    },
+    "44": {
+      "lurd": "R",
+      "steps": 1,
+      "pushes": 1,
+      "weight": 1,
+      "ms": 4
+    },
+    "45": {
+      "lurd": "ruLdlluuuurrrdLullddddrruLdlUUUddrrUUruLdddlluuRlddrruU",
+      "steps": 55,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 165
+    },
+    "46": {
+      "lurd": "dlluuRuRDrUdlllddrrUdlluururrdLddlluuluururrrDD",
+      "steps": 47,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 163
+    },
+    "47": {
+      "lurd": "rrruuulldRRddlllluuRRurrrrdLulDDuulldllddrrrRuuulldRurDllllddrrrrRRdrruLLLLLLdlluuurrrrDulllldddrrurRlldlluRR",
+      "steps": 109,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 169
+    },
+    "48": {
+      "lurd": "rddrDulDLrrrddllUdrruulLuuullddlddrUUluurrrdddLrrrdLdlUruLuuulllddrDuluurrrdddLruuullD",
+      "steps": 86,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 165
+    },
+    "49": {
+      "lurd": "ldddRluuurrrddlDDDldRuuulluRluurDDuurrddLddddRluuuuruulldlddRluuurrrddlDDDuulluurDrdddlddrruLdrrruLdlluuuuulldRurDDD",
+      "steps": 116,
+      "pushes": 21,
+      "weight": 1,
+      "ms": 162
+    },
+    "50": {
+      "lurd": "llulDDulldRRurrrrrdddlllllUUluRRldddrrrrruuulldlLrrurrdddllllluUruRdllluRdrruRdllluRdrruRldlluRR",
+      "steps": 96,
+      "pushes": 17,
+      "weight": 1,
+      "ms": 162
+    },
+    "51": {
+      "lurd": "rddllulURuLdddrrruuLrddlluluurDllluurDldRR",
+      "steps": 42,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 153
+    },
+    "52": {
+      "lurd": "ddLruulDlldddrRdrUlluUluRRurD",
+      "steps": 29,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 169
+    },
+    "53": {
+      "lurd": "rUruuLullDlddRdrruUUdddlluRdrUllUUddrrruulLrrddlU",
+      "steps": 49,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 169
+    },
+    "54": {
+      "lurd": "drURuRRRRdrUlllllulDrddlluluRddrrrUluRRRdrUUdlllddllluuRRRRRdrruUlDurruullDurrddldllllllldRRurrrrruruLddlllllddrUluRRR",
+      "steps": 118,
+      "pushes": 30,
+      "weight": 1,
+      "ms": 254
+    },
+    "55": {
+      "lurd": "drrrrddlUdrddlUUruuLLLulldRRRRurDDDlUddRRluuuLLLulldRRRRurDDDldR",
+      "steps": 64,
+      "pushes": 27,
+      "weight": 1,
+      "ms": 165
+    },
+    "56": {
+      "lurd": "uulLulldRurDrddllURuulD",
+      "steps": 23,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 168
+    },
+    "57": {
+      "lurd": "dddrdrruLLdLUUUddlldRRRuluuruulDDDDldRurrrddlUruLLLdlluRdrRurDllluRR",
+      "steps": 68,
+      "pushes": 23,
+      "weight": 1,
+      "ms": 172
+    },
+    "58": {
+      "lurd": "luluurDRDulldRddrruLdlUrrruuLLLrrrddllUdrruulL",
+      "steps": 46,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 168
+    },
+    "59": {
+      "lurd": "dlllllldddlUruurrrrruullllllllddddRRlluuuurrrrrrrrddllllldRurrrruullllllllddddrrdrUllluuuurrrrrrrrddllllllDurrrrrruullllllllddddrRuurrdRullldRlddrUUluRRRRRRurDDDrddlluRuuulllldLullddrUluRRRRRlldlldllluuuurrrrrrrrdrdddddrUUluuuulllllllllddddrruurrrrrRurDDDrdLuuurDDuullldLLLullddrUluRRRRRRurDDD",
+      "steps": 293,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 307
+    },
+    "60": {
+      "lurd": "urrrrrrdddLLulldRRRllDDrddlUUUddLLdlluRUUluuruurrrrrrddDDDuuuuullllllddlddrddRRlluuluurDDDuuuuurrrrrrdddllulldRRRllddrddlUUUddlldlluRRRlluuuuuurrrrrrddDDullulldRRRllddrddlUllluuuuuurrrrrrddDuuullllllddddddrrrUUddllluuuuuurrrrrrdddllulldRRR",
+      "steps": 239,
+      "pushes": 44,
+      "weight": 1,
+      "ms": 188
+    },
+    "61": {
+      "lurd": "lDDlDDrrULdlUruuuruullllldddddrRRdrUUUddlllluuuuurrrrrddLLrdddrruLdlUUddlllluuuuurrrrrddLdddlluRdrUU",
+      "steps": 100,
+      "pushes": 21,
+      "weight": 1,
+      "ms": 165
+    },
+    "62": {
+      "lurd": "LLLLullDRRRlldLLLrruulDLddlluRluRRRRRRlllllddrUluRRRRdlLullddrUluRRR",
+      "steps": 68,
+      "pushes": 30,
+      "weight": 1,
+      "ms": 159
+    },
+    "63": {
+      "lurd": "llllLLulLLLLLLulldRurDrrrrrrrddlUruLLLLLLLulldRRRRRRRllllddlUruLrrrrrRurDlllllllulldRRRRRRRRdRRRRRRlllllUdrrrrrdrruLLLLLL",
+      "steps": 121,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 182
+    },
+    "64": {
+      "lurd": "ldlluulUluurrrddLLrruullDurrdLddddrrurrdLLLdlUUUUruulDDDDDuuuuulldRurDDDDulUruulldldRRluurrdDDulluRurDD",
+      "steps": 103,
+      "pushes": 30,
+      "weight": 1,
+      "ms": 168
+    },
+    "65": {
+      "lurd": "uuuuLrddddlluuRUrDDullddrdrruLLLLdlUruLuRRRurDDullddrdrruLLLullddrUluRurruruulDDrdddllluurRurDDulllddrrdrruLLLrruullldlddrUluurrruuulldRRurDDDDullllddrrrdrruLLLLdlU",
+      "steps": 164,
+      "pushes": 41,
+      "weight": 1,
+      "ms": 191
+    },
+    "66": {
+      "lurd": "DDrrdrddddldLruruuuulullDDlddrdDrdLuuuluuruulldlddddrdRluluuuururrddlddrdDuuUUUdddddlDRddlU",
+      "steps": 91,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 208
+    },
+    "67": {
+      "lurd": "uurrdDuullddRluurrdrddLruulullddrRdrrddllUlURuuullddR",
+      "steps": 53,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 168
+    },
+    "68": {
+      "lurd": "luuurrrRlllldddrrUdlluuurrrrdrruLLLLLulDDlddrrruUddllluururRRRdLullldlddrrruUddllluurDuurRdrruLLLulDDurrdrrrruLLLLLulD",
+      "steps": 118,
+      "pushes": 28,
+      "weight": 1,
+      "ms": 180
+    },
+    "69": {
+      "lurd": "urrrurrrDrrddllUUrULLruurDDldddrruuLullLulDrdLLrurrrrdrddlluUruLLLulDrdLrddllluUUdddrrruulLrrddllluluurDrrurrrdrrdLdlUUruLLLulDrdddlllluurrRlluluurDDldRDldRR",
+      "steps": 157,
+      "pushes": 37,
+      "weight": 1,
+      "ms": 308
+    },
+    "70": {
+      "lurd": "drrrrddlUruLLLdRulullddRDDldRurDuluuluurDDDDldRuuuurrdLurrrdLLullDDDDuuuurrdLulDDD",
+      "steps": 82,
+      "pushes": 26,
+      "weight": 1,
+      "ms": 181
+    },
+    "71": {
+      "lurd": "urDDuulllddddddrrrrrrrrrruuuuulllddllldlluRRRRdrUUdlllluuullldRRurDDullldddddrrrrrrrrrruuuuullulldRRRllddllldlluRRRRdrUU",
+      "steps": 120,
+      "pushes": 21,
+      "weight": 1,
+      "ms": 179
+    },
+    "72": {
+      "lurd": "llLDDDuulluRdrddrrddlULLdlluurDDurruuuluRRRllddddrruLdlUUUluurDDDDrdLLdlluurDldRurruuuurrdrruLLLLdlluRurDDDDrdLLDllddrUluRluurD",
+      "steps": 127,
+      "pushes": 40,
+      "weight": 1,
+      "ms": 187
+    },
+    "73": {
+      "lurd": "uulllluurDldRddlddrrrruuuuluLrdrddddlllluuruuluurDDDuurrdrddddlllluuRuuurrdrruLLLrdrddddlllluuruuRRurDDDDuuulllddlddrrrdrruLuuuulllluurDDDurrrddddLLLdlUU",
+      "steps": 153,
+      "pushes": 25,
+      "weight": 1,
+      "ms": 180
+    },
+    "74": {
+      "lurd": "lulDDDRRlluurrDRRRurrddlUruLdllllullddrddrruUddlluuluurrdRRRRurDllluRRdllldddlluuRlddrruUluRRRRllldlllldRurrrddllUluRRlddrruUluRRRurD",
+      "steps": 133,
+      "pushes": 34,
+      "weight": 1,
+      "ms": 204
+    },
+    "75": {
+      "lurd": "ddlluLuLLdRRdrrruulLrrddlULuLLdlUUluRRRllddrrrdrruLLLLdlUUluRRlddrrrddlUruLLdlUUluRdlldRRdrruLdlUU",
+      "steps": 98,
+      "pushes": 34,
+      "weight": 1,
+      "ms": 192
+    },
+    "76": {
+      "lurd": "ddrdrdrrrrUUlDrdLLLdlUUluuuuurrddddLdlUUUUluRdddddrdrrruuuuurrdLulDDDrUluurrdLulDrddlDrdLLLdlUUdrrruuruulDDrddlllluluuuuuurrdddddLddrrrruulDrdLLLdlUUlUUluuururrdddddLruuuuullddlddrUluururrdddddldlUluuuurRurDDDuulllddrUluRddlddrUUluurRurDDulllddrUluRRurD",
+      "steps": 253,
+      "pushes": 56,
+      "weight": 1,
+      "ms": 217
+    },
+    "77": {
+      "lurd": "ddddrrurrruLdrrruLdlllldlluuuurrrrrrDullllldldddrruLdlUUUrurrrrrdDrdLLLuRdlLLdlluuururrrrrdDrdLLLurruullllldldddrruuRRRlllddlluuururrrrrdDuullllldlluRRRRRllldldddrruurrrrrdLulllldLdlUUdrrurrdLLurrrrdLLullddlluuUluRRRRlldldddrruLdlUUUluRRRldlddrrurrdLLLdlUUUluRR",
+      "steps": 261,
+      "pushes": 55,
+      "weight": 1,
+      "ms": 254
+    },
+    "78": {
+      "lurd": "uUrRuurrdDDuuullddllddrrrRRRlluuuullddRluurrdDDullllddrrrRRluulluRurDDDullllddrdrrrruLuuuulllDrdrrdddllulluuRRRurDllllddrdrrruLdlluluuruulDrdrrrDuullllldRRRRurDllllddrdrruRdllluluurrrrDullllddrR",
+      "steps": 194,
+      "pushes": 33,
+      "weight": 1,
+      "ms": 317
+    },
+    "79": {
+      "lurd": "lLLdlluRRRRRlllluurrrDulllddrrRuullDurrdddrrULLrrruulDrdLdlluuulldDuurrddLrdrruL",
+      "steps": 80,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 179
+    },
+    "80": {
+      "lurd": "lddrUdrruLUUUUdllluUluurDrrdRRRurDlllddllluUddrrruurrrDulllddddddlluuRlddrruUUUUdllluuluurDrrdRRlddddlldRuruuuurRdrUdlddrUluullddddlddrUUUUUdllluUluurDrrdRRRllddllluUluR",
+      "steps": 169,
+      "pushes": 38,
+      "weight": 1,
+      "ms": 258
+    },
+    "81": {
+      "lurd": "luuurrdLDldddrruLUUUruulldDrddlluRdrddlUUrUdlluR",
+      "steps": 48,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 198
+    },
+    "82": {
+      "lurd": "drrruUlUdrruLuLLulldRDDlddrrrruuuulLulDrrrddlUruLLrddrddlllU",
+      "steps": 60,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 195
+    },
+    "83": {
+      "lurd": "urruuuuLullDDDDDrrruulUdrddllluuuRRlluurrDrDDuulullddrRdrDDrdLullddlUUUUddrrrdLuruuluurDDDDuuuululldRurDldRdrddllluuUrurrDDuulullldRurDlddddrrrrdLullluuuurrddrDuuulllddddrrRlllddrUluuuuRRdrdddLuruuluurDDDDldRuuuulllddddRluR",
+      "steps": 223,
+      "pushes": 47,
+      "weight": 1,
+      "ms": 488
+    },
+    "84": {
+      "lurd": "dRluuRDrDDuuruLuullllddddddrrrRRRdrruLLLLLLLdlUUUUUddddrrrruuulldRurDDuuuuulllllddrddddrrrRRRdrruLLLLLLrruuulluRddrddlldlluuuuuluurrrrrdDDDDuuuuulllllddrdddddrrurRRRlllldlluuuuuUluRRRlldddddddrruLdlUUUUUUluRRlddddddrrrrrrdrruLLLLLLLdlUUUUUUluR",
+      "steps": 243,
+      "pushes": 68,
+      "weight": 1,
+      "ms": 238
+    },
+    "85": {
+      "lurd": "luuuurrurrdRullldlluRdrRurrdLLLLulDDDDldRuuuurrrurrrrdLLulldlllddddRluuuurrrurrdLLLLulDDDDldRddrrrruuuulldDrrddlllluuRRRlllddrrrruUUruLddllDullddrRuulluuuuurRRRRdrruulDrdLLLLLLulDDDDldRRR",
+      "steps": 187,
+      "pushes": 51,
+      "weight": 1,
+      "ms": 205
+    },
+    "86": {
+      "lurd": "drrrUrruullDlDururrddlLdLLdlluuruRuRldldlddrrurrurruululDDulldRDulldDldRuuururrrrddlLdLLrrurruullldlldDuururrDlDuurrrddlLdLLrruulDrdL",
+      "steps": 133,
+      "pushes": 25,
+      "weight": 1,
+      "ms": 197
+    },
+    "87": {
+      "lurd": "luRluurDllluRUUluRRRRdrruulDrdLLLullddddrruLdlUUdddrdrUdrruLLdlUluurrDullddrdrruLuulluUluRRRlldddrrdLrddlUruulluuurrRdrruulDrdLLullldddrrddllUUUdddrUluuUluRRRRdrruulDrdLullllddddrruLdlUUUluRRRRRurD",
+      "steps": 197,
+      "pushes": 53,
+      "weight": 1,
+      "ms": 272
+    },
+    "88": {
+      "lurd": "rrruulDrdLLdlluRRRuuruuuuurrdddddddldlUUUUUUdlDDDrdLLrrrruuuuuuullldDrdddddlldlluRRRuuuruuluurrrdddddddldlUUUUdddrruuuuuuulllddDDDDrdLLdlluRRRuuuuuuurrrdddddddldlUluuuuurUluRRurDDDDDDuuuuullddlddrUUUluRRurDDDDuuulldddddlddrUUUUUUluRRurDD",
+      "steps": 237,
+      "pushes": 63,
+      "weight": 1,
+      "ms": 357
+    },
+    "89": {
+      "lurd": "ddddrUluuuurrddLruulldDDDrUluuurrddLruulldDDrddLruulDrddllluuuuuRldddddrrruuuuruullDDulllulldRRRRldddddrrruulDLdlUUdrruruulDDrdLLdlUrrrdLLuruuurruullDDDDrdLL",
+      "steps": 157,
+      "pushes": 35,
+      "weight": 1,
+      "ms": 208
+    },
+    "90": {
+      "lurd": "lDurrrrdLdDldllluRdrruruuLrddldlluRdrRuuuullldDuurrdLulDrrrdddlllluRdrrrurrdLLuuulllDDldR",
+      "steps": 89,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 217
+    },
+    "91": {
+      "lurd": "rrdrrruulDrdLLruLLLullllddrrURRlldlluurRRllldRRR",
+      "steps": 48,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 182
+    },
+    "92": {
+      "lurd": "uuullllLLrrddllULUUddLruRRRRRRllllldlldlluRRRuuluurDDDrrrrrrRuurrddLruulldDllllddllULLruRRRRRRllllldlldlluRRRurrrddllUluRddrruurrrRDDrruuLrddlluUddrddlUUrruullllllddlluuRRRRR",
+      "steps": 174,
+      "pushes": 48,
+      "weight": 1,
+      "ms": 314
+    },
+    "93": {
+      "lurd": "lUrRdllDurrDuuuurrddLLuurDlddlluUddrruLLrrurrdLLddrrddlUdlUUUddrruLdlUllllddrUluRRRllddrUluRuuuLullddrRurDDuuluurDDDllluRRurD",
+      "steps": 125,
+      "pushes": 34,
+      "weight": 2,
+      "ms": 205877
+    },
+    "94": {
+      "lurd": "rdRRurDDDuulllulldRDuRRRurrdLddllldlluRuurrRurrdLLLLrrrddrddlUruLLruulllulldRRRRurDDDrddlUruL",
+      "steps": 93,
+      "pushes": 29,
+      "weight": 1,
+      "ms": 213
+    },
+    "95": {
+      "lurd": "dddddrrrULdlluuRluuurrrrdrdLDuuullldlddrUluurrDR",
+      "steps": 48,
+      "pushes": 8,
+      "weight": 1,
+      "ms": 195
+    },
+    "96": {
+      "lurd": "LLrrRRdrruLLLrdrddLLdlluRuuUUUruLdddllulldRRRRRRdrruLLLrdrddlLdlluRRRlluuUUUruulDDDuuulldRurrddldDuuruulDD",
+      "steps": 106,
+      "pushes": 37,
+      "weight": 1,
+      "ms": 254
+    },
+    "97": {
+      "lurd": "drRlluurrRRdddddllluUluuurrruurDrRRRRRllllllldllldddrddrruruuuUlllldddrruRldlluRRdlddrruruUUddddllluuuluurrruRRRRRRlllllldllldddrddrruruuuUllllddrrRldlddrruruUUdlllluurrruRRRRRllllldlllddrrrruUluRRRRldLulldlllddrrrruUluRRR",
+      "steps": 222,
+      "pushes": 41,
+      "weight": 1,
+      "ms": 195
+    },
+    "98": {
+      "lurd": "dlllluuuullLLLuLulldRDRDuRRRRRurDDDDldRuuuulllllldDrddlUUUddlluRUURdlddrUluurRRRRRurDDDlddrRRRlllluurDldRRluuuulllllllddrUluRRRRRRurDDDlddrrRllluurDldRuuuulllllllluurDldRRRRRRRurDDDuullllllluurDrdrrrrrddlddrRdrrUdlluRllluurDldRuuuulllllulldRRRRRRurDDDlddrUUUUdddddrruLdlUUUUddddrrrrULLLdlUUUddrrrrruulDrdLdlluuRlddrruLrruulDldLurrrdLulldLdlUdrrrruLLdlluUddrruLdlU",
+      "steps": 363,
+      "pushes": 110,
+      "weight": 1,
+      "ms": 1751
+    },
+    "99": {
+      "lurd": "rdrrrrrrddrrrrUUddrrrrrruulDrdLLLLLLLLLdlUUdrrrrrruRdllluRdllllluUruulDrdLLLLLLulllddrrUrrrrrrddrrrrrrruRdrruulDrdLLLLLLLLLdlUUdrrrurrRRRdrruulDrdLLLLLulldllluUllllluLLrdrrrrrrruulDrdLLLLLLuulllldddrrrUruulllDurrrdLLrdrrrrrrddrrrurrdLLLLdlUUdrrruruUluRddddlllluUruulDrdLLLLLLuulllldddrrrUrrrrrrddrrruruuuRdrruruulldDrdLLulDDDrdLLLLdlUUUruulDrdLLLLLLuulldRullldRRurrDulldllddrUluurrdRullldddrrrURRRRRRlllllldlluluurrrrDulllldddrrruRRRRRlllluulldRullldRRurrDulldlddrruRRRRllluulldRurDldRRR",
+      "steps": 487,
+      "pushes": 131,
+      "weight": 1,
+      "ms": 17732
+    },
+    "100": {
+      "lurd": "lddrDuluurDrrrDldddrruuLrddlluUrrdLuuullllddrUdlddrUUluuRRRurDDDlUdrrddllUUruuLLLulDDDuurrrrddrdLuuullllddrUluRRRurDDDlUruLLLulDDurrrddrrddlUdlUUUddrruLdlUruuLLLulDrrrrddlUruLLL",
+      "steps": 177,
+      "pushes": 52,
+      "weight": 1,
+      "ms": 200
+    },
+    "101": {
+      "lurd": "ruulllldDllddrrUrrUUdrruuuulLuullddRddRRlddrrrruUrruullDllDDullddddrRddrruuLuuL",
+      "steps": 79,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 198
+    },
+    "102": {
+      "lurd": "rurrurrrddddLruulDuruulDLLLrrrrddlUdrddlUUddlluRdrruuuuLulldldllluurrDrrurrdLLLrrrrddlUdrddlUUruuLulldldLLdlluuurrrDrrurrdLLLrrrrddlUruLulldldLdllUdrruLdlluuurrrDrrurrdLLLddlluLdrrruLUddlluUluRdddrruLdlUUddlUU",
+      "steps": 209,
+      "pushes": 44,
+      "weight": 1,
+      "ms": 200
+    },
+    "103": {
+      "lurd": "ulLrrddllUdrruulullDurrdrddlluLrdddlluRdrUlURuUlDDD",
+      "steps": 51,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 168
+    },
+    "104": {
+      "lurd": "ulLLLDlluRRRRurrddddllllUdrrurruuulldDuurrddddlllluUluRdddrrruruuullddDDlluuuRldddrrrddlUruuruuullDlldddrRlluuurrDDrruuLulDrrddlDLddrUluurruullDD",
+      "steps": 145,
+      "pushes": 27,
+      "weight": 1,
+      "ms": 204
+    },
+    "105": {
+      "lurd": "uulLulldRRRddlUdrddrrRdrruLLLulldRuurrDlldlLdlluRRUruulDDuurrruLrRurrdLLDlddrUU",
+      "steps": 79,
+      "pushes": 24,
+      "weight": 1,
+      "ms": 6918
+    },
+    "106": {
+      "lurd": "ddrrrdRullldRullldRuuuurrrrrdLLulldlddrrrrUruulldLurrrdLulldLurrrdLrdddddrruuLrddlluUUUdlldRRulllldRRurruruulldLurrrdLullllDDuurrdLurrrdLLrrdddddrruuLrddlluUUlldRRuUruLullllDurrrrddddllllluRRdrruruuulllldDuurrdLulDurrrrdLLrrdddllluRdllluRRdrrruuuulllldDuurrdrrdddllllluRuuurrdLulDDurrrrdddddrruuLrddlluU",
+      "steps": 303,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 219
+    },
+    "107": {
+      "lurd": "uuuLDlluRdrruuullDDuulllddRRdRUllluurD",
+      "steps": 38,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 202
+    },
+    "108": {
+      "lurd": "rdrrrrrrrrUruuLullDurrdrddldllluRdrruruululldDDuuurrdLulDDurrrddldlLLLLrrrrruruullldDldllLLrrrruruurrrddldlLLLLulllllddrrUrurrdLLuLLruulldlddrdrrUruLddlluUUdddrruuLrdrrrrrrrruLrruulDrdLuulldDuurrddLdLLLLrrrruruulldDldllLullddlluUrrrrdLulllddrrUdlluurRRdrrrrurrdLLLLLLulllddrrUruLddlluuluuRlddrUdddrruuLrddlluluurDrrdrrruLLLLLulDuuurDlddrrruuLLulD",
+      "steps": 346,
+      "pushes": 68,
+      "weight": 1,
+      "ms": 2240
+    },
+    "109": {
+      "lurd": "ldddrdrdrrdddlluUlURdddrruuuuuuuuuullddlldddrDrdRldddrruuUllulululldRdRdRRlluluurDrDrddddrruuuUUdddddlluuuululuuuuurrrrddLLuulldddddrdrddddrruuuuuUUUddddddddlluuuRlululuuuuurrddrrddddDDullululldRdRRRllluuuuuuurrddrrddddDuuuuulluurrDDDDDuuuuulllldddddrDldRRRlululuuuRRRluurrdDDD",
+      "steps": 277,
+      "pushes": 42,
+      "weight": 1,
+      "ms": 1245
+    },
+    "110": {
+      "lurd": "uuuulluurDldddlluRdrUUddrrddlUruLLrruurrdLulDDlddrUluluuRldlldRururuulD",
+      "steps": 71,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 185
+    },
+    "111": {
+      "lurd": "DuluurDRllddrRUrUUddrdddllUUddrruuuluuUdddrdddlluulluurRllddrrddrruuulUUdlllddrrUruuruuLrddlUULrddddldlluurRdrUUddrdLrddlluUUruuruullLLrrrrddlUruLLrdddddllluurRdrUUUruuLrdddldddlddlUruuuruuruulLdRdddlllddRdrUUdlluurRdrUUUUluRddddllldRRdrUUUUUluLulldRdRRlluRllldRRR",
+      "steps": 264,
+      "pushes": 61,
+      "weight": 1,
+      "ms": 12225
+    },
+    "112": {
+      "lurd": "rrruuuuruuLLLDllluururrDulldRllddrrURRRurDDDrdLulDDDuuuruullldllluururrDulldlddrruRRRurDDDldddDrdLuuuuurrdLulDDDuuuruullluulldRurDldRRRurDDDldddDrddlULrruLdlLrruuuuurrdLulDDDuuuruuulLdlluurDldRRRurDDDldddDrdLLruuuuurrdLulDDDuuuruullldlddrUUluRRRurDDDldddDLrrdLuuuuurrdLulDDDDrddlUUUUUdddlLulldRRllddrUluurrdRlulldRRlddrURRdrU",
+      "steps": 325,
+      "pushes": 94,
+      "weight": 1,
+      "ms": 13094
+    },
+    "113": {
+      "lurd": "rRRddrRDululuurDrDLddrrUruLLrddllddrUluuUruLLLrrdrrddLdlUUdrruululllLdlUrrrrrdrddlluUruLLLLuLLLrruullldlddrUrrrrddlUUUddrrrrdrrdLdlUlUdrruulLLrddrUlulLdlUUdrrrdrruLLLLulDulllluurDldRuurururrddLDuruulldldR",
+      "steps": 204,
+      "pushes": 51,
+      "weight": 1,
+      "ms": 1223
+    },
+    "114": {
+      "lurd": "dddLdllUUUdddrruuruuruLddddldlluuuURlddddrruurrrdLurrrdLullllddlluuuurRllluurrrDrDDuululllddrddddrruuRRRRllllddlluuuurRuullDldRuurrdrDulullddddddrruLdlUUUddrrurrdLLurrrrdLLullddlluuuUluurrrddrDuululllddrddddrruuRRllddlluuuuRRurDlllddddrruurrRlllddlluuuurrrDulllddddrruuRRlldLdlUUUddrruruuululllddRRRurDulullDldRRldddrrurrdLLdlluuuuuurrdrdDuulullddddddrruuRdldlluRdrUlluuurRurDD",
+      "steps": 377,
+      "pushes": 60,
+      "weight": 1,
+      "ms": 875
+    },
+    "115": {
+      "lurd": "drrUUddllllUUUluRRRdrRRRddLruullllullddddrrrrUUddlllluuuurrdrRddrruuulullDlllddddrruLdlUUUluRRRllddddrrrruuuLrddrruuurrdLullullDllldddrrRdrUU",
+      "steps": 141,
+      "pushes": 29,
+      "weight": 1,
+      "ms": 496
+    },
+    "116": {
+      "lurd": "drrrdrruUruulldllDLrurrurrddlddlluUddrruuruulldRdddlluuRlddrruUllluRdlldRurrrddllUUdlllluRRdrU",
+      "steps": 94,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 133
+    },
+    "117": {
+      "lurd": "lllllddrrrdrddlUdlluRUddrruuLuLLLdllddrRRurUruLdrrddlUlldllluurruuurrrrdrdrddLLuLulLrrdrddlUlldllluurrUdllddrrrurUdrruLuLrddlldllluurruUluRdddllddrrrurruulLrrddlldllluurrUrrrddlUruLddldllluurruUlDldddrrrdrUUruulLLdLruulDlDRurrrrddlUruLLLulDuuurDlddrrrddrrrruuuullllLLulDrrrrrdrdrddlldllllllU",
+      "steps": 291,
+      "pushes": 47,
+      "weight": 1,
+      "ms": 1690
+    },
+    "118": {
+      "lurd": "rrruuuulululldRdDDDuuuRluurDrDrddddlldlluRRRlluuuuurrdrdddrddlUruuululLrrddlUdrrddlUruuluLdrrddlUluuullDDDDuuuurrdddrddlldlluRRRlluuuuurrdLulDDDDuuurrddrdrddlUUdlldlluRRRlluuuuulldRurDDDDuuurrddRdrddlUruruLddllldlluRRR",
+      "steps": 218,
+      "pushes": 44,
+      "weight": 1,
+      "ms": 493
+    },
+    "119": {
+      "lurd": "drddrruruuuulullldDDuuurrrdrddddldlluuruuLrddlddrruruuuulullldDrDDDuuuluurrrdrddddldlLuuuullddRluurrdDlluRuuurrrdrddddldllLrrruruuuululllddddrDuluuuurrrdrddddldldlluRdllluRdrruuuluurDDD",
+      "steps": 185,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 117
+    },
+    "120": {
+      "lurd": "lluuRRRRRRurDDDrdLLLrruuulllllllddrddldRlddrUluuruuUdddlddrUUUUluuRRRRRRurDDrddllldlldLrurruulDrrrruulDuulllllllddrUluRRRRRRurDDullllllddddlddrUUUUluurrrrrrrdrddLLLrrruululllllllddrdddrruRldlluuuluurrrrrrrdrddlllulDrrrruulDrdLLLrruuulllllllddrUluRRRRRRurDDDrdLL",
+      "steps": 261,
+      "pushes": 64,
+      "weight": 1,
+      "ms": 230
+    },
+    "121": {
+      "lurd": "lluuUruUddldddrrrRlllluuuruulDDDDldRRRRllluuuuurrruulllDurrrddllUddlluRdrUddldddrrrdrrULLLLdlUUUUdddrrrdrrrruLLdllullluuuruulldRddddrrrdrruLLLLdlUUUUUluRdddddrrrrrrruullDurrddlLLLLLdlUUUU",
+      "steps": 187,
+      "pushes": 47,
+      "weight": 1,
+      "ms": 104
+    },
+    "122": {
+      "lurd": "lluuuuurrDulldddRDDDDldRRRRRRurrddlUruLdllulllluuuuluuurrdrdrddlULrruullDuullddRDDDDDldRRurrdrrruLdllulldRRRRurrddlUlllullluuuuuluurrdrrddlLrruullDlDDDDuuuururrddlLulDlddrdDrdrrrruLLdrrrruLLdllllulldRRRRRRurrddlUllluLdrrruLdrrruLdlllllluuuluurDDDuuurrruLulDrdLulDlddrdDldRRRRRRRurDllllllluuuluurDDDDldRRRRRRluRdllluRdllluRdrrrruRDllluRdllluRdrruRdllluRR",
+      "steps": 353,
+      "pushes": 90,
+      "weight": 1,
+      "ms": 1981
+    },
+    "123": {
+      "lurd": "ddlDDuuruulDuruulDulldRRurDDDlUdrrdddlluUUdRuuuulldRurDDDlUddddrddlUUUUUrrDDuulldddrRRRlluuuluuullllldRurrrrdddrdddrrRuurrddLdlUllllluuRuuuulldRurDDDlUruulldRurDlddrrDDuulldddrRRRlluuulluuullldRurrddddddrrrrRUdllluuulluurDlddRluurDrDulldddrrrrruUrrddLdlUUdrruuuulllddRddllllluuurrdDuulldddrRRRlluuuluuullldRRurDDlddddrrrrRuuluurrdrdddLdlUllllluuRlddrrrrrrruuuulllddrUrrdddllUUluuRlddrddrruuulLdddllllluuuurDrDDuulldddrRRRlllluuRurDllddrrrrRuuurrdddLdlUrruuullulDurRdrdddllllllluurrDullddrRRRRUUUruLdrrruLddddLdlUUU",
+      "steps": 514,
+      "pushes": 101,
+      "weight": 1,
+      "ms": 3790
+    },
+    "124": {
+      "lurd": "urrDDuulldRullldRdddddrrrrrrrrrruuuuulllddllldlluRRRRdrruLuurrrdddddlllllllllluuuuuurrdLurrrdLddrrRdrUUdlllluuulldRurDDuulllldRdddddrrrrrrrrrruuuuuulllldRRlddllldlluRRRRdrUUdlllluuullldRRurDDullldddddrrrrrrrrrruuuuuulldRullldRRlddllldlluRRRRdrUU",
+      "steps": 245,
+      "pushes": 39,
+      "weight": 1,
+      "ms": 85
+    },
+    "125": {
+      "lurd": "ululDDDuurrddLrrddllULLLLLLrrrrrrdrruuluulldDuurrddrddlluLLLLLrrrruuurrddLdlllllulllddrrUdlluurDrrrrrrruruulldDrdLLLLLLLulDrrruLdrrruRdrruruulldDrdLLLLLulD",
+      "steps": 155,
+      "pushes": 38,
+      "weight": 1,
+      "ms": 90
+    },
+    "126": {
+      "lurd": "ullllllDDlUrurrrrrrdddlllluUddrrrruuulllLdLrddrruURlddrruUluLdrrruLdddlllluuRlddrruUlllLdlluRRRldllddrrUdlluuurrrRddrruuLrddlluUllldlddrruUU",
+      "steps": 140,
+      "pushes": 23,
+      "weight": 1,
+      "ms": 1980
+    },
+    "127": {
+      "lurd": "uRRRdrruLLLrruulluurDrdddllLuluuRRdRluurDrDDuurrdLulllllddDrrrdrruLuUddLLLulldRRRRllllddrUrurrdrUllluluurrdRulllddldRRRR",
+      "steps": 120,
+      "pushes": 32,
+      "weight": 1,
+      "ms": 103
+    },
+    "128": {
+      "lurd": "rrurruulllulldRRlldlluRRurrddLDuruulldldRuurrdRRllLLrrrrurrdLddlldlLuUrurRllulldRRdldddlluRdrU",
+      "steps": 94,
+      "pushes": 19,
+      "weight": 1,
+      "ms": 73
+    },
+    "129": {
+      "lurd": "rdRRurDlllulldRRlldlluRRurrddLDuruulldldRuurrdRRllLLrrrrddldlLuUrurrurrddLruulldllulldRRdlddrrurUdldlldlluRdrU",
+      "steps": 110,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 174
+    },
+    "130": {
+      "lurd": "lulluurrDRRRllDurrRdrruulDlllldLddrUUluRRRRdddrrruulLruulDlllllulldRRRRRRRurrddlUllDRullllllldRRdrUluRRRRdrUrrdddlllUluR",
+      "steps": 120,
+      "pushes": 36,
+      "weight": 1,
+      "ms": 298
+    },
+    "131": {
+      "lurd": "ddldRDRluuRlddrUrruulDLddddlUruulUUddrddlUruuluUluRdddrddlUrurrddLLulUUddrdrUluluUluurrDullddrdddrddlUruuluuluurrdLulDrdddrddlUUUUdddrrruLLdlU",
+      "steps": 142,
+      "pushes": 31,
+      "weight": 1,
+      "ms": 82
+    },
+    "132": {
+      "lurd": "DrrDDllUdrruulLddrrrruLdrrruLLdlllluuulDrrrDullddrRRRuLdllluurrDullddrRRlllddrrUdlluuuurrdrdLLrddlluUUdrruulLrrdrrrrddlUruLLLdllluurrDrdLurrrdLulldLrurrdLLddlluUUdddrruuLrddlluU",
+      "steps": 177,
+      "pushes": 37,
+      "weight": 1,
+      "ms": 97
+    },
+    "133": {
+      "lurd": "uurrrrrdddLLulLrrddllUdrrurruLdldlluLUUddrdrruLuLrddlUlUdrrrruruullulllldRRurrdrrdddllllluUddrrrruruullulldRullldRdddrruLdlUUUluRRRlldddlldRRurrddlUluuuurrdRlulldRldddrruLdlUUUluRddddrrrruLLLdlUU",
+      "steps": 195,
+      "pushes": 39,
+      "weight": 1,
+      "ms": 150
+    },
+    "134": {
+      "lurd": "rurrdrruUUUddddlluuulullLrrdddrrdLLLdlUUUddrrrrrruuuuruulDDDDDrdLLLuuuluuRRlldlllulldRRRRddddlluuUdddrruuuulLrrdddrrdLLLdlUUUddrrrrrruuuuruulDlllDldRuurrrDDDDrdLLLuuluulllulldRRRRddddlluuUdddrruuuulLrrdddrrdrruuuuulllDDlddrruLuulllulldRRRRdrddrdrruuuuulllDDuurrrdddddllLLLdlUUUUdddrrrrrruuuuullldllLulldRRRRllddddrrrrrruuuuulllDlllddddrruUdrruLddllluuuurrrDDrddlluRdrU",
+      "steps": 368,
+      "pushes": 76,
+      "weight": 1,
+      "ms": 3101
+    },
+    "135": {
+      "lurd": "dlddRRuuluulllldddrRurrrddllUluRRRRRurDDulllluullDDuulldddrRurrrddllUdrruurrddLLuuluullddRRRRlddrruUllllddRRRlllullluuRurDDullddrRurrrddllUluRRRRRdrU",
+      "steps": 149,
+      "pushes": 36,
+      "weight": 1,
+      "ms": 161
+    },
+    "136": {
+      "lurd": "rddLLrruullldllluRuurrrrDulllldddrruLdllddrrrUrrruuLuulllldDrdLulDuruurrrrddLLLrrrrddlllUdrrruullLddrrUruLuulllldDldRuuurrrrddddlluuLLuurrrrddLLLrrruulllldD",
+      "steps": 156,
+      "pushes": 25,
+      "weight": 1,
+      "ms": 82
+    },
+    "137": {
+      "lurd": "rrUdlluuurRlldddrruULulDDurrddlLrrurruLLLulDrrddllLLrrrruullDurrddlLdddlluulUruLddrddrruuuLruuururDldlddrruruLLulDrrddlldddlluuluurDDuulLrdrrrrruullDurrddlLLruurrrruLdlluurDldldddddllllluuuluurDrrddrUrrdddllllluuUdddrrrrruuurruruLLulDDurrddlLLLrrdddllllluuuluurDrrDrrrdddllUdllluuUluRR",
+      "steps": 285,
+      "pushes": 46,
+      "weight": 1,
+      "ms": 1121
+    },
+    "138": {
+      "lurd": "rrrdddrRddrruUruLullDLdlUUUruLLdrddrrurrdLLLdlUUdrrrrdddlluUddrruuulLdlluuUruLdlllluurrDDrruLdrdddrrurrdLulLdlUUdrrrdrddlluUruLdlluuUruLddddrruLdlUUUlUdrruLdlllluurrDullddrRRRuLdllluurrDrdrdddrrddlUUruLdlUUUluRllullddrRRuluurDlddllddrrUdlluurR",
+      "steps": 243,
+      "pushes": 54,
+      "weight": 1,
+      "ms": 3281
+    },
+    "139": {
+      "lurd": "ddrdrrrruRRllddrrULdlUlllluluurDrrrDulllDDrrRllddlUUUdrrruullLdlUUUUruLLdlluurDrdrddddrdrrrRdrruLLLLLdlUddlluRdrruulUdrrruullLdlUUUUruLdddddrdrddlUUUdrrruullLddrrrrruLdlllluurrrDrdLLLdlUrrrrrrrruulDLLdlluullluluuuLdrddrdrrrddlllUlUUUdddrdrrruullLddrrrrruLdlllluurrrDrdLLLdlUrrruullluluUruLdlLdlluururDlDurDrruLdrddrdrrrddlllUlUUUdddrdrrruullLuluUruLdllluurDldRRRuLdrddrddlUUUUluRdllluRdrrdddrrrrdrrrrrdLLLLLLLdlUUdrrruullLdlUUUUllllddrrUdlluurRRllldRdrUluR",
+      "steps": 456,
+      "pushes": 106,
+      "weight": 1,
+      "ms": 109317
+    },
+    "140": {
+      "lurd": "ddrrRuRuRuRurrdLdLdLdLLLrrrururuulDlDlDldlLulldRuuulllddddrdrrruUUUddrrurururrdLdLdLLLLulldRuuulllddddrdrrruUUluuurrdLulDlddrrUddrrrruruulDlDurrdLdLLLrrruulDldlLulldRuluullddddrdrrruUUlluurDuurrdLulDldddrruUddrrurrdLLLLddllluluuuurrdddRluuullddddrdrrruUlluuururrdLLLLulDDDDuuurrdddrrULdlUUdrrULuLLulDDDuurrrddlUruLLulDDurrrurrdLLLLulD",
+      "steps": 334,
+      "pushes": 80,
+      "weight": 1,
+      "ms": 1067
+    },
+    "141": {
+      "lurd": "luurUUddrrddrruuLLrrdLulLLLruuluurDrrRDDDllluUddrrrrddlUUUUddllllddlluuRRRRRlluuluurDrrdrdDllluUddrrrrddllUdrruuluuUdddrddlUUUUddLLLLddlluuRRRRRdrUUdlllllldRdrUluRRRRdrUllluuluRR",
+      "steps": 178,
+      "pushes": 52,
+      "weight": 1,
+      "ms": 1351
+    },
+    "142": {
+      "lurd": "ddrUluuRldlldRurDuuulDrdLdrrddlUUluurrDrruLLdDlluRUrrdLdlddrUUlluurDuluurDldddlluR",
+      "steps": 82,
+      "pushes": 20,
+      "weight": 1,
+      "ms": 156
+    },
+    "143": {
+      "lurd": "rdrruLuulLrrdddldlluurRlUUUUUUllluurDuluurDrrdDDDDDDDuuuuuuuullldddRuluurDlddrRlluuurrrddDDDDDrrdDlddlluuRUUUUUUddddrrddrdLuuullddRluuuuuuUdddddrrdDllldlluRuuRRddLruulldDldRuuurruuuuuUruLLrdddddddddrruuLrddlluUUUUUllluurDuluurDrrdDDDDDDDurrddlLLruulldD",
+      "steps": 252,
+      "pushes": 65,
+      "weight": 1,
+      "ms": 1722
+    },
+    "144": {
+      "lurd": "ldlUruuluuluRdrrurrurDDDuullldllddrddrrddrUluurrrddLLrruullldlluuluurrurrrddrruLLuurDDulllldllddrddrrurrrddllUllluuluurrurrrddDuurrdLuulllldlluRRRluulDDlluRRurDllddddrddlUUUdlldRRddlUUluRddrrrrrdrruLLLLrrddlU",
+      "steps": 208,
+      "pushes": 36,
+      "weight": "manual",
+      "ms": 0,
+      "source": "Joris Wit Soko++ solutions database (joriswit.nl)"
+    },
+    "145": {
+      "lurd": "dDLdddrruRUdldlDRddlUruulluLDlluRdrruuuurrDlldddlluRluRddrrrddlUdlUrruururrddlLrruLL",
+      "steps": 84,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 1221
+    },
+    "146": {
+      "lurd": "drDrdLurruuuululllldlddddrdrURRlllluuuururrrrdrdddLruuululllldlddddrrruurRllddllluuuururrrrdrdLdlllLDurrrruuulllldldRdrruURlL",
+      "steps": 125,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 1252
+    },
+    "147": {
+      "lurd": "lllllldddRRurDrddldlluUddrruruullLdlUUUluRRRRRRdrrruullDllllllddddrddrruUruLLuLrdrdddlluuluUUluRRRRRllllddrrdLuluurrrrRlllllddrddlUUUluRRRRRdrdrruLrruullDLLLLLLrrrrrrurrdddlllUdrruruulldLLdrRRdrU",
+      "steps": 195,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 204
+    },
+    "148": {
+      "lurd": "lullllddrdrdrrrrUUddllllululuurrdrrrRdddrruLdrrruLLdllUdllllululuurrdrrrrurrdLLLLullllddrdrdrrrurUddllllululuurrrrdrRurrdLLdddllllululuurrrrddlUlullddrdrdrrruruuLLuLDrrrdddrruLdlUUddllllululuurRdrrrRurrdLLdddrrrrrruLLLLdlluuuLLuLLdRurDrrdddrruLdlUUddllllululuuRRdrrrRurrdLLLLLruL",
+      "steps": 279,
+      "pushes": 49,
+      "weight": 1,
+      "ms": 533
+    },
+    "149": {
+      "lurd": "RurDDDlddrdDldRuuuluurDRRRRllllDDDuuuuuurrdLulDDldRRRRllldddlddrUUUUluRRRddddLruuuulldddlddrUUUUluRR",
+      "steps": 100,
+      "pushes": 35,
+      "weight": 1,
+      "ms": 53
+    },
+    "150": {
+      "lurd": "lldlllUUrrDullddrRdrUluRRRRurrddlUruLdlllldllllluRdrrruullDldRRRlllllluRRRdrrruullDldRuurrdrrrrruLdllllddrUluRRRRllllullddRluuruurDDlldllluurrRdrruulDldddrRUrrrrurrddlUllluRdlllddrUluRRRRRdrU",
+      "steps": 191,
+      "pushes": 43,
+      "weight": 1,
+      "ms": 955
+    },
+    "151": {
+      "lurd": "lullURdrUUULuurDDDDDldRRRRurrddlUllllldlUlluuuruRRurDDDllDurruullDDrddrrrrrruLdllllluululldddrRRRRRRRurDllluRRdllllluulDuulldddrRRRRRRRllllluurDldRRRRurD",
+      "steps": 153,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 309
+    },
+    "152": {
+      "lurd": "lluuUrrdrrrrrdrdLLLLLLuurruurrrrdrdrddrruuululululllDurrrdrdrdrdddllLLululllllddrrrrRRRRuulululLrrdrdrddllululllllulldddRRRRRRlllluurruuuulllldDrdrdrrrrrdrdrruululullLrrrdrdrddllululllllddrrrrRRulullllluulluurrrdrDDuuullllddrdrdddlluuUUddddrrrrrrruullLLrrrrddllllllluuurrDDurrrrrddllllLL",
+      "steps": 287,
+      "pushes": 35,
+      "weight": 1,
+      "ms": 419
+    },
+    "153": {
+      "lurd": "lDDDDDDrdLuuurDluuurDluuurDrrddrUldddrUldddrUrruurUldddrUUluuuurrddLruulldDDDrUdddlllluurDldRRRdrUUUddlllluuuurDDlddrrrruulDrdLLLdlUUUddrrruuuuuurrddLruulldDDDrUdddlllluurDldRRRdrUUUddllluuuuluurDDDDDluUruullllddrUluRRRurDDDuullllddddrUUlddddrUUdllldRuruuuuurrrrddlUruLLLulDDDDDrdLLdlUUUUUUdddddrruuuuurrrddddrUldddrUrrruulDrdLLLdlUUUUUruLLLulDDDDDrdLLdlUUUUUddddrruuurUluRRRdddddrrruuuuuurrddLruulldDDDrUdddlllluurDldRRRdrUUUddlllluuuurDDluuulllddddrUUluurrrurDDlddddrrrruulDrdLLLdlUUUUUruLLLulDDDDDrdLLdlUUUUdddrruuuuurrrdddddrrruuuuuurrddLruulldDDDDrdLLLdlUUUUUruLLLulDDDDDrdLLdlUUUddrruuuuurrrdddddrrrruuUluuurrddLruulldDDDDrdLLLdlUUUUUruLLLulDDDDDrdLLdlUUdrruuuuurrrdddrDldRRRdrUUUUluuurrddLruulldDDDDrdLLLdlUUUUUruLLLulDDDDDrdLLdlUrruuuuurrrrdDDDldRRRdrUUUUdddlllluuuuulllddrUluRRRurDDDDDldRRRdrUUUluuuurrdLulDDDDDrdLLLdlUUUUUruLLLulDDDDDrdLLrruuuuurrrdddddrruuuuurrdLulDDDDrdLLLdlUUUUUruLLLulDDDDDrddLLrruuuuuurrrdddddrrruuUluurrdLulDDDDrdLLLuuuuullllddddDrdLuuuuuurrrrddddddlUUUUUruLLLulDDDDDrdL",
+      "steps": 1003,
+      "pushes": 336,
+      "weight": "manual",
+      "ms": 0,
+      "source": "Joris Wit Soko++ solutions database (joriswit.nl)"
+    },
+    "154": {
+      "lurd": "ruuuuuuuuuuuurrrrrrrrrrrrrrrrrrrrrddddddddddllllllllllllllllluuuuuurrrrrrrrrrrrrddlllllllllllddrrrrrrrrrrrrruuuuuulllllllllllllllllddddddddddrrrrrrrrrrrrrrrrrrrrruuuuuuuuuuuuuulllllllllllllllllllllllllddddddddddddDuuuuuuuuuuuuurrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddllllllllllllllllllllluuuuuuuuuurrrrrrrrrrrrrrrrrddddddllllllllllllluurrrrrrrrrrruulllllllllllllddddddrrrrrrrrrrrrrrrrruuuuuuuuuulllllllllllllllllllllddddddddddddlL",
+      "steps": 429,
+      "pushes": 2,
+      "weight": 1,
+      "ms": 20
+    },
+    "155": {
+      "lurd": "uulldRRRRRRRRdrUUUruLLLLLLLLLLLLulDDDrdLLLLLLLLLLLulllddrrUdlluurRluurrdDldRRRRRRRRRRdrUUUluRRRRRRRRRdrUUUUUUruLLLulDDDrdLLLdlUUUruLLLulDDDrdLLLLdlUUUUdrruulLLrddlluUUluRRRRRRRRRRRRRRRRRRRurDDDDDDlddrUUUUUUruLLLLLLLLLLLLLLLLLLLLulDrdLLLLLulldRurDDDDDrddlluRdrUluRRurDDDDrrddllUUUUUU",
+      "steps": 282,
+      "pushes": 175,
+      "weight": 1,
+      "ms": 887
+    }
+  },
+  "tunas": {
+    "1": {
+      "lurd": "dllUdrruLLUluurDDlDRddlUrrruLdllUUruulDrdDldRuuulD",
+      "steps": 50,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 46
+    },
+    "2": {
+      "lurd": "rdLulldddrrUUruLdddlluuRUrD",
+      "steps": 27,
+      "pushes": 7,
+      "weight": 1,
+      "ms": 26
+    },
+    "3": {
+      "lurd": "urDurrdLLulldddrrUUddlluuRuRldlddrruUrULrruulD",
+      "steps": 46,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 9
+    },
+    "4": {
+      "lurd": "rddlDuruulldlddRdRdrUUdlluRuRRurrddlUruLdlllddrUluRRRurDllluRdrrrdL",
+      "steps": 67,
+      "pushes": 17,
+      "weight": 1,
+      "ms": 48
+    },
+    "5": {
+      "lurd": "uulDulldRRurDDrddlUlURuLddrrruLdlluuulldRurrdDuulldRurDlddRluurDrDulldR",
+      "steps": 71,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 74
+    },
+    "6": {
+      "lurd": "rRRdddrdrruuLLuluurDDDrrddllUlUUruLLrdddrdrruulLdlUUruL",
+      "steps": 55,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 21
+    },
+    "7": {
+      "lurd": "uuLLrruullDlDRuurrddddlllUdrrruuuullddRlulldRururrdD",
+      "steps": 52,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 54
+    },
+    "8": {
+      "lurd": "rdLLdddrruLUluRdddlUruuurrdLulDDuullldRR",
+      "steps": 40,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 15
+    },
+    "9": {
+      "lurd": "ulllddrRlluurrDrDLuullddddrrUdrU",
+      "steps": 32,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 10
+    },
+    "10": {
+      "lurd": "dllURuulldDrdrrruLdlluluurrdDuulDD",
+      "steps": 34,
+      "pushes": 7,
+      "weight": 1,
+      "ms": 65
+    },
+    "11": {
+      "lurd": "drdrruLruulDLrrddllUlURddrruLLrruulDrdL",
+      "steps": 39,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 9
+    },
+    "12": {
+      "lurd": "LLLulDrddlluRurrrruulDrdLLLulDrDDuurrrddlUruLLLddlluRdrUlURRluulDDrddlluRurrRlllddrUluRRlddlddrUUUluR",
+      "steps": 101,
+      "pushes": 32,
+      "weight": 1,
+      "ms": 50
+    },
+    "13": {
+      "lurd": "UUUruLddddrruLdlUUUlluurrDullddrRdddlluRdrUUUlluurDurDDDDuuurrdLulDDuulldRurD",
+      "steps": 77,
+      "pushes": 24,
+      "weight": 1,
+      "ms": 126
+    },
+    "14": {
+      "lurd": "rRlddrUrULdlluururDllddrrruruLLDrdL",
+      "steps": 35,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 95
+    },
+    "15": {
+      "lurd": "ulDrdLdlluURlluurDldRddrruruulDLLddrUdrU",
+      "steps": 40,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 129
+    },
+    "16": {
+      "lurd": "ulDrdLLLrruuruulDDrddllluuuRlddddlluRdrUrrruulDrdLLLrruuruulDDrddlllUlDldRurrrruulDrdLLLulDrrruuullD",
+      "steps": 100,
+      "pushes": 24,
+      "weight": 1,
+      "ms": 169
+    },
+    "17": {
+      "lurd": "ullDDuurrddLdddlluuRUdlddrruLuurruullDDDurD",
+      "steps": 43,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 109
+    },
+    "18": {
+      "lurd": "ullDDRdddlluRRuulDDrdrruLdlUlldRuuuuurrdrdLuulldddddRuluuuurrddLruulldDDDrdLurrrdLulluurD",
+      "steps": 89,
+      "pushes": 19,
+      "weight": 1,
+      "ms": 72
+    },
+    "19": {
+      "lurd": "ruulDullDRurrdddddlluluUddrdrruuuuulldRurDDDlUruulldRurDulllldRdddrdrrUdlluluuuRR",
+      "steps": 81,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 123
+    },
+    "20": {
+      "lurd": "luRdrUUrruullDlDRuuulDDrdddlluRdrUUUluurDrrddL",
+      "steps": 46,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 84
+    },
+    "21": {
+      "lurd": "ullldddDldddrruUruLdddlluuRUUUUluRRRurDlddrruLullldddddlddrruUruLdlUUUUluRRRurDDrddlUlUdrruLuLLLrrrddlUruL",
+      "steps": 106,
+      "pushes": 32,
+      "weight": 1,
+      "ms": 145
+    },
+    "22": {
+      "lurd": "uulLullDRRRlllDDDllddrrUUUUdddrrrruuuruulDDDDuuullullldRRRRlllddddrrrRurrdLLLLrruuuruulDDDDrdL",
+      "steps": 94,
+      "pushes": 30,
+      "weight": 1,
+      "ms": 189
+    },
+    "23": {
+      "lurd": "RDDldRRRdrruLuuluLulDDurrdrddLLLrrruululldDllddrURRRdrUUdllluuurrdRRRllddllllluRdrrrruululldDldRRRdrUllluuurrdrrrurrddlUllllulldddrrrUdllluuurrdRRRuurrdLrddlU",
+      "steps": 158,
+      "pushes": 36,
+      "weight": 1,
+      "ms": 151
+    },
+    "24": {
+      "lurd": "ulldRurDDuRRRuurrddLLLLLrrrrddlllLdlluRRRRRllluurrrrdDuullllulldRurDDurrrrddlllLdlluRRRRlluurrrrddDuuullllddrrRllluurrrrdDrdrrdddldllluluurRdrUlllddrdrrruruuulullDurrdrdddldllluluurRuRlddrU",
+      "steps": 189,
+      "pushes": 35,
+      "weight": 1,
+      "ms": 200
+    },
+    "25": {
+      "lurd": "ululuurDuurrdLrrddlUddllluurDRddlU",
+      "steps": 34,
+      "pushes": 6,
+      "weight": 1,
+      "ms": 107
+    },
+    "26": {
+      "lurd": "uLDuruullllldddddrruuuRldddlluuuuurrrrrdddlLulDDurrrddlUruLLulDrrruLruulDDDlluRdrruulDrdLLrrddlUruL",
+      "steps": 99,
+      "pushes": 20,
+      "weight": 1,
+      "ms": 97
+    },
+    "27": {
+      "lurd": "lldddddddrUUUluuuurrrDulllddrUluRdRldlddrUluurrRurDDDuullllddrUluurRdLrrrddlddrddlUruUluUruLLullDurrdrdddrddlUUUUruuLrddlddrU",
+      "steps": 125,
+      "pushes": 27,
+      "weight": 1,
+      "ms": 1427
+    },
+    "28": {
+      "lurd": "uLrddlULUlldRRuRDrruLLLdrrddlUUrurruullllD",
+      "steps": 42,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 157
+    },
+    "29": {
+      "lurd": "ruRlddrruLdlluluuurrrDDlDRllddrUrrruuLrddlllluluuurrrdD",
+      "steps": 55,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 136
+    },
+    "30": {
+      "lurd": "lddrrrrrrdrrruuluuruulldDrddrddlUUUddLLLLLLLrrrrrrruuLulldRRuuurrddLDDrdLdllulllllLuullddRdrUUdlluurRddrrrrrrdrruLLLLLLLLuullddRdrUlluurrRlllddrrUdrrrrrrrruuuruulldDldRurDDrdLdllulllllllluuurrrdLddrrrrrrdrruLLLLLLLLuuulldddRdrUUULulDrrruLLrrrrdLLLL",
+      "steps": 248,
+      "pushes": 61,
+      "weight": 1,
+      "ms": 371
+    },
+    "31": {
+      "lurd": "rruuuRRllddddrrrruulDrdLLLuluuurrurrdLLLrrDDrddlUUddllulldRRRdrUruulUdrddllluluuluurDDDuurrurrdLLLrrddrddllluLuuluurDDurrrddrddlllulLdrrrrruuluullldDuurrrddrddlUUUdddlllluRuuurrurrdLLLrrddddllluuuluurDDDuurrrddddlllllluR",
+      "steps": 220,
+      "pushes": 40,
+      "weight": 1,
+      "ms": 211
+    },
+    "32": {
+      "lurd": "rdLulluuuurrrddLLrDDlluUddrrrdddlluUddrruuuluullddRdddrruuLUUdlluuruurrddLLuLrdrddlluUddrrdrddlluUruuullddRdrUUdlluuruulDrdRluullldRRurD",
+      "steps": 136,
+      "pushes": 24,
+      "weight": 1,
+      "ms": 181
+    },
+    "33": {
+      "lurd": "rrUdlluRdrrrrruuuulldlllDRurrurrddddllllUUluRdddrrrruuuullddLruurrddddlllluLuurRllddrUluRdddllluRRdrUU",
+      "steps": 102,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 161
+    },
+    "34": {
+      "lurd": "ullllddddddrruLdlUUUUUUrrrddldLDlddrruLuururuulluulldRdrrrddldldlUdrddlUruulUdrruruullluurDldRRRddldlluUUruulldRurDlddddrddlUUUUURuulldRddddrruruuurDlddrruLulLrrddlUruL",
+      "steps": 168,
+      "pushes": 34,
+      "weight": 1,
+      "ms": 196
+    },
+    "35": {
+      "lurd": "rurDlllluulldddddrrrrurUdldlllluuuuurrrrurrrdrdddlLuLLLdlUrUdrrrdrruuulullldLLLulDDDDDDrrrrurUdldlllddlluRdrUluuuuuurrrddlUruLLulDDDDDDRddlluRuuuuuurrrrurrrdrdddlluLLLdlUUruLLulDDDDDDDldRuuuuuuurrddrrrddldlL",
+      "steps": 207,
+      "pushes": 47,
+      "weight": 1,
+      "ms": 250
+    },
+    "36": {
+      "lurd": "urrrDulllddrURurrdLLuruurrrdrdddldlllUdrrruruuululllddldRlLdlluRuRRdrddrrruruuulullldDllldR",
+      "steps": 91,
+      "pushes": 13,
+      "weight": 1,
+      "ms": 164
+    },
+    "37": {
+      "lurd": "uuululuulldDrrrddlLUdrruuluullddldRuuurrddrddlldlUUUddrrruulLDldRRluurrdDllulluRddrrruuluullDDldRuuurrddLDldRuuruulldDldRurrrddDuuulllddrRlluurrrdrddlUdrddlUruulllluurDldRR",
+      "steps": 172,
+      "pushes": 28,
+      "weight": 1,
+      "ms": 172
+    },
+    "38": {
+      "lurd": "ruLdlluuuurrrdLullddddrruUUdddlluuuurRlldRurRlldldddrruuUllddRdrUlluurrruLuurrrddLruullldddllddrrUU",
+      "steps": 99,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 180
+    },
+    "39": {
+      "lurd": "ururrrdddlDuruuullldlddrddrRlluuRuRDrUdlllddrrUdlluururrdLdddrruLdlUUdlluuluururrrDD",
+      "steps": 84,
+      "pushes": 13,
+      "weight": 1,
+      "ms": 184
+    },
+    "40": {
+      "lurd": "ruuLuUruLdddrddlUUUUllddRluurrdDuuruullDurrddlddlluuR",
+      "steps": 53,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 184
+    },
+    "41": {
+      "lurd": "luuurrdrdrrddllUdrruuulllulldddrRURurrdddllUUddrruuLrddllullluuurrDDuulldddrR",
+      "steps": 77,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 179
+    },
+    "42": {
+      "lurd": "ldlluuurrRllldddrrurUrULLLrrddldlluuluuurrrrDDllLrrruulllldDrdddrrurUruLuullllddldRuuurrrrddLruullllddrDuluurrrrddrruLdllLLdlluRuurrrrDrddldldllUdrrururuLL",
+      "steps": 155,
+      "pushes": 23,
+      "weight": 1,
+      "ms": 190
+    },
+    "43": {
+      "lurd": "lddddrrruuluLulDDurrdLrrddllULLLulldRurDrrdrrruulullDurrdLdLLLullddrUrrrruulDrdLLLuLDlluR",
+      "steps": 89,
+      "pushes": 23,
+      "weight": 1,
+      "ms": 194
+    },
+    "44": {
+      "lurd": "lUlldddrrrrruuruuLLdLLLulDDDuurrrrurrddddlllddlllluuRRluuurrrruulDrdLLLulDDurrrurrrddddlllddlllluurrRRRRuuruulldlllldDuuurRdrruulDrdLLLulDDuurrrrrrdddldllddlllluuRRllddrrrruurruuruulldlllldDuuurrrrrrdddldllddlllluuRlddrrrruurrdrruLLL",
+      "steps": 233,
+      "pushes": 36,
+      "weight": 1,
+      "ms": 199
+    },
+    "45": {
+      "lurd": "lULLruRRldllLLdlluurDldRurrrrurrRllddrURllllllldRurrrrrruurrddLLLLLLLLdlluurDrrrrurRdrrruullDurrddlLLLLLLLrrrrrrrruLulDrdLLLLLLrdL",
+      "steps": 130,
+      "pushes": 40,
+      "weight": 1,
+      "ms": 240
+    },
+    "46": {
+      "lurd": "dlldlluuurrDLuluullldddddrrruUUUddddllluuuuurrurrdLLLrrdddrrRlllddrrUruLdrrruLdlluLrdrruLLullDDuurrdLrddlLLLdlluRRRRuUUUddddllluuuuluurDDDDDuuuurrurrdLLLrrdddddlldlluRRluuuuluurDDDDD",
+      "steps": 182,
+      "pushes": 43,
+      "weight": 1,
+      "ms": 346
+    },
+    "47": {
+      "lurd": "ulllddddrUluuRlddrUddrruLdlluurDldRurDDuululuurDDDrddDrdLullddrUluRRRluuulldRurDDDrdLullddrUluRdrruRdllluRuuuluuurrdrrddLLLdlluurDldRurDDDRdLullddrUruuuuluuurrdLulDldddrrdddlluRRdrrrruulDrdLLLLullddrUruuuulluurDDldRurDD",
+      "steps": 219,
+      "pushes": 52,
+      "weight": 1,
+      "ms": 596
+    },
+    "48": {
+      "lurd": "dddrruULulDullDRurrdrddllllUdrrrruurruullDldRullldRurrdddlllluluRddrrUUddlluuRlddrrrruuulLDDuurrdLulDurrurrddLruulldldllluRdrrururrddlLL",
+      "steps": 136,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 161
+    },
+    "49": {
+      "lurd": "uluUUluRurrddDuLrdDLddrUruuluuulldRurD",
+      "steps": 38,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 149
+    },
+    "50": {
+      "lurd": "RdrUruullDDlLulDlddrrUdlluurRRlddlUrurRuurrddLLLrrddlUruruulD",
+      "steps": 61,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 167
+    },
+    "51": {
+      "lurd": "urRuruuLrddldRuuulDlluRRdrddlUruLulldRRddrdrruLdlLulldRR",
+      "steps": 56,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 152
+    },
+    "52": {
+      "lurd": "drrdLLLruuuruulDDDDLddlluuRRdRUUUddllldRurruuruulDDDD",
+      "steps": 53,
+      "pushes": 19,
+      "weight": 1,
+      "ms": 155
+    },
+    "53": {
+      "lurd": "ldlUrrrdLuuullldRRdlddlluRdrUUrrdLLuruulldRurDldddlluRdrUURuLddrrruLdlU",
+      "steps": 71,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 159
+    },
+    "54": {
+      "lurd": "dddlllldDRlllddrrUruLdrrruLUddlluuurRRlllddRdldlluuRRuurrrRdrruLdlUUUruLdddlllldddrrUUddlluuurRRlllddRdrUlluurrrRuulluurDrddddrruLdlUUUruLdddllllddrrUdlluurRRRdrruLdlUUUruuulldlddRluurDuurrddLDDDuuuruulldlddRluururrddlDDulluurDldRurD",
+      "steps": 233,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 308
+    },
+    "55": {
+      "lurd": "urruuuuuuuuLulDDlluRdrDrrddddddllluuuruUlURdddldddrrruuuuuuuululDlDurrrddddddddllluuuruuuUddddldddrrruuuuuuuulLddRluurrdDDDDDDuuuuulldddlddddrrrruLLruuuuuullulluRdrddlUrrruululDDurrdddddddddllluuuuruuluRRluurrdDDDDDDuuuuulldddlddddrruLdrrruLdlluLdrrruLruuuuuuuulllldRurDldRRluurrdDDDDDDuuuuulldddlddddlluRdrUUUdddrruLdrrruLLdllUUddrruLdlU",
+      "steps": 338,
+      "pushes": 58,
+      "weight": 1,
+      "ms": 251
+    },
+    "56": {
+      "lurd": "ddldlluurULdddrruruuLLrruullDlDDuRdllluRdrruulDrdLuururrddLruulldlddrUllldRRurrrddldllUUluR",
+      "steps": 91,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 152
+    },
+    "57": {
+      "lurd": "uuulDullDRurrddddlluUUluRRlddddrruuuLrdddlluuRuulldldRuurrurrdLdlLrruulDrdL",
+      "steps": 75,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 159
+    },
+    "58": {
+      "lurd": "uuLLdlDDuuruLdddrUluurrrddLLdllluuuRRdDrdLLruuullddDrddrUlulldRuuuurrddrdLLruuullddDrrurrruulLDurrddlLdllluuurRdDrdLLrurrruululDDurrddlLulDrdL",
+      "steps": 142,
+      "pushes": 31,
+      "weight": 1,
+      "ms": 168
+    },
+    "59": {
+      "lurd": "uuullldRDDuuurrddddlLrrrruuuLrdddlllluuuurrDDDuuullddddrRlluuuRurDDulldddrrRdrUlllluuurrdDuulldddrRRdrruLLLuuurrdDuulldddrdrruL",
+      "steps": 127,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 205
+    },
+    "60": {
+      "lurd": "lllllldldRuurrrrrrrrrrrddllldlluRRRRlllllldlluRRRRdrrurrdrruLuulllllllllllddRRdrrurrdrrurRdrUUdllldllulldllulluurrrrrrrrrrRddllldlluRRRRdrUllllllldlluRRRRlllllluurrrrrrrrrrrurrdLLLLLLLLLulldllddrrrrrrdrrurrrUdllldllulllllluuurrrrdrrrrrrRddllldlluRRRRdrUllllllllllluuurrrrdLLrrrrrrrrrurrdLLLLLLLLLulllldddrrrrrrrrrrrUdllllllllllluuurrrrdrrrrrrRlllllllulldRullldRurrdRullldRurrdRRRRllllulldRRRRRlllllllddrrrrrrrrrrruuurrdLL",
+      "steps": 421,
+      "pushes": 69,
+      "weight": 1,
+      "ms": 607
+    },
+    "61": {
+      "lurd": "dlllllUdllUdrrrruRdllluRdllluRuulDDrdrruLdlUluurrDDrdrruLLLuullddRdRRlluluurrdDldRuuulDDrrrrdrruLLLLLulldRurD",
+      "steps": 109,
+      "pushes": 28,
+      "weight": 1,
+      "ms": 170
+    },
+    "62": {
+      "lurd": "ldlUdrddlULrruulDrddlluRdrUUluRurrddLruulldlddrUrruullulDDurrrddllUlDrrruLdlddlluRdllluRRdrrUdlluR",
+      "steps": 98,
+      "pushes": 20,
+      "weight": 1,
+      "ms": 154
+    },
+    "63": {
+      "lurd": "ulllulluLdrrruLdlluLulldRdRRRRurDDrruLLulLdRurDrdddlluRdrruuullDrrddlUdlluRuullllluurDldRRRRurDDDldRuRluuullLdlluurDldRRRRurDDurrdrddlUlLrrddlU",
+      "steps": 143,
+      "pushes": 40,
+      "weight": 1,
+      "ms": 272
+    },
+    "64": {
+      "lurd": "ullDurrdrddlllldlluuluurDrRddrrrruululDDLdldlluUluRRldddrrurRuuulDrddlldlluuurRDuRurrdrddL",
+      "steps": 90,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 182
+    },
+    "65": {
+      "lurd": "RUrDrdDuulllddRddllluuuuuuurrrDullldddddddrrruuluurrrddLUruL",
+      "steps": 60,
+      "pushes": 9,
+      "weight": 1,
+      "ms": 175
+    },
+    "66": {
+      "lurd": "luuuUruuurUddllLrrdrrRlullllulllddrrUrrrururDldllluRdlldlluurRdrruRdrUdlllluRdrrddlddrUUrurrdrrruullDlllullluRdrrddlUruLdrrrdLLurrrurrddlLLLuluurDuuuuullddRDuluurrdDDD",
+      "steps": 167,
+      "pushes": 28,
+      "weight": 1,
+      "ms": 1880
+    },
+    "67": {
+      "lurd": "uuulDlDurrddlUddddlUruuulldRurrddrrdLuuluurDllldRddlUrrrdLuluurrDullddrU",
+      "steps": 72,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 369
+    },
+    "68": {
+      "lurd": "URuLUdddDLruuLrddldRuuulDlLrrrdRUrRlldldDuuurrrdLdLdlUllUluRddrrrruulluurrDrdLddlllluuluRuRurD",
+      "steps": 94,
+      "pushes": 24,
+      "weight": 1,
+      "ms": 2169
+    },
+    "69": {
+      "lurd": "DRdLuLruURDDuulLuRdddlUU",
+      "steps": 24,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 159
+    },
+    "70": {
+      "lurd": "ruuUdrrUdddlllluuluurDDlddrrruuuLrdrruLuurDDDlddlllluurUrRllluurDldRRldlddrUdrruurruulDrdLddllluluurrRllldddrrrururuulDDullllddrUluRRRDrUllldddrrrrUdllUdrU",
+      "steps": 155,
+      "pushes": 29,
+      "weight": 1,
+      "ms": 246
+    },
+    "71": {
+      "lurd": "lluurUlllDurrrruulDDlluRlulldRddlddrUUrrdLrdrruL",
+      "steps": 48,
+      "pushes": 10,
+      "weight": 1,
+      "ms": 143
+    },
+    "72": {
+      "lurd": "llUUddrruuLrddlllllluuRRllddrrUdrrrruuuuLLrruullDullDDuullddR",
+      "steps": 61,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 227
+    },
+    "73": {
+      "lurd": "DrUrrdddllUdllUdrrurruulDrddllllulluurDlddrrrrrruuulllLrrrruulDuulldRlLddrUluullddR",
+      "steps": 83,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 538
+    },
+    "74": {
+      "lurd": "dRddlllluurRuUlDuluurDurrrrrddlLuullDDuurrdLurrrdLdlddddrruuLrddlluUddlluRdllluRdrrrrruulUdrddlU",
+      "steps": 96,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 3647
+    },
+    "75": {
+      "lurd": "RlLdRuruLuRurrddLruulldlddddRluuuururrddlLdlddrUddrruuLrddllulLdlluuRRdrrdrruulUdrddllulluurDuRuuurrddLruulldlLDDrUluullddR",
+      "steps": 123,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 3082
+    },
+    "76": {
+      "lurd": "DDllUdrruLdlluuuruurrdrrrdddldLruuruullulllddldddrruruRldldlluuuruurrdrrrdddlLulUdrdrruuullDRurDullulllddRUluRddlldddrruLdlU",
+      "steps": 124,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 185
+    },
+    "77": {
+      "lurd": "rDuluRlUlllddlddrrdrrdrruuruuLrddlddllullulluuruurrrdddLuruulluurrDrrdrrddllUlldlUrrrdrddlddlluUdllulluurRluuruurrdrrDullD",
+      "steps": 122,
+      "pushes": 12,
+      "weight": 1,
+      "ms": 439
+    },
+    "78": {
+      "lurd": "ddLruurrrddlUruuululldddddRdrUruuLLrruulullddDuuulldRurrrdrddlllllUluRurrDDuulldRurDurrdLrrddllLrrrddlUruLruulDrdddlllldlluRRlU",
+      "steps": 127,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 386
+    },
+    "79": {
+      "lurd": "drRRRlllddrUluluRuurrdDLruulldDDDrUluuurrddLdlUrruurrddrddlUlLuuurrdDrdLuuulldddLuruurrdddLLullDurrdL",
+      "steps": 101,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 114
+    },
+    "80": {
+      "lurd": "luuLLrrddrruuLulDllulldRRRllDDrddlUUUUrrRururrdLdLLLLrrrruulDldlluLDlluRdrrrrurrdLLLLLrrrrrddllUdrruulLL",
+      "steps": 104,
+      "pushes": 31,
+      "weight": 1,
+      "ms": 120
+    },
+    "81": {
+      "lurd": "lulldDlUlldddddrrRRuuuuluuulDrdLLrdrrddddlllluuuuUluurDDDDDDuuuurrdrrddddlllLdlluRRRRlluuuuurrdrrddlUUUdrRurrdLLLdddddrruLdlUUUluUluuRldlldddddrrRllluuuuurrdrddrdDuuluuluurDD",
+      "steps": 174,
+      "pushes": 36,
+      "weight": 1,
+      "ms": 803
+    },
+    "82": {
+      "lurd": "lLrdLurrrdLddrrruuUdddllluuulldRurrRuurrdddlddllllllluuRlddrrrrrrruuruLLLLLrrrrdddllllllluurRllddrrrrrrruuuluullllldDuurrrrrddlllLrrDulldRurrrrdddllllllluuRUrrrrrrruLulDrdLLLLLrdLurrrdLLurrrrdddlllUdrrruuulldL",
+      "steps": 209,
+      "pushes": 31,
+      "weight": 1,
+      "ms": 310
+    },
+    "83": {
+      "lurd": "rrddlddlddrUUrUruululllddRUdDDrruruululLLLLulDrrrddrddrruULrddlluUrrdLulluurrrDulllddrUdrddlUUdrrruLddlddlUruululuulllldRurrrddrdrruuulLLLrddrUddrruLdlUdrddlUruulluulLLrrrddrrruulLLLLulllddrrUrrrddrUdrddlUUluullldlluurDrrrrddrrruulLLLLLLulDrrruLdrrrddrUdrruulLLLLulD",
+      "steps": 266,
+      "pushes": 55,
+      "weight": 1,
+      "ms": 730
+    },
+    "84": {
+      "lurd": "rdddLLLrrruuululDDDuuulldRRddlddlluRdrrUUUUdddrruuuLuLrdrdddlldlluRuruUlUUddrddlddrUUdrruuullluuUluRRdldddrrrdddlluUddrruuuluLrdrdddlluuUlUUddrrrdLulluuUrrruulDlLddddrruLdlUUUdddrrdrddlluUUluuulluurDRddddrruLdlUUU",
+      "steps": 213,
+      "pushes": 45,
+      "weight": 1,
+      "ms": 97
+    },
+    "85": {
+      "lurd": "rdrrrruuuuuRUUlldldRDrrrruLdllluuurrdDrdLuuullddRDDDDrdLLLLulllddrrUrrrruulUruuluurrdDlddlUruruulldldRuurrddrdLuuullddRluurrdDlDDDDrdLLLLrrruuuuurrdLulldddrddllluLLulldddrrrUrrrruuuluurDuruuruulDDDDldDDDrdLLLLrrruuuuurrdLulDlddrddllluulllDurrrdLLulldddrrrUrrrruuluurDDDrdLLLLuulldRurDulllldRRllddrUluurrdRullldddrrrURRRRlllldlluluurrrrDulllldddrrruRRRlluulldRullldRRurrDulldlddrruRRluulldRurDldR",
+      "steps": 395,
+      "pushes": 86,
+      "weight": 1,
+      "ms": 4729
+    },
+    "86": {
+      "lurd": "drruuuullULUluRddrddlUUUluurDuurrddLDDuuruulldlddRluururrddlDlddRRRurDDulllluurDldRRRdrDuluurDlddrDuluurDDldddrruLLuurDuuullluullldRRurDldRRluulluurDDrddrRurDDDuullluulldRurDldRRRurDldddddrruLdlUUUUUddrDuluurDDldddrruLdlUUUruulDrdDlddlluRdrUdrruL",
+      "steps": 246,
+      "pushes": 65,
+      "weight": 1,
+      "ms": 1166
+    },
+    "87": {
+      "lurd": "ulldlddddldldldlluRuRuRuRldldlddrUrUrUrUUUdddldldlluRuRuRuruUluRRdlddldldlddrUrUrUUUdddldlluRuRuruUruRurDlldlluRRdlddldlddrUrUUUdddlluRuruUruLdddlddrUUUUruulDrdLuurrrdLullddrUrrrddlUruLL",
+      "steps": 186,
+      "pushes": 46,
+      "weight": 1,
+      "ms": 338
+    },
+    "88": {
+      "lurd": "uulldRddlUddlluRdrUrurrdLLLruuulldRurrDulldRddlUruulldRurDldddlluRdrUUUruLdddrUUddrruLdlU",
+      "steps": 89,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 87
+    },
+    "89": {
+      "lurd": "UdLddlluuRURDuURlddrUrUruulllDDDrruLrruullldDuullddRdRUrrruulDrdLLrdL",
+      "steps": 69,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 54
+    },
+    "90": {
+      "lurd": "uUddDuurruLuulldDRluurrdDlddrDuluuluurDrdDlddrUllldRddrrUUdLdlUU",
+      "steps": 64,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 168
+    },
+    "91": {
+      "lurd": "RlLUUddrrdrruLuLLdRurDDDuullldlluRRRRdrdDrdLuuuluululDrdLuuruulDDrddrdrdddLuruuluurDDDuullldlluRRRRdrdDldRuuuluululDrdLurrrDDDuullldlluRRRRdrdDlddrrULuuuluurDDDDllDlddrUrURdllluR",
+      "steps": 178,
+      "pushes": 52,
+      "weight": 1,
+      "ms": 677
+    },
+    "92": {
+      "lurd": "rrdrrRdRdRdRdrUUUruulDllLLLLdllluurrDrdLLLulDrrrurrrdrdrdrruUruLLLLLLLdllluurrDrdLLrrddllluUddlluRurrrurrrdrdrUddrruLdlUrruulLLLLLrrdrdrUdrruulLdllulldlllluurrrDrrrdrruLLLLdddlllluurrRllluurDldRuurrDullddlddrU",
+      "steps": 209,
+      "pushes": 50,
+      "weight": 1,
+      "ms": 565
+    },
+    "93": {
+      "lurd": "ruuullUlluurRllddrrUUluRurrddLUlldlddrruUdddrrdddlluUUUUdlluurDuuRRdrUdlLurrruulDrdLdlluuRDrruL",
+      "steps": 95,
+      "pushes": 22,
+      "weight": 1,
+      "ms": 206
+    },
+    "94": {
+      "lurd": "llullllddLLuLLulDDldRdrruUruLdrrruurrdrrrruuullullldllldDRRddlUruRRdrrrruuullullldlllddRRlluurrrurrrdrrdddlllluurDrdrruuullullldlllddrrRRdRlullddllluRRurrrdrRlluurDrdRlulllllddrUdlllddlluuuRRRRuRRRdRRllulllluurrrurrrdrrddDDuuuullullldlllddrrrrdrrRllluurDllllddrUluRRRdRRuLdlUlldlllllddRdrUUdlluurRRRdrUluRRRlllluurrrurrrdrrddrrrddldldlluRuULLrrrurrddldLdlUrruruulldlllLUllllluurrrurrrdrrdDrdLLLrrurrrddldllUdrruruulldLL",
+      "steps": 419,
+      "pushes": 73,
+      "weight": 1,
+      "ms": 19777
+    },
+    "95": {
+      "lurd": "drrrrrrrULdlllulluuurrrrrdDDrdrruLruulDLrrddllLLLLulluuurrrrrdDlDurrrrddlllLuurrDurrddlLuullddLruuruullldllddddrUluuuurrrrrddlddlLLrrruuruullldllddRddlUUdrrrruurrddLLLLLrrrrruLdllllulUdrddlUUdrrrrruulDrdLLLLulldRurDrrrrrrruLLLuuulllllldRDuurrrrrddddlllllluRdrrrrruulDrdLLLLrrruuruullllldddDuuuurrdLulDD",
+      "steps": 302,
+      "pushes": 54,
+      "weight": 1,
+      "ms": 6088
+    },
+    "96": {
+      "lurd": "ullUdrrddllllluuuuurRldddlddrrrrruulluRuUruulDDDDldRRddllllluuuuurrRlldddlddrrrrruuluuUdddrddllllUUUdddrrrrurruLuLrdddllllluuuluurrrrdDrDDuulldRurDrddLLLLrrrruulDrdLLLrruuuluullllddddddrUUluuuurrrrdddrddllLrrruuuluullllddddrUdlddrUrrrruuullUruruulDDDlddrrddllllluuuuurrRdrUdDldRurDDrdLLLLLdlUrUdrrrruuuluuruulDDDDldRurDrddllllllUdrrrrrruulDrdLLLLLulldRurDrrrruuuluullllddDuuurrrdddrrddlllllluR",
+      "steps": 393,
+      "pushes": 69,
+      "weight": 1,
+      "ms": 3797
+    },
+    "97": {
+      "lurd": "dlLrruullDDuurrurrrruuulllllllldddddlddrUUUUUUdddddRRuurrddLLLruurrurrrruuulllllllulldRRRRRRRRllllllldddddlddrUUUUUUdddddrruurrurrrrrruuuullDDuurrddddlllllldddlddlUruLLruurrurrrrrruuuullddDuuurrddddlLLLrruuulllllllulldRRRRRRRRllllllldddddlddrUrruurruurrdrrrruuuullDDuurrddddllllullddddllllUUUUUdddddrruurruurrdrrrruuuulldlllllllulldRRRRRRRllllllddddddrruurruurrdLullDurrdLrrrrrruuuullddDuuurrddddlLLLullddddlllluuuuuurrrrrrRlllllllddddddrrrruuuurrdrrrruuuullDDuurrddddllllullllDDDuuurrddddlLLruuuurrrrdrrrruuuulldlllllllldddddlddrUUUUUUdddddrruuuurrrrdrrrruuuulldlllllllulldRRRRRRRllllllddddddrruuuurrrrdLrrrrruuuullddDuuurrddddlLLLullllddddlluuuuuurrrrrrRlllllllddddddrruuuurrrrdrrrruuuullDDDuullllllllddddddrruuuurrrrdrRllullDRullldRurrdRullldRurrdRlulldRllldddrruUddlluuuurrrdRullldRRllldRlddrruUluR",
+      "steps": 802,
+      "pushes": 112,
+      "weight": 1,
+      "ms": 10571
+    },
+    "98": {
+      "lurd": "dllLrrruullLDlDDlluuuuurrdDDDuuuulldddddrdRluluuuuurrddrruLddldDlddrUluluuuuurrDulldddddrddrrruLdlluuluuuuurrdrdrrrddllLuuulD",
+      "steps": 125,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 41
+    },
+    "99": {
+      "lurd": "ruuRRdLulDrdLLLLuullddRdrUUUluRdrUdlddrrruurrurrddLLLulDrdLLLLuullddRdrUUUruUUdddlluRdrUdlddrrrrdrrUdlluuururrddLLLrrdLLLLLLuullddRdrUUdlluuurrrUddLddrrrruulDrdLLLrruurrurDlddllllLuuulldddRdrUrrruurrrrdLLLdllllUUddrrrruulDrdLLLLuuruulDDulldddRluuRuruuuurrdLulDDDrUluurrdLulDD",
+      "steps": 275,
+      "pushes": 75,
+      "weight": 1,
+      "ms": 2556
+    },
+    "100": {
+      "lurd": "ruUddlllddrrrrruuuurrruullllluLrdrrrrrddlllddddllllluurrruuUlURRRRlllddddlllddrrrrruuuurrruuuulllulullllddrrDrdrrrRllllddddlluRdrUdlllddrrrrruuuurrruUllllldlDururrrrrddlllddddllllluurrruUddlllddrrrrruuuurrruulllllulDDurrrrrrddlllddddllllluurrruuUluRRRRlllululluurrrrdrdrrrDulllulullllddrrdddrdddlluRdrUUUluRRRlldlDrddlluRdrUUUluRRlululldRurDDDDrddlluRdrUUUluR",
+      "steps": 359,
+      "pushes": 47,
+      "weight": 1,
+      "ms": 204
+    },
+    "101": {
+      "lurd": "dllUlUdrRlluLdrrruLddrrruLdlluurDllluuurrDulldddrrdRullluulldRururrdDDllURUddrrddllUdrruurrdLullD",
+      "steps": 97,
+      "pushes": 18,
+      "weight": 1,
+      "ms": 181
+    },
+    "102": {
+      "lurd": "lLUUdLuuRRRRRdrruLdlUUUUluurrdLdlUruLLrddrdddlllldddrrruLUddlluuurRRlllddRdrUlluurrrRdrruLdlUUUUluulLrrrrdLdlUruLddrdddllllddrrUdlluurRRRuuuuulLrddrddddrruLdlUUUUluurrdLdlUruLddlluUdlluurDrddrrrdddlldddlldlUruuurrrruuullluulldRdrrrrdddlldddlllUdlluRdrruuurrrruuuuulLrddrdddlldddlllluRdrruruulllDurrrdddllUdlluRRRdrUllUluRRRRRdrruLdlUUUUluulLrrrrdLddddllllddrrUdlluurRRRdrruLdlUUUUlllluluurDrrrrDDDDDuuuuulllDulldRdRRRllluurrrrdDDDuuuulllDldRRRlluurrrdDDuuulDullddrRurDuulllluurDDDldRRR",
+      "steps": 485,
+      "pushes": 112,
+      "weight": 1,
+      "ms": 27048
+    },
+    "103": {
+      "lurd": "rdddRRRllluuuuuuurrrdddddDuuuuuulldlddddddrUdlddrUluuuuuuuurrrddddddrrddlULuuuuuuulldldddddrUdlddrUluuuuuuurrrdddddddLLdlUUUUUUdddddrrruuuuuuulldLLLrrddddddrrrrruLdlllluuuuuuurrrdddddDrdLLLdlUUUUUddddrrruuuuuuulldlllLrrrurrrdddddddllluuuuUdddddrrruuuuuuulldLLLullDurrdrrddddrDuluuuuurrrdddddddlLdlUUUddrrruuuuuuulldlddrDDDuuuluuurrrdddddddlLuulUUdddrdrruuuuuuulldlllulDDDuLurrrrurrrdddddddlluuuulUddddrddlUUUUUddddrrruuuuuuulldLLLulDrrrurrrdddddddlluuuulUdddddrrruuuuuuulldLLLulldRRRlllddrUdlddrUUluuurrdrRllulldRRllddrUluRddllluRRdrU",
+      "steps": 534,
+      "pushes": 80,
+      "weight": 1,
+      "ms": 7443
+    },
+    "104": {
+      "lurd": "uruUUruuulllddrRlluurrrdDllldDLururrddddlllUdrrruuuurrddLruullllddDRdrrUdllulldRurDDurruLdlluuuurrdDDuuurrddLdlLrruruulldDuullddDuuurrrrdLulDulldddrddDldRuuuulldRurDDuuluuurrdrddLLrruuulllddDuuurrdDuulldddrddDrrddlULLuruuulldRurDDDldRRlullDurruuuluuurrddrddLruuuullldddrDDurruulDlluulDuruullldddRRururrdddldllUrrruuulldDDuuuullldddrRurDuurrdddlddDRddrruuLLLLdRurrrddllUlllluRdrrrdrruulDlluuuurrdLulDDDLdRllluRdrruuuuruuullddlddRluurDrDDDRDLLruuuulldRurDDDrdLrrrddlUruuLrddlUddlU",
+      "steps": 478,
+      "pushes": 90,
+      "weight": 2,
+      "ms": 123032
+    },
+    "105": {
+      "lurd": "uUURurrdrddlLrruulDuulldRlldddrruULulDuruulDrddlluRdrrddllUdrruulUluurDrD",
+      "steps": 73,
+      "pushes": 15,
+      "weight": 1,
+      "ms": 201
+    },
+    "106": {
+      "lurd": "ddlLuuUddddlluRRuuuruulDDDDuuullddRDrUUddlDlddrUrUUluluurRdrrdddLruuulluurDlllddrdrUUddlDlddrUrUUddlluRdrUrruuuL",
+      "steps": 112,
+      "pushes": 28,
+      "weight": 1,
+      "ms": 48
+    },
+    "107": {
+      "lurd": "uuuururDllddddddrrrruruuuuulLdDlddDuuuruurrdddddldlLLruuuuruuLDurrrdddddldlluurUUddlddrruruuuuullldDrddlddldlluRuuuuuuRurDrrrdddddldlluuruuUdddlddrruruuuuulLddlDuruurrdddddldllLrrruruuuuullLDrddlDuruulDuurrrdddddldllldlluRuuuuuuRurDllddddddRRRllluuuuuurrrddddlDuruuuulllddddddrRuuruulLrruullldDDDDuuurrrddlddldlluRuuuurrDDDuuuruulDrdLLruulldDDDD",
+      "steps": 345,
+      "pushes": 46,
+      "weight": 1,
+      "ms": 1292
+    },
+    "108": {
+      "lurd": "DrdLrddlUUruruuullldlddrRdrruuurrdLulullldDuurrdLuluurDldlddrrddrruUruLdddlluullddRluurrRllldlluR",
+      "steps": 97,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 1435
+    },
+    "109": {
+      "lurd": "urrrrrddlUruuuullluurDldddddRuuurruuLdddlldlldRRlluuRdrruurrurruLLddlllulDrrrrurrdLulldlluuulDDrdrrdrdrUUruulldDllluRdddlUdlluRdrruuullDDlddrruLuRluurrdrrrddlLLrrddlUruruulllullddddrRRdrrUUUdlDlllluuuurrdrrDuuurrddLruulldRddlluluRlluurDlldddddrrrrruuuuulLLullddrUldddrUrrdL",
+      "steps": 273,
+      "pushes": 42,
+      "weight": "manual",
+      "ms": 0,
+      "source": "Joris Wit Soko++ solutions database (joriswit.nl)"
+    },
+    "110": {
+      "lurd": "rrrrdDlDlDlDurururrdLdLdLdLrururuulDlDlDlDDldRRRlluuurururrdLdLdLruruulDlDlDlddrrrRdrUluRdllllluurDldRRRlluuururrdLdLruulDlDlddrrrRurDllllluurDldRRRlluuurrdLullddrUluRRdrUluRdrUluRdrUUUUUdlluurRurrdLLLLddrrddddldldllddrrRururrdLdLLLLdlUUUluRRdrUluRdrUluRdrUUUUUdlluurRurrdLLddlluuulDrddrruuLrddddddldldllddrrrrruulDrdLLLLdlUUUluRRdrUluRdrUluRdrUUUUUdlluLuurDrRllDurrurrdLLddddddldldllddrrrddrUluurrdLLLLdlUUUluRRdrUluRdrUluRuruuuuLrddddlddrUUUUUdlLuluurDrRddllUluRdddlUUdlluRRdrU",
+      "steps": 479,
+      "pushes": 137,
+      "weight": 1,
+      "ms": 4283
+    },
+    "111": {
+      "lurd": "dLLLLuuulLrruulLrrddddddlluRdrUUUUllUdrrdddrrrruuulldDuurrdddlLLLdlluRRRRRluuurrddrddlUUdlllluuullulldRRuUrrDDDDDlddrUluRRRRllluuuuullddRluurrdDDDuuuuluulDDDldRuurrddddDlddrUluRRRlluuuuullddRluurrdDDDuullulluRRRlddrrddDlddrUUUUUdddrruuurrrddlULulDrrdrddlULLLrrrruuuulDrdLrddllllLdlluRdrUUUddrrrrruulDrdLLLLLdlluRdrUUdrrrruuulldDuurrdddlLLrrruuLulDrrddlllLdlluRdrUrrrruullDurrddlLL",
+      "steps": 380,
+      "pushes": 96,
+      "weight": 1,
+      "ms": 2137
+    },
+    "112": {
+      "lurd": "drdrruLLrruuulldDullullddddrruUrururrdLLrrddlUruLdlllddlluRluRRRllluurrDulldR",
+      "steps": 77,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 317
+    },
+    "113": {
+      "lurd": "ulLrrddlUddlluRdrUruurRllddrdrruLLUluurrdDuulDullldDuRurrrrrdLullllllldR",
+      "steps": 72,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 1397
+    },
+    "114": {
+      "lurd": "uruUluullddRRlddddrrrRurrrddllUdrruuluullDDuurrddLdLLLuurrDrdLuulllluuruuurrddLDllddrrrrddLruulldllddDuuuuuurrDuuruulldDullddrddlLdllddrrUrrddrddrruuLLdddlluuRUUUdddlddrruUluuullUllluurrDRRRlldddlluuRurrruuluurrdrddDuuulullddrRurDDullddllldlddrruUluRRlddrrdddrdrruulLdlUU",
+      "steps": 271,
+      "pushes": 44,
+      "weight": 1,
+      "ms": 24159
+    },
+    "115": {
+      "lurd": "DlUlUlldRddrdrdrrurururuulDlDlllLrrrruruulululldRdRdRddllllddrdrruLULuurDrDuluRlULLrU",
+      "steps": 85,
+      "pushes": 20,
+      "weight": 1,
+      "ms": 24778
+    },
+    "116": {
+      "lurd": "uulllllldLrurrrrrrdddlllllllllllluuuuuurrrdddrDDurrurrdLLLrurrrrrrdddlllllllLuUluurDDrrurrrrdLLurrrrdddllllllllLLLdlUUUUUUluRddddddrrrrrrrrrrrruuulllllldllDurrurrrrrrdddlllllllLLLLrrruurrurrdLLLrurrrrrrdddlllllllluUluurDDrrurrrrrrdLLLLrrrrddllllllllllldlUUUUUUdddddrrrrrrrrrrrruuulllllldllDurrurrdrrrrddlllllllLLLLrrruurrurrdLLLrrrrrrrddllllllllllldlluRRRRRRRRRlllluUddlllluuuuuluurDDDDDDuuuuuRRurrdLddddrddllldlluRuuuuuurRurDDDrDDuuluulllddddddRRRRRRlllllluuuuuurrrddrddDuuuluulllddddddrrrRuulUUUdddrddlllluuuuuurrurrdLLLrrddddrddlllluuuuuluurDDDDDDuuuuurrrddddrddllldlluRRR",
+      "steps": 575,
+      "pushes": 100,
+      "weight": 1,
+      "ms": 3245
+    },
+    "117": {
+      "lurd": "drruurrRllddrrUrULLLddllluuuurrdDDuuullddddrRuurrrrUrUruulDlDlDururrdLdLdLLLdldlluuuurrdDuullddddrrRuulDuuullddddrRuurrrruruulDlDurrdLdLLLdlUUdrrrruulDrdLLLdlddrUllluuuururrdLdDrrrddLruulllDDlluuuuRurDDDD",
+      "steps": 204,
+      "pushes": 46,
+      "weight": 1,
+      "ms": 1139
+    },
+    "118": {
+      "lurd": "rdddrrrruruuuruLddddldlluRuRUdlddrUrUUlDrdLulDrdLLLdlUUUddrrurururruuluLuLulldRdRdRDDDrdLulDldlluuUlluurrDrdLLruulldlddrUrrdddrrurrdLLLdlUUUUllluurrrDrdLuulllddrUluurrdrddLruulullddddrUrrdddrrururuuululuurDrDDDDDrdLulDrdLLLdlUUUddrrururuuuuulldRurDDDDDrdLulDldlluuUllluuurrdrDrdLLLrruulLrrdddddrrurrdLLLdlUUUUlldlluuuurrdrrDrdLuululllddddrruUlluurrrdrddLrdddrrurururruuLDrdLulDDrdLulDuruuruulDDDDldldlluuuuululllddrrDrrdddrrururrdLdLLLdlUUUddrrrruulDldlluuUllulluurrrdrDrdLLruululllddddrUluuurrrdrddlLLrrruululllddDrrrrdddrrurrdLLLdlUUUUlllluuurrrdrDrdLLLuLDrrruulullDurD",
+      "steps": 571,
+      "pushes": 125,
+      "weight": 1,
+      "ms": 34691
+    },
+    "119": {
+      "lurd": "drdDRDRRDrruLulDllulldRRRRuLLdlUUUluRRRdrUUluRddllldddrrrrDrddldlluUddrruLdlUrUUruLLLdlUUUluRRRdrUllldddrrrdddllUUddrruLdlUrruulLrrddllUlUUUluRRluuuurrrrdrrddllUlldRddlUllddddrdrruulLdlUUUluRRRdrUUdllldddrrrdLdlUruLdlUUUluRRRdrUlllddddrrrrrdLLLdlUUruLdlUUUluRRR",
+      "steps": 261,
+      "pushes": 84,
+      "weight": 1,
+      "ms": 1471
+    },
+    "120": {
+      "lurd": "drrruuuruuurrrrrrddLrddlUruuullllllllDrrddlddrUrrruRUUddRdrruLuuulLLLLLddDuuurrrrdddldllLulDDDlddrruLLLLurrruuuruuurrrrrrddLruullllllddddrrrurUUdrruulLLLLulDDDDuuurrrrdddldllLulDDDlddrruLLLurruuuruulluRdrdddrrruruuulllulDDDDuuurrrrdddldllLulDDDlddrruLLuruuururUdlddrrruruuullLulDDDDuuurrrrdddldllLulDDDlddrruLdlUruLruurrrrururrddlUruLdlUUdrruulLLLLulDDDDuuurrrrdddldllLulDDDldRdlllURlUluurDDurDrruuuruullDldRRluurrdDuuurrrrdddldllLulDDD",
+      "steps": 436,
+      "pushes": 96,
+      "weight": 1,
+      "ms": 87216
+    },
+    "121": {
+      "lurd": "drdddldlllUdrrruruuuluuuullUddrrddllDDllluuuruuuRuRurrdrddlddddrdddldllluUddrrruruuulullddLruulDurrruuuruuullldldldddlddRRurrrdrdddldllluuUrUdldddrrruruuuluuuuruuullldldldddlddrRuRRllddrUluRddldddrrruruuulUUUluuUlldldddlddrrurRlddldddrrruruuulUUdlldllluuruuururrrrddLruulllldldddlddrrurrruUlUdrddlldllluuruuururrrrddLLUddrddlldllldRururrrdrdddldllluuUluRdrUluRRlddldddrrruruuulUUUddlldllluuruuururuRRlldldldddlddrrurrruuluuLuurrdrddLdllUUrDrdddllddrdLuuurrdrdddldllluUruulldRdrUUluRRldddlddrrruruuulUUdlldllluuruuuRRdrrruulullDldldddlddrrurrruUddlldllluuruuurururrdrddLruuruLL",
+      "steps": 576,
+      "pushes": 63,
+      "weight": 1,
+      "ms": 15073
+    },
+    "122": {
+      "lurd": "UdlluRdrrruruullllDRurrrddldllUUluRdddrruLdllUdrruLuuRDlddrruruuLulDlddRluurD",
+      "steps": 77,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 30
+    },
+    "123": {
+      "lurd": "uullluullllUdrrruuulldRurDrddlllluluRRurrdrddddrruuuuLrddddlluuuRurDDDDlluulllluururrdDuulldRllddrrRurrrdddlluUlllluururrDDRRurDDDuulldddrdRluluuurrddDrDLuuuulllulllddrrRurrrdddlluUluRRurDDuulLddlllluururrDDrrrdDuulldddrRuuuullllllddrrRurrrdddlluUddrrdrruLLdddrUUluuuuullldRRurDDD",
+      "steps": 280,
+      "pushes": 48,
+      "weight": 1,
+      "ms": 923
+    },
+    "124": {
+      "lurd": "RlLrrRDulllLDurrrrUdllllUdrrrdrrdddlluRUUlulldlldddrruRldlluuuruuluuurrdLulDrDDrdrrdrdddrUluululldlldddrrurRdrUllldlluRRlluurruullDDrrurrurruuulldLLulDrrrurrdLLrrddllddrrUU",
+      "steps": 172,
+      "pushes": 30,
+      "weight": 1,
+      "ms": 14077
+    },
+    "125": {
+      "lurd": "uuuurrruuurrrrrrrddrdddldllUdrruuruuululllllllddrrrdRRlulllluurrrrrrrddrdddldlluUddrruuLrruuululldRurDrdddllUUddrruuululllllllddrrrdrRlulllluurrrrrrrdrddddldlluUrrruuululllllllddrrrdddRdrrruulULLrdrrddllluluUruLLLrrdrrdrrruuulullllllldDrdLLLulDDDDDDldRuuuuuurrrurrrdddrdrUUruLLrddlluUruLLLrrdrrdrrruuulullllllldDrdLLLdlddddrDuluuuuluurDDDDDDrdLuuuuuurrruuurrrrrdRDDldddrruuLrddlluUruLLrddlluUruLLLrrdrrruuulllllldDrdLLLulDrrrurrrdrrdrrruuLrddllullulllluurrrrrdrDDurrddlLrddlluUruLLrddlluUruLLLdllllDDDDuuuurrrrurrdrrruuulllllldDrdLLLdlUddddDllddrURuuuuuurrrurrrdrrrurruLulDDDurrddlLrddlluUruLLrddlluUruLLLrrdrrruuulllllldDrdLLLdlluRRuLdddddddlluRdrUUUUdddrrdLrddlUruulluuuUruulDrdLddddrrddlULullddrUluRdrUUUUUUddddddrruLdlUUUU",
+      "steps": 726,
+      "pushes": 133,
+      "weight": 1,
+      "ms": 55288
+    },
+    "126": {
+      "lurd": "urrrrdrrrrrrrdLrddlUUruLLLLLLulDDuullllddrrddrrrrrruRldlllllluulluurrrrddDuurrrrrrdrddlUUruLLLLLLulllluuuuuuurDRllddddddrrruuuulULulDDDDuuurrdrddddllllddrrddrRuuUdddlluulluurrrRuuuululldddDuuuurrdrddlUdrddddddlluulluuRRRlluuuuurrDrdddDDrrrrrrddlldllLrrrurruullllllDuuuuuululuurDurrdLLulldddddddrrruuuulUdrddlUdrddllluuuuuuurDurrdLdLruulldDDDDuuurrDrddlUUUlluurDurrdLddddrddllllddrrddrRRRuRRRllldlllluulluurrrrdrrrrrrdrddlUruullllllluuuuuluuulldddddDuuuuuurrdddddrdddrrrrrrrddlUruLddlllldlllluulluuRRRlluuuuuuurrdddddrdDDuuuuuluLruulldDrruLdlDDDuuurrdddrdddrrrrRDulllllullllddrrddrrrrurrRurrddlUluullllluuuuululldddDuuuuruulDDDDDuuurrdddrdddrrrrrddllldlllluulluuRRRlllddrrddrrrrurrruulllllUUUluuulldddDuuuurrdddrdddrrrrrddrruuLLLLLrrrddllldlllluulluuRlddrrddrrrrurrrrruLdlUruLLLrrddllldlllluulluurRRlluuuuurrdddrdDuuluurDDDuuululldddddlddrrddrrrrurrdLLL",
+      "steps": 852,
+      "pushes": 118,
+      "weight": 2,
+      "ms": 123784
+    },
+    "127": {
+      "lurd": "rrDrDulllddrUluurrdrdLLrrrrurrdLLLLululldRdRRllddrrUdlluuuurDldddrruLdlU",
+      "steps": 72,
+      "pushes": 16,
+      "weight": 1,
+      "ms": 59
+    },
+    "128": {
+      "lurd": "urrururrrrdrddddldllluullUdlUdrrrruulDLdlluRRRldRddrrruruuuululllldlDururrrrdrddddldllluuuurrddLruulldldlluRuururrrrdrddddldllluUllulluRddrrrddrrruruuuululllldlD",
+      "steps": 161,
+      "pushes": 14,
+      "weight": 1,
+      "ms": 34
+    },
+    "129": {
+      "lurd": "ldLLLdlUUdrrrruuUllllUUluRRldddrrruuuRRlldddrddrruuulLdlllluuurRRdDrddddlllluUUUUluRRlddddddrrrruuuLuuuRlddrrruruulDDDllluurRlldddrdddlllluuuuuurRRRlddrrrDDrdLLruuullluulllddddddrrrrUUUddrruuuuruulDDDDDrdLuuulLddddlllluuuuuurrrrRlllllddddddrrrruuuurrdddLruuuuruulDDDDDrdLuuuuullllllddddddrrrrUUUlURddddlllluuuuuurrrrrrdddddLruuuuullllllddddddrrrrU",
+      "steps": 347,
+      "pushes": 60,
+      "weight": 1,
+      "ms": 460
+    },
+    "130": {
+      "lurd": "lldldldldldldldldldldldlddrURURURURURURURURURURURURRdLdLdLdLdLdLdLdLdLdLdLrurururururururururuuuulDlDlDlDlDlDlDlDlDlDlDlD",
+      "steps": 121,
+      "pushes": 48,
+      "weight": 1,
+      "ms": 33232
+    },
+    "131": {
+      "lurd": "rURURURURURURURURURURURurrdLDLDLDLDLDLDLDLDLDLDLDlluRuRuRuRuRuRuRuRuRuRuRuulDLDLDLDLDLDLDLDLDLDLDLddrUrUrUrUrUrUrUrUrUrUrU",
+      "steps": 122,
+      "pushes": 88,
+      "weight": 3,
+      "ms": 262220
+    },
+    "132": {
+      "lurd": "lllldddddrrrrrruuulUddrddlllllluuuuurrrruurrddLLLLLrrrrdddrddlllllluuuulluurrDDDDDuuuurrrrrdddrddlllllddlluuRRRRRRRurDDrdLLruulldDDDDDrdLLrurrrddddddllllluuuulluurrDDDDDuuuurrurrrddddddllllddlluuRRRRRlllluuuuurrurrrdddddrrddllUUUUUUUluRRurDDullddrRRRRRurDDuuluurrrrrrdddddllllddlluuRRRRRlllluuuluurrrrrrddddrrddllUUUUUddddllllluuuluurrrrruurrddLLLLLLLdlUUluRRlddrruUUUUUluRRldllluuuuuurrrrrddddrrddllUUUUUddddlldllluuuuuurrrruurrddLLLLLrrrrdddddlldllluuuuulluurrDDDDDDDrdLLdlUUdrruulLLLL",
+      "steps": 487,
+      "pushes": 110,
+      "weight": 1,
+      "ms": 133
+    },
+    "133": {
+      "lurd": "luuurrrddrrdddddldldlllllllllululululuuuuuuuuuuuuurururururururrrrrrrrrrrrrrrrrdrdrdrdrddllulululullllllllllllllldldldldldldddddddddddrdrdrdrrrrrrruruuUUUddllluuurruurrrrrdrdrdddddddddldldldldlllllllllllllululululululuuuuuuuuuuuuuuuuurururururrddldldldldddddddddddddddrdrdrdrdrdrrrrrrrrrrrurururuuuuuuulullLLLrrdddllluulluuuuurururrrrrrrrrdrdrdrdrdddddddddddddldldldldldldlllllllllllllllllululululuurrdrdrdrdrrrrrrrrrrrrrrrurururururuuuuuuuuuuulululullllllldlddDDDuurrrdddllddlllllululuuuuuuuuurururururrrrrrrrrrrrrdrdrdrdrdrdrdddddddddddddddddldldldldlluururururuuuuuuuuuuuuuuulululululullllllllllldldldldddddddrdrrRR",
+      "steps": 618,
+      "pushes": 11,
+      "weight": 1,
+      "ms": 69
+    },
+    "134": {
+      "lurd": "dddddddddddddldddLLrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrddlddrUUUddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrurrdLLLrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrddlddrUUUddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrurrdLLLrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrddlddrUUUddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrurrdLLLrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrddlddrUUUddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrurrdLLLrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddllldddddddlddrUUUUUUUUdddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddllulldRRRllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddlllddrddlUUUddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllulldRRRlldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddlllddrddlUUUddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllulldRRRlldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddlllddrddlUUUddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllulldRRRlldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuullllllllddrddlUUUddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllulldRRRRRRRRllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuruulDDDuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuulldlluRRRlluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuruulDDDuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuulldlluRRRlluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuullluuruulDDDuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuulldlluRRRlluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuullluuruulDDDuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuulldlluRRRlluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrruuuuuuuruulDDDDDDDDuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuurrdrruLLLrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrruuluurDDDuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuurrdrruLLLrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrruuluurDDDuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuurrdrruLLLrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrruuluurDDDuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuurrdrruLLLrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrruuluurDDDuurrruuurrruuurrruuurrruuuuuuuullluuullluuullluuullluuulllllllldddllldddllldddllldddlllddddddddrrrdddrrrdddrrrdddrrrdddrrruuurrdddrrdrruLL",
+      "steps": 5037,
+      "pushes": 124,
+      "weight": 1,
+      "ms": 250
+    },
+    "135": {
+      "lurd": "uUUruLLulldRRRdrUUUruLLulldRRRdrUUUUUluRRRRRdrUUruulDDDldRRRdrUUruulDDDldRRRdrUUruulDDDldRRRdrUUruulDDDldRRdrruLLLulDDDDDDldRRdrruLLLulDDlddrUUUruLLulldRRRdrUUUUUUruLLLulDDlddrUUUruLLLulDDlddrUUUruLLLulDDlddrUUUruLLLLLdlUUUUUruLLulldRRRdrUUUruLLulldRRRdrUUUUUluRRRRRdrUUruulDDDldRRRdrUUruulDDDldRRRRRurDDDDDldRRdrruLLLulDDlddrUUUruLLulldRRRdrUUUUUluRRRRRdrUUruulDDDldRRdrruLLLulDDlddrUUUruLLLLLdlUUUUUruLLulldRRRdrUUUruLLulldRRRdrUUruulDDDldRRdrruLLLulDDDldRRdrruLLLulDDDDDrdLLLLLulDDlddrUUUruLLLulDDlddrUUUruLLLLLdlUUUUUruLLulldRRRdrUUUruLLulldRRRdrUUruulDDDldRRdrruLLLulDDDldRRdrruLLLulDDDDDrdLLLLLulDDlddrUUUruLLLulDDlddrUUUruLLLulDDlddrUUUruLLLulDDlddrUUUruLLulldRRRdrUUUUUUruLLulldRRRdrUUruulDDDldRRdrruLLLulDDDDDDldRRRdrUUruulDDDldRRRdrUUruulDDDldRRRdrUUruulDDDldRRRRRurDDDDDldRRdrruLLLulDDDldRRdrruLLLulDDDDDrdLLLLLulDDlddrUUUruLLLulDDlddrUUUruLLLLLdlUUUUUruLLulldRRRdrUUruulDDDldRRdrruLLLulDDDDDrdLLLLLulDDlddrUUUruLLulldRRRdrUUruulDDDldRRRRRurDDDDDldRRdrruLLLulDDDldRRdrruLLLulDDlddrUUUruLLulldRRRdrUUUruLLulldRRRdrUUUUUluRRRRRdrUUruulDDDldRRRdrUUruulDDDldRRRRRurDDDDDldRRdrruLLLulDDDldRRdrruLLLulDD",
+      "steps": 1108,
+      "pushes": 591,
+      "weight": 1,
+      "ms": 1606
+    }
+  }
+}

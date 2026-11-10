@@ -39,6 +39,7 @@ export function enter(c) {
   if (world.progress !== p) world.setProgress(p);
 
   const t = world.tower;
+  t.setActiveStone(null);
   t.setFocusFloor(null);
   for (let k = 0; k <= ROOF; k++) t.setLevelPresence(k, 1);
   for (let k = 1; k <= 5; k++) t.setBandLit(k, true);

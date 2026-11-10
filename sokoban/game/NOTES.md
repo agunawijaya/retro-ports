@@ -1366,3 +1366,511 @@ only non-`file://` request logged was a `blob:` URL (the Worker's own
 in-page blob, not a network fetch). Zero console errors, exactly one
 `file://` request total (the HTML itself).
 
+
+
+---
+
+## Accordion (prompt 05b, 2026-11-03)
+
+### 1. Motivation and Owner Decision
+Following player feedback that resting pitch (2.4) made floors too compressed to navigate comfortably (in the courtyard and floors, the stone above covered the ground and hid the paths), the owner confirmed the accordion design:
+- Resting stack pitch remains 2.4 on title and ending (`active = null`) where the whole tower reads as a single monolith.
+- On active navigation screens (courtyard = stone 0, floors 1..5), an opening of sky opens above the active stone by lifting all stones with `index > active` by `gap`.
+- The stones below the active stone and the stones above the gap remain compact at resting pitch 2.4.
+- During elevator rides, the opening travels with the platform: stones come down to meet the platform when ascending, or rise when descending, reading as a smooth accordion movement.
+
+### 2. The numbers, and how they are found
+
+*(Flash's [LOGIC] run chose `GAP = 5.0`, `GAP_PORTRAIT = 12.5`, and moved the camera by `c − nearDepth/√2` with nearDepth the centre's depth plus R. Its check passed 27/27. Opus's review found what the check did not measure; what follows is the state after the [ART] pass. Flash's own table is kept below the new one.)*
+
+**`GAP = 6.4` (landscape and desktop), `GAP_PORTRAIT = 16.5`, `CAPSTONE_DROP = 2.8`** (`world/stone-layout.js`).
+
+- **Why not 5.0.** The rule is that the stone above shows across the top of the screen *and hides nothing on the active stone*. The second half had no check. At 5.0 Lantai I's underside covered the head of Batu Catatan's stele and the courtyard's far rim. That is a relation between two things on screen, so it does not depend on where the camera looks. It depends only on the opening: at the rooms' camera Lantai I's lowest point is `0.8165·H − 3.49` above the courtyard's top centre on screen, and the stele's head with a crow on it is at 3.4. It clears from H ≈ 8.4 (GAP 6.0). 6.4 leaves room for a perched crow. `accordion-check.mjs` now tests it (`Clear`).
+- **The camera.** `levelView` places the camera so the stone above shows exactly `PEEK` of the screen height: 7.5 % landscape, 6 % portrait. The spec asks for 10–15 %, and the check allows 5–15 %. Below 10 % the stone above shows its underside and rim, not its top with the niches, which is what the spec means by "only the underside". The drop is computed from the profile, not from a radius. `hang(k)` is the larger of the rim's widest ring (R, −0.5) and the underside's bottom (R − 0.4, −1.15; −0.75 on the capstone), each at its nearest point to the camera. Those two rings are `lowestRings` in `render/tower.js`, so the views cannot drift from the geometry. The measured peeks land on 7.3–7.7 % for every stone (5.9–6.1 % portrait).
+- **The framing is fixed at the default azimuth.** Turning to a niche orbits the camera but does not move its height, so a floor does not bob as it turns. The capstone, 2.3 off the axis, therefore shows more from some niches (Lantai V, room 47: the whole capstone with the figure in black, clear of the floor). This is deliberate: it is the destination.
+- **`CAPSTONE_DROP`.** With one `GAP`, the camera rule puts Lantai V at the bottom edge of the screen (measured 0.60–1.00). The capstone is small and sits behind the axis, so its underside shows 2.8 units higher than a floor stone's would (`hang(5) − hang(6)` = 2.18 + 0.11, over cos 35.26°). Above Lantai V the capstone therefore opens 2.8 less, which puts it where every other stone above sits. Lantai V now measures 0.38–0.78, in line with Lantai IV's 0.36–0.81. **A deviation from ART-DIRECTION §13.4** ("the stones above *b* stay where they are"): on a ride that arrives at or leaves Lantai V, the capstone eases by 2.8 while the platform crosses the IV–V pitch. It is the only stone whose lift is not 0 or 1.
+- **Portrait.** A phone fits the stone's width, so one world unit is about a third as tall on screen. At 12.5 the opening showed two whole stones above, and the active stone sat in the upper half with the lower half empty. At 16.5 with a 6 % peek, the courtyard measures 0.33–0.56 and the floors 0.40–0.61.
+- **The ride.** `rideLift(curY, k, gap)` depends only on where the platform is. Crossing the pitch from stone n to n + 1, each stone eases (`easeInOutSine`) from its lift with n active to its lift with n + 1 active. That is the spec's "comes down while the platform passes through its opening" going up, and its mirror going down, with no special cases for direction. Between floors the camera's height eases from one floor's framing to the next, and the framing width eases from the courtyard's 5.2 to the floors' 4.8 over the first pitch. Before, the zoom jumped by 8 % as a ride left the courtyard.
+
+### 3. Measurements (`node tools/accordion-check.mjs`, after the [ART] pass)
+
+| Viewport | Screen | Peek | Active stone, y | Active stone, x | Clear |
+|---|---|---|---|---|---|
+| 1440 × 900 | Halaman | 7.3 % | 0.10–0.74 | 0.22–0.78 | yes |
+| 1440 × 900 | Lantai I | 7.3 % | 0.23–0.80 | 0.23–0.77 | yes |
+| 1440 × 900 | Lantai II | 7.4 % | 0.28–0.81 | 0.27–0.76 | yes |
+| 1440 × 900 | Lantai III | 7.6 % | 0.33–0.81 | 0.30–0.74 | yes |
+| 1440 × 900 | Lantai IV | 7.7 % | 0.36–0.81 | 0.33–0.72 | yes |
+| 1440 × 900 | Lantai V | 7.6 % | 0.38–0.78 | 0.34–0.68 | yes |
+| 390 × 844 | Halaman | 5.9 % | 0.33–0.56 | 0.15–0.85 | yes |
+| 390 × 844 | Lantai I | 5.9 % | 0.40–0.61 | 0.17–0.83 | yes |
+| 390 × 844 | Lantai II | 6.0 % | 0.42–0.61 | 0.22–0.82 | yes |
+| 390 × 844 | Lantai III | 6.0 % | 0.44–0.61 | 0.26–0.80 | yes |
+| 390 × 844 | Lantai IV | 6.1 % | 0.45–0.61 | 0.29–0.77 | yes |
+| 390 × 844 | Lantai V | 6.0 % | 0.45–0.60 | 0.30–0.72 | yes |
+| 844 × 390 | Halaman | 7.4 % | 0.10–0.74 | 0.29–0.71 | yes |
+| 844 × 390 | Lantai I | 7.3 % | 0.23–0.80 | 0.30–0.70 | yes |
+| 844 × 390 | Lantai II | 7.4 % | 0.28–0.81 | 0.33–0.69 | yes |
+| 844 × 390 | Lantai III | 7.5 % | 0.33–0.81 | 0.36–0.68 | yes |
+| 844 × 390 | Lantai IV | 7.7 % | 0.36–0.81 | 0.37–0.66 | yes |
+| 844 × 390 | Lantai V | 7.6 % | 0.38–0.78 | 0.38–0.63 | yes |
+
+The 1 → 3 ride held at 25 / 50 / 75 % passes at all three sizes. That check is now read from the scene (each stone's group height and the platform's), not recomputed from the layout's math.
+
+Flash's [LOGIC] table, for the record (GAP 5.0 / 12.5; no `Clear` column then): Halaman 12.5 % at 0.09–0.69, Lantai I–IV 9.6–9.9 %, Lantai V 7.0 % at 0.49–0.88; portrait 10.3–14.3 %. Its Halaman row passed with the stele's head behind Lantai I.
+
+### 4. Elevator ride
+- Going up, each stone between *a* and *b* comes down by the gap while the platform crosses the pitch below it, and lands as the platform reaches it. The settle and the knock fire at that moment, so the knock reads as the stone landing on the stack. Going down, each stone the platform leaves rises.
+- Skip sets every lift to its arrival value. With reduced motion the stack is set to the arrival state as the ride begins, under the screen change's veil, and does not move.
+- Title → courtyard: the even stack opens over the camera's 2.4 s descent; with reduced motion the 0.3 s veil cuts to it. Ending → courtyard happens behind the dawn veil.
+- The 5 → 6 ride lowers the capstone, so the ending stands on the even stack.
+- QA: `window.hening.holdRide(p)` and `screen('elevator', { from, to, p })` hold a ride at fraction *p*.
+
+## Accordion critique (prompt 05b §5, Opus, 2026-11-03)
+
+Frames: courtyard, Lantai I, Lantai V, a 1 → 3 ride at 25 / 50 / 75 %, the title, and both phone frames. The question for each frame: *can I see where to walk, and do I still feel the tower above me?* Five gaps, all fixed:
+
+1. **The courtyard's far side was still covered.** At GAP 5.0 Lantai I's underside hid the stele's head and the far rim, so Batu Catatan's head stood inside the stone above. GAP 6.4, and the check now fails any frame where the stone above hides the active stone's contents (see *Accordion* §2).
+2. **Lantai V stood at the bottom edge.** The capstone is small and behind the axis, so the camera rule sank Lantai V to 0.60–1.00. Above Lantai V the capstone now opens 2.8 less. The floor sits where the others sit, and from room 47's niche the capstone and the figure in black hang clear above it: the tower still above you on the last floor.
+3. **Every courtyard caption pointed at the wrong place.** "Batu Catatan" sat on the torii, 300 px below the stele. `places.js` built the caption anchors with `cellX` / `cellZ` while the module loaded, before the tower world set the board to 9 × 9, so they used the previous board's centre. By coincidence the error ran along the view direction: the x on screen was exact and only the height was wrong. That is why it survived the 04b and 05 sheets, where the 20° camera made it look like a deliberate offset. The anchors now come from the layout's own grid (`courtyardCell`).
+4. **Phones showed two whole stones above, not an underside.** The active stone also sat in the upper half of the screen, with the lower half empty. Fixed with a portrait peek of 6 % and GAP 16.5.
+5. **The figure in black would have been lost or doubled.** The logic run parented him to the capstone. Any rebuild of the stones (a theme chosen at the Kolam, new progress) would have thrown him away with the old capstone. The ending also seats him in world coordinates, which inside the capstone's group would have put him 14.4 units too high. He stays in the world now and each frame follows the capstone's height: its lift and its breathing. This also closes 04b's open note that he did not breathe with the capstone. Checked through a real 5 → 6 ride into the ending: he is at y 14.46 = capstone top + 0.05.
+
+Left as it is: the ride's per-pitch easing is the spec's (§13.4). Each stone lands just as the platform reaches it, and the platform itself never stops, because it is one ease over the whole ride. A multi-floor ride was judged from the held 25 / 50 / 75 % frames and from the math, not watched in a visible window. That feel is the owner's to judge.
+
+---
+
+## Floor platform (prompt 05c [LOGIC], 2026-11-04)
+
+### 1. Motivation and Owner Decision
+Following play on Lantai I where a player with unfinished rooms wanted to visit the Kolam or courtyard without having to solve the floor's rooms, the owner decided:
+- The wanderer can step from their current niche to the central platform stone (radius 0.8) on the axis of the tower.
+- The platform becomes a distinct navigation place on the floor, analogous to courtyard places.
+- At the platform, the wanderer faces the camera and the platform caption (`platform batu`) offers elevator choices: `↑ naik ke Lantai <roman>` (if the floor above is open; never on Lantai V) and `↓ turun ke Lantai <roman>` (or `↓ turun ke halaman` on Lantai I).
+- The way to the elevator is explicit and accessible by both keyboard and touch.
+- This changes GAME-DESIGN §7.4 (documented for the architect; `docs/` untouched).
+
+### 2. State and Input Logic (`screens/floor.js`)
+- State `at: 'niche' | 'platform'`.
+- Input table:
+  - At niche:
+    - `← / →`: select niche (steps round the rim).
+    - `↑`: walk to platform (`at = 'platform'`).
+    - `↓`: nothing.
+    - `Enter / Space`: enter room.
+    - `Esc`: ride to courtyard (walks to platform, then rides).
+    - Tap niche: select/enter niche.
+    - Tap platform: walk to platform.
+  - On platform:
+    - `← / →`: return to the current niche, then step delta round the rim.
+    - `↑`: ride up if the floor above is open; otherwise wanderer performs `shrug`.
+    - `↓`: ride down to floor below or courtyard from Lantai I.
+    - `Enter / Space`: nothing.
+    - `Esc`: ride to courtyard.
+    - Tap niche: walk back to the rim at that niche.
+    - Tap platform: ignored (choice buttons handle taps).
+    - Tap choice (`turun` / `naik`): ride up or down.
+- A tap is on the platform when it lands within r 0.8 of the axis on the stone's top plane (`pointerOnPlane`). *(Opus, review: the logic run also accepted any tap within 30 px of the platform's centre on screen; on a phone that is wider than the platform itself, so it was dropped.)*
+- `ride()` from platform rides immediately without redundant walking.
+- Camera stays facing the current niche; platform is straight up the screen relative to wanderer.
+- Pace: walking between niche stand point and platform uses `walkPath` at 0.3 s per unit.
+- Hint line (`ctx.hud.setHint`):
+  - At niche: `← → ceruk · ↑ platform · enter masuk · esc halaman`
+  - On platform: `↑ ↓ naik / turun · ← → kembali ke ceruk`
+  - Hidden on phone-sized screens by the rooms' existing `#hint` media queries (max-width 720 px, max-height 480 px), not by pointer type.
+- QA hook: `window.hening.toPlatform()` walks wanderer to platform (snaps with reduced motion).
+- QA inspection: `inspect()` returns `at`, `choices`, and `platformScreen` (projected screen coordinate).
+
+### 3. Blockouts for ART (§2)
+- Platform ring glow: exposed via `render/tower.js` `setPlatformLit(lit)` and separate `ringMesh` with `uGlowAmt`. Blockout toggles lit status when wanderer arrives on/leaves platform (`// ART: blockout - platform ring`, `// ART: blockout - platform lit`).
+- Platform caption: DOM element `.caption.platform-caption` with `.name` ("platform batu") and choices container with minimum 44 px touch targets (`// ART: blockout - platform caption`, `// ART: blockout - platform choices`).
+
+## Floor platform critique (prompt 05c §4, Opus, 2026-11-04)
+
+Built on Flash's [LOGIC]. Frames: Lantai I at a niche with its hint line, Lantai I on the platform, Lantai III on the platform with both rides, the phone on the platform, and the ride down to the courtyard. The question for each: *do I see how to get down, and is the platform clearly the place to stand?*
+
+1. **Hidden ride buttons caught taps.** The logic run's choice buttons had `pointer-events: auto` even while their caption was hidden at opacity 0. A tap just above the platform from the rim could therefore start a ride the player never saw. The choices now take taps only while the caption shows (`.caption.choosing.on .choice`). The caption moved into `ui/veil.js` as `createChoiceCaption`, styled in `screens.css`, with no inline styles.
+2. **The rides were unreadable at night.** On Lantai III all solved (night), `↓ turun ke Lantai II` ran across the far lanterns' halos. The caption's veil now reaches further than a place caption's (a 50 % × 50 % ellipse, solid to 58 %, inside a wider padding), so the far niches dim behind the words in every mood. A first, larger ellipse showed hard side edges and was narrowed.
+3. **The ring is a light, not a switch.** The logic run's ring jumped between glow 0 and 0.8 in a fixed amber. It now eases (rate 4) toward its target, takes the mood's glow colour each frame, and breathes like the hover tile (0.7 ± 0.12). With reduced motion it is steady. The niche's hover tile goes out while the wanderer stands on the platform.
+4. **One rule for "up", stated once.** "The floor above is open" was written four times (choices, labels, keys, taps). It is now `canRideUp()`, `rides()` and `choose()`. A tap and a key reach the same code, and `inspect().choices` is read from the same list the caption shows.
+5. **The sheet's ride-down cell.** At 50 % of the 1 → 0 ride the wanderer is hidden under Lantai I's near underside. That is true to the geometry (the stone is directly above them), but it does not show the ride. The cell uses 75 %, where the wanderer stands on the platform just above the courtyard with Lantai I rising away.
+
+Left for the owner: whether two presses of ↑ to go up a floor (walk to the platform, then ride) feels right in play. The alternative, ↑ at a niche riding straight up when the floor above is open, would keep one press but make ↑ mean two different things on the rim.
+
+## Kolam: the theme row (owner, 2026-11-04)
+
+The owner saw a horizontal scrollbar on the Kolam card, with the theme row cut at CANDI. The five theme names in one unbreakable line need about 520 px; the card's content is 408 px at desktop widths, and the card's `overflow-y: auto` turns any overflow into a horizontal scrollbar. Since 05, phones let `.opts` wrap; desktop did not.
+
+Fix (Opus): `optionRow(…, { wrap: true })` for the theme row only. Its options wrap with spacing instead of the `·` separators, so no line starts with a dot, and the label sits level with the first line (`.pref.wrap`, `.opts.wrap` in `ui/screens.css`). Desktop shows two lines: LENTERA · CAHAYA BINTANG · TAMAN BATU, then CANDI · MATA AIR. The lines are first right-aligned; then, at the owner's request, left-aligned, so CANDI starts under LENTERA.
+
+Measured with a page script at 1920×1080, 1440×900, 1280×720, 1024×768, 800×600, 720×900, 390×844, 844×390 and 360×640. The card's `scrollWidth` equals its `clientWidth` and the page's equals the window's everywhere, and no theme button passes the card's edge. `tools/phone-check.mjs` passes 46/46, Kolam included at all three phone sizes; 05's `phone-matrix.md` was restored after the run. Frame: `review/current/tower/settings.jpg`.
+
+## Courtyard grid (owner, 2026-11-05)
+
+The courtyard is walked cell by cell, but its floor showed no cells. Now a very faint grid is drawn on the walkable cells only (`render/tower.js` `courtyardGrid`): each edge once, 0.014 wide, in the raked rings' `floorB`, clipped to between the recess lip and the flat top's edge so no line hangs in the air. It is part of the courtyard stone's merged mesh, so it adds no draw call. Opus; judged on one 1440 × 900 frame (`review/current/tower/courtyard.jpg`).
+
+## Sets (prompt 06a, 2026-11-05)
+
+David W. Skinner's **Microban (155 levels)** and **Mas Microban (135 levels)** imported as the content for the two young towers, Menara Benih and Menara Tunas (`docs/GAME-DESIGN.md` §4.3, `docs/ART-DIRECTION.md` §13.13).
+
+### 1. Provenance and Ingestion
+- Downloaded from authoritative mirror `https://www.onlinespiele-sammlung.de/sokoban/sokobangames/skinner/` (`m1.txt`, `m2.txt`).
+- `m1.txt` (15,729 bytes, SHA-256: `a810a1f0dad9c9c3945fed1db7477b7c012f4d15ea73cb7b71ea0d0aa17cb88c`).
+- `m2.txt` (18,751 bytes, SHA-256: `b42033d3182e3d13906f3669c7ad54f1b5fe67a3760c1d9fb0ae59cca0c75e91`).
+- Preserved verbatim in `game/src/data/sets/m1.txt`, `microban.xsb`, `m2.txt`, `mas-microban.xsb`.
+- Documented in `game/src/data/sets/SOURCE.md` and `game/CREDITS.md` (linked from `game/README.md`).
+- `tools/import-sets.mjs` parses XSB, trims whitespace rows/cols, validates each room via `src/core/level.js` `validateLevel`, asserts 155 and 135 rooms, and outputs committed `game/src/data/sets.generated.json`.
+- `game/src/data/sets.js` exposes `room(tower, n)` with original 1-based order, `sets`, `counts`, and `normalizeTower`.
+
+### 2. Core Bugs Proven and Fixed (with unit tests)
+1. `src/core/level.js` (`parseLevel`):
+   - **Bug:** Flood fill for `inside` (playable floor) was initiated solely from the player start position `@`. Rooms with detached enclosed alcoves or rooms containing pre-placed boxes (e.g. Microban 155 "The Dungeon", which has 10 pre-placed targets/boxes in separate cells) were erroneously marked as void / outside, failing validation (`objek di (r, c) berada di luar ruangan`).
+   - **Fix:** Switched flood fill to exterior perimeter flooding (from an exterior boundary frame). Any cell not reachable from the exterior perimeter is strictly inside the room envelope.
+   - **Test:** Added test in `tests/level.test.js` validating enclosed alcoves and Microban 155.
+2. `src/core/solver/solver.js` (`Uint16Array` indexing):
+   - **Bug:** State stores (`store.boxes`, `store.player`, `store.norm`) and `cells` array used `Uint8Array`. For large boards with >255 reachable floor cells (e.g. Mas Microban 133–135 with 500–1900 floor cells), cell indices were truncated modulo 256, causing corrupt hash lookups and premature exhaustion (`0 nodes`).
+   - **Fix:** Upgraded cell indices in the state store from `Uint8Array` to `Uint16Array`.
+   - **Test:** Added test in `tests/solver.test.js` ensuring rooms with >255 floor cells solve and index accurately.
+
+### 3. Solver & Verification (290/290)
+- `tools/solve.mjs --set all`:
+  - **Native Solver:** 287 of 290 rooms (99.0%) solved natively across all cores using progressive weighted A* ($w \in \{1, 2, 3\}$).
+    - Benih: 153 / 155 solved natively (including 155 "The Dungeon" in 64ms, room 93 in 205s).
+    - Tunas: 134 / 135 solved natively (including 44-box diagonal giant Room 131 at $w=3$ in 262s; mega-puzzles 132–135 in 19ms–1.6s).
+  - **Fallback Solutions:** Exactly 3 rooms where search space exceeded budget were drawn from Joris Wit's Soko++ verified solutions database (`joriswit.nl`):
+    - Benih 144 (16 boxes): 208 steps, 36 pushes.
+    - Benih 153 (10 boxes in dense comb corridors): 1003 steps, 336 pushes.
+    - Tunas 109 (12 boxes): 273 steps, 42 pushes.
+  - Stored in `game/src/data/sets-solutions.manual.json` and merged into `game/src/data/sets-solutions.json` with `"source": "Joris Wit Soko++ solutions database (joriswit.nl)"`.
+  - Every solution in both sets verified through `src/core/replay.js` `replayLurd`. **290 / 290 verified**.
+
+### 4. Fit Check (`tools/sets-check.mjs`)
+- QA hook `window.hening.room(tower, n)` implemented in `screens/room.js` and `dev/qa.js`.
+- All 290 rooms opened through the room screen across Desktop (1440×900) and Phone (390×844) viewports.
+- Tested: 0 console errors, gate placement, camera framing fit, draw call budget, and `solve()` playthrough to `results` overlay.
+- Flagged rooms catalogued for Prompt 06b (tiny boards, oversized boards, gate fallbacks, framing adjustments).
+
+## Young towers (prompt 06b [LOGIC], 2026-11-06)
+
+Extension to add David W. Skinner's beginner sets beside Menara Hening: Menara Benih (Microban, 155 rooms, morning moods) and Menara Tunas (Mas Microban, 135 rooms, evening moods), reached from the Halaman over bridges (`docs/ART-DIRECTION.md` §13.13, `docs/GAME-DESIGN.md` §4.3, `docs/ARCHITECTURE.md` §4.5). Scope: logic only (Flash), blockouts for all art items.
+
+### 1. TOWERS Table & Layout
+- Reused all core screens (`floor.js`, `elevator.js`, `room.js`, `records.js`, `courtyard.js`) through parameterization via `TOWERS` table in `world/stone-layout.js` without copying screen modules:
+  - `TOWERS.hening`: 5 floor stones, 10 niches/stone (50 rooms), radii 4.4..2.8, opening 1.45..1.3, axis step 2.4, gap 6.4 (desktop) / 16.5 (portrait).
+  - `TOWERS.benih`: 11 floor stones (10×15 + 1×5 = 155 rooms), radii 3.4..2.8, opening 1.3, axis step 1.6, gap 6.8 (desktop) / 15.0 (portrait), 15 niches at 24° step (5 on stone 11), base stone at `(-11, 0, -13)`.
+  - `TOWERS.tunas`: 9 floor stones (9×15 = 135 rooms), radii 3.4..2.92, opening 1.3, axis step 1.6, gap 6.8 (desktop) / 15.0 (portrait), 15 niches at 24° step, base stone at `(11, 0, -13)`.
+- **Accordion Gap Calibration Decision:** At 35° isometric elevation, a stone of radius $R = 3.4$ has screen height $\approx 2 R \sin 35^\circ \approx 3.9$ units, plus 0.6 thickness and niche objects, spanning ~4.4 units vertically. With the theoretical spec `gap = 3.4` (opening 5.0), the stone above physically occluded the back rim of the active stone regardless of camera elevation. Calibrated `gap = 6.8` (and `gapPortrait = 15.0`) with `reach = 3.6 + 0.5 * clamp(1 - L, 0, 1)` and `margin = 1.15` (desktop) / `0.98` (portrait), achieving exact clearance and 6–7% target peek across all 11 Benih stones and 9 Tunas stones on Desktop (1440×900), Phone Portrait (390×844), and Phone Landscape (844×390) (`tools/accordion-check.mjs` 100% pass).
+
+### 2. Bridges and Halaman Integration
+- Placed on Halaman back rim:
+  - **Jembatan Benih**: Cell `[0, 3]`, activation tile `[1, 3]`, key `6` / `Digit6`.
+  - **Jembatan Tunas**: Cell `[0, 5]`, activation tile `[1, 5]`, key `7` / `Digit7`.
+- Seven free-floating level stepping stones per bridge ($r = 0.31$, $y = 0.0$) leading to young towers' base stones at `(-11, 0, -13)` and `(11, 0, -13)`.
+- Walking across: Enter on activation tile initiates 2.4 s skippable camera and wanderer walk to the base stone. Walking back: pressing `3` / `6` / `7` or ArrowDown on base stone walks to bridge, Enter walks across back to Halaman.
+- Base stones house the scaled torii gate (`k = 0.9`), credit stele (Prasasti), and the bridge back.
+
+### 3. Progression and Open Rule
+- In `state/progress.js`:
+  - Towers structure: `progress.towers.benih` and `progress.towers.tunas` holding `open`, `lastRoom`, `solved` (per mode: bebas, dupa, steps, pushes, timeMs), `stonesLit`, `top`.
+  - Open rule: Stone 1 is unlocked from start. Within each stone, rooms unlock in order (solving $n$ unlocks $n+1$). Stone $s > 1$ unlocks when at least 10 rooms of stone $s - 1$ are solved.
+  - Set completion: when all stones are lit (11 for Benih, 9 for Tunas), `top` is set to `true`, lighting the capstone.
+  - Seamless migration: existing progress objects without `towers` automatically receive default tower entries with zero loss.
+  - Storage disabled fallback: gracefully maintains in-memory session without throwing, resetting to default on reload.
+
+### 4. Records Stele (Batu Catatan)
+- Added tower tabs **Hening · Benih · Tunas** (keys `1`/`2`/`3`, `T`, or tab click).
+- Stones as sub-tabs (roman numerals I..V for Hening, two-digit 01..11 for Benih, 01..09 for Tunas).
+- Best steps and pushes in Bebas mode; steps, pushes, and time (MM:SS) in Dupa mode.
+- Interacting with Prasasti on young base stones opens Batu Catatan directly focused on the respective tower tab.
+
+### 5. Room Addressing and Screen Fixes
+- Room addressing `{ tower, n }` supported across all screen transitions, results, records, pause, helper, and QA hooks.
+- Fixed `pause.js` "kembali ke menara" to resolve current tower and stone via `stoneOf(n, tower)` instead of defaulting to Hening floor $\lceil n / 10 \rceil$.
+- Extended `input.js` `KEY_TO_DIGIT` to map keys 6 and 7 to allow fast navigation to bridges.
+
+## Young towers critique (prompt 06b §7, Argon [ART], 2026-11-06)
+
+Every screen rendered at `1440 × 900` (plus `390 × 844` for `phone-halaman` and `phone-benih-floor`) with `?qa=1&seed=7` into `.scratch/06b-art-round-N/` across three rounds, judged against `reference/index.html`, `review/current/tower/`, and `docs/ART-DIRECTION.md` (§13.13, §13.2, §13.3, §14).
+
+### Round 1 — five biggest gaps
+
+1. **Duplicate blockout cylinder in `world/places.js` buried the young base stones' recess and platform (`benih-base`, `tunas-base`).**
+   `buildBaseStoneCourtyards` in `world/places.js` added raw `CylinderGeometry(3.8, 3.8, 0.6, 32)` meshes at `(-11, -0.3, -13)` and `(11, -0.3, -13)` flush with `y = 0`, completely covering Stone 0's `r = 1.0, depth = 0.12` central recess, `platform batu`, and concentric raked gravel rings built in `render/tower.js`. Fixed: removed the duplicate blockout cylinders in `places.js` so Stone 0's lathe geometry, tiered plinth, recess, platform, and raked rings show cleanly, and added landing threshold bolsters and arrival stepping stones on the base stone rims.
+2. **Menara Hening's upper shaft occluded `benih-base` in orthographic projection.**
+   Because `towerBenih` stands at `(-11, 0, -13)` and the isometric camera looks along `(-1, -1, -1)` from `(+x, +y, +z)`, the line of sight from the camera to `(-11, 0, -13)` passes directly through Menara Hening's upper stones `(0, 10..16, 0..-1.65)`. With an orthographic camera (no perspective falloff), Menara Hening's Lantai IV–V and capstone cut across the foreground of `benih-base` at full scale. Fixed in `render/tower.js`: when the camera anchor is away from Menara Hening (`!atHening`), Menara Hening's upper stones (`k >= 1`) are hidden (`stranger.root` follows `capLevel.group.visible`).
+3. **Title screen three-tower symmetry (`title-three-towers`).**
+   In world space, `(-11, 0, -13)` and `(11, 0, -13)` are symmetric across `x = 0`, whereas the default camera (`azimuth = π/4`) looks along the diagonal `x = z`. At `(-11, 0, -13)`, `towerBenih` projected to `screenX = +1.41` right behind Menara Hening's central shaft rather than back-left, while `towerTunas` at `(11, 0, -13)` projected far to the right (`screenX = +16.97`), and 11 stones at pitch 1.6 (`y = 17.6`) rose taller on screen than Menara Hening (`y = 14.4`). Fixed via `setTitleMode(true)` in `render/tower.js` and `screens/title.js`: on the Title screen (when `activeStone === null`), Benih and Tunas sit at `(-13.8, -0.8, -4.6)` (back-left) and `(-4.4, -0.8, -13.6)` (back-right) at `0.70×` scale and `0.88` resting pitch so both flank Menara Hening symmetrically in the mist and never rise taller than it, while keeping `(-11, 0, -13)` and `(11, 0, -13)` on all active screens so `stone-layout.js` and `accordion-check.mjs` pass unchanged.
+4. **Wanderer clipped inside the credit stele and the stele caption rendered on one line (`benih-stele`, `tunas-stele`).**
+   `buildCreditStele` placed the stele mesh at the exact `BASE_SPOTS[tower].prasasti.pos` coordinate where the wanderer stands, and `screens/courtyard.js` passed only `spot.name` to `caption.show()` and only handled string direction names (`'left'`, `'right'`) in `onDirection` while `ui/input.js` dispatches numeric `0..3`. Fixed: placed the sculpted credit stele 0.45 units behind the wanderer's stand spot (`(-12.28, 0, -13.56)` and `(12.12, 0, -13.56)`), updated `courtyard.js` to pass `spot.sub` (`caption.show(spot.name, spot.sub ?? '')`) so the two lines of §13.13 appear in the serif/Jost caption style, and accepted numeric `0..3` directions in `courtyard.js`.
+5. **Distant young-tower niche draw calls (`tools/perf.mjs` budget).**
+   Creating separate `lit` and `dark` meshes per stone across 11 Benih stones and 9 Tunas stones pushed the three-tower Title screen close to the 150 draw-call ceiling. Fixed in `render/tower.js`: merged all distant niche objects on each young-tower floor (both solved `lit` and open `dark`) into a single mesh (1 draw call per floor) using a shared `farObjectMat` with per-vertex `aColor` and `aGlowAmt` attributes (`instancedColor: true, instancedGlow: true`).
+
+### Round 2 — five biggest gaps
+
+1. **Wanderer, hover tile, and niche caption were off-screen on young-tower floors (`benih-floor`, `tunas-floor`, `phone-benih-floor`).**
+   In `screens/floor.js`, `standPoint()`, `platformPoint()`, `faceAlcove()`, `showCurrent()`, `nicheAt()`, and `onPlatform()` used tower-local coordinates `(n.target.x, topY, n.target.z)` without adding `towerDef.baseStone.position` (`(-11, 0, -13)` / `(11, 0, -13)`), and `enter()` called `stoneOf(currentTower, params.room)` with reversed arguments. The wanderer, hover tile, and `ruang 022` / `ruang 023` caption were therefore placed 17 units away at `(0, 3.2, 0)` outside the camera frustum. Fixed in `screens/floor.js` by adding `towerBase()` to all world-space floor points and fixing `stoneOf(params.room, currentTower)` and `nicheAzimuth(index, currentTower)`.
+2. **`towerTunas` and ground bridge stones photobombed `benih-floor` and `phone-benih-floor` when orbited.**
+   Orbiting to Room 022 (`azimuth ≈ -87°`) on Stone 02 of Menara Benih turns the orthographic camera toward `+X`, looking across toward `towerTunas` (`(11, 0, -13)`) and the ground-level bridge stepping stones (`y = 0`), which remained visible because `title.exit()` had not cleared `titleMode`. Fixed in `screens/title.js` (`exit()` resets `setTitleMode(false)`), `render/tower.js` (`group.visible` hides the opposite young tower when `distToSelf >= 13.5` and `!atHening`), and `world/tower-world.js` (`courtyardGroup.visible` hides ground bridge stones when viewing upper young-tower floors `!atHening && view.anchor.y > 0.8`).
+3. **Capstone overlapped the elevator platform and rendered Benih in night mood (`benih-top-lit`, `tunas-top-lit`).**
+   In `stone-layout.js`, Benih's capstone has `offsetAngleDeg: 36` and Tunas's has `offsetAngleDeg: 324` (both on the camera-facing side of the shaft), so riding the platform to the capstone (`to = roofIdx`) placed the capstone lower on screen than the platform, overlapping the wanderer and the top stone's opening; additionally, `screens/elevator.js` hardcoded `to >= roofIdx ? 3` (night mood with moon) even for morning-themed Benih. Fixed: `elevator.js` sets the culmination mood to `1.15` (warm morning-midday) for Benih and `2.65` (dusk-evening) for Tunas and lights the platform ring; `render/tower.js` and `world/tower-views.js` position the young capstone behind and above the platform (`(-1.25, topY + 0.55, -1.25)`) when riding above `floorCount`.
+4. **Menara Tunas's five pine cone-tiers washed into a single yellow cone when lit (`tunas-top-lit`).**
+   In `buildCapstoneTunasPine`, setting `aGlowAmt = 0.85` mixed 85% flat `uGlow` yellow over the pale green cones, erasing the 3-face pastel shading and tier separation. Fixed in `render/tower.js`: added dark under-eave shadow collars (`#3e5447`) beneath each of the 5 faceted 10-sided cone-tiers, toned needle `aGlowAmt` down to `0.22..0.38` so the evergreen sage/jade shading stays crisp, and added glowing golden pine candle-shoots (*tunas*, `aGlowAmt = 0.92..0.96`) around each tier's eaves and at the apical crown.
+5. **`benih-room001` and `tunas-room001` capture sequence.**
+   Calling `window.hening.room('benih', 1, { intro: false })` from the initial `title` screen reloaded the room state without switching the router's active screen from `'title'` to `'room'`. Updated the capture sequence to route via `h.screen('room', { tower, room: 1 })` followed by `h.skipIntro()`.
+
+### Round 3 — five biggest gaps
+
+1. **Figure in black (`Stranger`) appeared in young-tower rooms (`benih-room001`, `tunas-room001`).**
+   `ART-DIRECTION.md` §13.13 specifies *"One crow at most per young tower. No figure in black: he belongs to Menara Hening."* Fixed in `screens/room.js`: when `currentTower` is `'benih'` or `'tunas'`, `world.decor.stranger.root` is removed and `world.decor.crows` is capped at one crow, leaving Menara Hening's 50 rooms untouched.
+2. **Young-tower room moods in `screens/room.js` (`tunas-room001` rendered in dawn light instead of evening light).**
+   `screens/room.js` computed `moodPosition` as `((number - 1) % 10) / 3` regardless of tower, giving `tunas-room001` Fajar (`0`) instead of Menara Tunas's evening range (`Senja → Malam`, `[2, 3]`). Fixed in `screens/room.js`: Benih rooms map across `[0, 1.5]` (morning: Fajar → Siang) and Tunas rooms map across `[2.0, 3.0]` (evening: Senja → Malam).
+3. **Menara Hening's base stone (`k = 0`) intruded into the top-left sky of orbited Benih floor views (`benih-floor`, `phone-benih-floor`).**
+   At `azimuth ≈ -87°` on Stone 02 of Benih (`y = 3.2`), the orthographic camera looked back toward `(0, 0, 0)`, projecting Menara Hening's `Halaman` stone (`k = 0`) into the top-left corner behind the HUD title. Fixed in `render/tower.js`: `hideForegroundHening` also hides `k = 0` when `!atHening && anchorY > 0.8`.
+4. **Menara Benih's upper stones collided with Menara Hening's Lantai I at the top of `phone-halaman`.**
+   On the tall `390 × 844` portrait viewport, drawing all 12 upper stones of `towerBenih` while on the Halaman caused them to overlap Lantai I's underside at the top edge. Fixed in `render/tower.js`: when on the Halaman (`atHening && !titleMode`), only the young towers' base stones (`k = 0`, with their torii and credit stele at the end of the 7 bridge stepping stones) are drawn, and their upper stacks (`k >= 1`) appear once the camera crosses the bridge.
+5. **Floor niche caption (`ruang 022` / `ruang 023`) collided with `#hint` and the review sheet's bottom caption bar (`benih-floor`, `tunas-floor`).**
+   On young-tower floors, the closer camera places the front target near `y ≈ 815 px` on `1440 × 900`, where `#hint` (`bottom: 74 px`) and `makeSheet`'s 46 px strip sit. Fixed in `screens/floor.js` by clamping the niche caption to `Math.min(p.y + 8, window.innerHeight - 122)` when desktop hints are shown, keeping `ruang 022` and `ruang 023` cleanly above both `#hint` and the sheet caption strip.
+
+---
+
+## Base stones (prompt 06c §1–§4, Flash [LOGIC], 2026-11-06)
+
+Decisions, implementation details, and verification for Prompt 06c:
+
+### 1. Taper as Built & GAP Verification (§1)
+- **Menara Benih (11 stones, $R = 3.6 \to 2.6$):**
+  - Outer radius decrements linearly by $-0.10$ per stone: Stone 0 ($R=3.6$), Stone 1 ($R=3.5$), Stone 2 ($R=3.4$), ..., Stone 10 ($R=2.6$), Stone 11 ($R=2.6$).
+  - Pitch: $1.60$, inner radius $1.00$.
+- **Menara Tunas (9 stones, $R = 3.6 \to 2.6$):**
+  - Outer radius decrements linearly by $-0.125$ per stone: Stone 0 ($R=3.6$), Stone 1 ($R=3.475$), Stone 2 ($R=3.35$), ..., Stone 8 ($R=2.6$), Stone 9 ($R=2.6$).
+  - Pitch: $1.60$, inner radius $1.00$.
+- **Accordion GAP Verification:**
+  - `GAP = 0.50` preserved. All 111 accordion checks in `tools/accordion-check.mjs` PASS across desktop, phone-portrait, and phone-landscape with zero collisions and top peek $\ge 5\%$.
+  - All 15 niches at 24° clear each stone's rim.
+
+### 2. Base Stone Layout & Placed Cells (§2, ART-DIRECTION §13.14)
+The base stone discrete grid is an $11 \times 11$ cell coordinate system ($0..10$ across $X$ and $Z$, centered at $(5, 5)$, radius $4.2$ units). Placed cells were chosen to prevent crowding and allow organic wandering:
+- **Arrival / Torii (`gerbang`, Key 1):** Cell `(6, 3)`. At the end of the bridge stepping stones.
+- **Kolam kecil (Key 2):** Cell `(4, 4)`. Northwest of the central platform. Opens preferences card directly.
+- **Kebun (Key 3):** Cell `(8, 6)`. East rim near the spiral planting spots. Opens Kebun card.
+- **Ruang hari ini (Key 4):** Cell `(4, 8)`. Southwest rim. Standing lantern; rides straight to daily room.
+- **Prasasti (Key 5):** Cell `(8, 8)`. Southeast rim. Stele showing creator credit; Enter opens Batu Catatan on tower's tab.
+- **Bridge Back:** Directional walk back to the Halaman over the 7 bridge stepping stones.
+- **Center Recess / Platform:** Cells around $(5, 5)$ kept clear for the elevator ride down/up.
+
+### 3. Golden Rule & Kebun Data (§2, GAME-DESIGN §4.3)
+- Stored solutions in `src/data/sets-solutions.json` provide optimal push counts per young tower room.
+- **Golden rule (`checkGolden`):**
+  - If a player's best push count $\le$ stored solution pushes (`pushes <= sol.pushes`), the room is awarded the golden mark (*jejak emas*).
+  - Stored in progress under `progress.towers.<tower>.golden: [roomNumber...]`.
+  - Migrated cleanly without data loss. Storage disabled gracefully supports in-memory state.
+- **Kebun State:**
+  - Spiral of 155 planting spots (Benih) and 135 spots (Tunas).
+  - 1 plant per solved room, golden plant for golden-marked rooms.
+  - Instanced meshes with custom attributes (`aColor`, `aGlowAmt`) achieve $\le 4$ draw calls per garden.
+
+### 4. Ruang Hari Ini Pick Rule (§2)
+- Deterministic hash derived from local date string (`YYYY-MM-DD`) and tower name.
+- Evaluates only among open, unsolved rooms.
+- Stable across reloads on the same calendar day.
+- When all open rooms are solved, the lantern remains unlit and displays a calm resting notice.
+- Pressing Enter at the lantern prompts mode selection (Tanpa Batas vs Dupa) and rides the elevator straight to the designated floor.
+
+### 5. Room Preview Module (`ui/room-preview.js`, §3)
+- Rendered on offscreen 2D canvas from room XSB layout rows in the current mood palette.
+- Desktop size: 160×160 px; phone size: 120×120 px.
+- Veiled card positioned beside the niche caption with edge clamping; never covers niche, caption, or platform.
+- Cached by `${tower}:${room}:${mood}:${size}` to eliminate redundant canvas drawing.
+- Toggled via setting `roomPreview` (default: `true`), persisted in `hening.settings.v1` and accessible in the Kolam card.
+- Hidden when setting is `false` or for locked niches.
+
+### 6. Verification Summary (§4)
+- **`npm test`:** 241 / 241 PASS (16 test files).
+- **`tools/accordion-check.mjs`:** 111 / 111 PASS (desktop, phone-portrait, phone-landscape).
+- **`tools/phone-check.mjs`:** PASS across 390×844 @2, 844×390 @2, 768×1024 @2, and 390×844 @3.
+- **`tools/perf.mjs`:** PASS across all 14 benchmark scenes ($\le 143$ draw calls vs 150 budget; Benih base = 68, Tunas base = 63, Floor preview = 121).
+- **`tools/flow.mjs`:** 24 / 24 steps PASS (including steps 22 & 23 for base stones, preview, and storage disabled).
+- **Build Bundle:** Single-file `dist/index.html` size is 1.27 MB ($\le 3.0$ MB limit).
+- **Audit:** `node tools/review.mjs audit` exited 0 with empty output.
+
+---
+
+## Base stones critique
+
+### Round 1 (`.scratch/06c-art-round-1`)
+
+1. **Room preview schematic canvas rendered blank (`preview-hening-floor`, `preview-benih-floor`, `phone-preview`).**
+   `renderSchematicCanvas` in `src/ui/room-preview.js` initially checked `level.w`, `level.h`, `level.goal`, `level.boxes`, and `level.player`, whereas `parseLevel(rows)` in `src/core/level.js` returns `{ rows, cols, wall, inside, targets, objects, start }`. In addition, `.room-preview-card` carried `.card-veil`, which triggered `body:has(.card-veil.on) .caption { opacity: 0 }` and hid the niche caption whenever the preview appeared. Fixed by removing `.card-veil` from `.room-preview-card` and reading `level.rows`, `level.cols`, `level.wall`, `level.inside`, `level.targets`, `level.objects`, and `level.start` so interior floor checkerboard (`floorA`/`floorB`), bevelled `cap` walls, thin `glow` target rings, hexagonal theme-coloured objects, and the `#f5efe6` start dot render crisply.
+2. **Half of the spiral planting spots were submerged by the breathing base stone (`benih-base`, `tunas-base`).**
+   `towerBenih.levels[0].group` and `towerTunas.levels[0].group` bob (`±0.025`) and tilt (`±0.4°`) via `breathe(0, t)`, while the base-stone furniture and instanced garden meshes in `src/world/base-stone.js` remained at fixed `y = 0` with zero rotation, causing the rising side of the stone to swallow the `0.014`-tall stone collars. Fixed in `src/world/base-stone.js` by registering each base stone's pond, lantern, and garden group as followers updated every frame with `breathe(0, t, reducedMotion(), tower)`, keeping all 155/135 spots, ponds, and lanterns in rigid lockstep with their base stone.
+3. **Residual `#start` title text ghosted over `benih-base.jpg` (`benih-base`).**
+   Leaving `title` fades `#start` over `1.4 s` (`src/screens/title.js`), so capturing `benih-base` at `900 ms` caught the `Hening` wordmark at `~15%` opacity over the Torii gate. Fixed in the capture sequence by waiting `1600 ms` after leaving `title` so `#start` is completely transparent and `.title-screen` is cleared.
+4. **Close-up `golden-plant` shot included the underside of Batu 01 in the lower-left foreground (`golden-plant`).**
+   Setting `anchor: (0, 0, 0)` during the close-up caused `render/tower.js` to treat the camera as `atHening` (`hypot(anchorX, anchorZ) < 5`) instead of keeping Benih's active stone accordion open around `(-11, 0, -13)`. Fixed by keeping `anchor: (-11, 0, -13)` while targeting the front-right garden spiral at `halfHeight = 1.45`.
+5. **Garden plant silhouettes and pond elements needed stronger scale and contrast from base-stone camera height (`benih-garden-full`, `tunas-garden-full`, `kolam-kecil`).**
+   From `halfHeight = 5.0`, the initial `0.028` lotus petals and `0.078` pine cones were slightly overpowered by the `0.34` additive golden halos, and the pale pond bed washed out the lotus and koi. Fixed in `src/world/base-stone.js` by scaling the multi-petal lotus blooms and 3-tier pines up by ~22%, tightening the golden halo disc to `0.28 × 0.28` (`opacity: 0.44`, `uGlowAmt: 0.48`) with richer warm-gold facet shading, deepening the `kolam-kecil` basin bed (`#3a5464`), and scaling the pond's lotus and wagging-tail koi by ~18%.
+
+### Round 2 (`.scratch/06c-art-round-2`)
+
+1. **Desktop room preview card overlapped the lower-right curved rim of the floor stone (`preview-hening-floor`, `preview-benih-floor`, `benih-floor`, `tunas-floor`).**
+   At `x = captionPos.x + 215` (`~945 px`), the top-left corner of the `160 × 160` card clipped the right-hand stone rim and Niche 1's back wall. Fixed in `src/ui/room-preview.js` by placing the desktop card at `Math.max(captionPos.x + 285, Math.round(vw * 0.5 + 295))` (`~1015 px`), completely outside the stone rim in open sky/mist and clear of `#hint`.
+2. **Preview card on twilight floors (`tunas-floor`) used Siang cream veil instead of Senja/Malam mood tint (`tunas-floor`).**
+   `room-preview.js` indexed `MOODS[Math.floor(moodIdx)]`, so fractional `moodIdx ≈ 1.7` on Tunas Floor 2 resolved to `MOODS[1]` (Siang) instead of blending toward `MOODS[2]` (Senja). Fixed by adding `resolvePreviewMood(moodIdx)` in `src/ui/room-preview.js` to linearly interpolate `cap`, `wall`, `floorA`, `floorB`, and `glow` between `MOODS[lo]` and `MOODS[hi]` while matching `moods.js`'s `Math.round(moodIdx)` rule for `veil` and `ink`.
+3. **Wider `3.6` bottom stones of the tapered young towers crowded Menara Hening on the Title screen (`title-three-towers`).**
+   After widening Stone 1 from `3.2` to `3.6`, the `0.70` title scale and `0.88` compressed pitch in `src/render/tower.js` made Benih's bottom stone brush against Menara Hening's Lantai I/II glow and compressed the 11-stone taper. Fixed in `src/render/tower.js` (`applyTitlePlacement` and `compressedTitle`) by stepping Benih and Tunas outward to `(-14.25, -1.1, -4.45)` and `(-4.25, -1.1, -14.05)` at scale `0.66` with vertical pitch `k * 0.95`, making the `3.6 → 2.6` upward taper read cleanly on both sides.
+4. **Close-up `golden-plant` framing clipped the wanderer's conical hat at the top edge (`golden-plant`).**
+   At `target.y = 0.14` and `halfHeight = 1.25`, the top of the wanderer's cap was cut off by the top border and the HUD title overlapped two spiral spots. Fixed by adjusting the close-up target to `(-10.65, 0.28, -14.70)` at `halfHeight = 1.45` so the wanderer, the `Kebun Benih` caption, the golden *jejak emas* plants with halos, and the lit *Ruang hari ini* lantern all sit inside the frame with comfortable margin.
+5. **`Kolam kecil` water surface needed a companion leaf to balance the 1.5 × 1.5 basin (`kolam-kecil`).**
+   Added a smaller notched companion lily pad leaf beside the main blooming lotus pad in `buildKolamKecil` (`src/world/base-stone.js`) so the lotus cluster and swimming koi balance the 1.5 × 1.5 stone rim.
+
+---
+
+## Young towers — Heights, resting pitch, and bridges (prompt 06d [LOGIC], 2026-11-06)
+
+Correction to young towers vertical hierarchy and bridge geometry so Menara Benih and Menara Tunas never stand taller than Menara Hening at rest (`docs/ART-DIRECTION.md` §13.2, §13.13, §13.14).
+
+### 1. Height Calibration & Resting Pitch (§1)
+- **Problem:** In 06c, young towers used resting pitch 1.6 and base stone at y = 0, causing Benih to reach y 19.2 (12 stones) and Tunas y 16.0 (10 stones) at rest, both towering over Menara Hening's capstone (y 14.4).
+- **Corrected Spec:**
+  - Base stone top moved to y = -0.6 (relative to Halaman at y = 0).
+  - Resting vertical pitch reduced from 1.6 to 1.2 (`axisStep: 1.2`).
+  - Stone top formula: `topY = baseStone.y + k * axisStep = -0.6 + k * 1.2`.
+  - Floor tops:
+    - Benih: Stone 0 at -0.6, Stone 1 at +0.6, Stone 2 at +1.8, ..., Stone 11 at 12.6. Capstone top at y 13.8 (stone 12).
+    - Tunas: Stone 0 at -0.6, Stone 1 at +0.6, Stone 2 at +1.8, ..., Stone 9 at 10.2. Capstone top at y 11.4 (stone 10).
+    - Menara Hening capstone remains at y 14.4 (5 floors at 2.4 step + 2.4 capstone).
+  - Both young towers at rest are strictly below Menara Hening (11.4 < 13.8 < 14.4), maintaining the family hierarchy where Hening is the elder and tallest.
+
+### 2. Title Screen Squeeze Removal (§1)
+- Removed ad-hoc vertical compression (`k * 0.95` and offset hacks in `src/render/tower.js`).
+- The title screen now displays the genuine resting stack with the updated pitch and base stone positions without artificial squashing.
+
+### 3. Accordion Gap Calibration (§1)
+- Because the resting pitch changed from 1.6 to 1.2, to maintain identical open-floor aperture and camera clearance to 06c, accordion `gap` was increased by +0.4:
+  - Benih & Tunas `gap` (desktop): 6.8 -> 7.2.
+  - Benih & Tunas `gapPortrait`: 15.0 -> 15.4.
+- Verified via `tools/accordion-check.mjs`: all 111/111 checks PASS across desktop, phone-portrait, and phone-landscape with 0 collisions and target peek >= 5%.
+
+### 4. Bridge Stepping Stones & Base Stone Furniture (§1)
+- The 7 stepping stones of Jembatan Benih and Jembatan Tunas descend linearly by -0.6 across 7 stones from the Halaman rim (y = 0.0) to the base stone rim (y = -0.6):
+  - Formula: `topY = -((i + 1) / 8) * 0.6` for stone index `i = 0..6` (from -0.075 to -0.525).
+  - Crossing duration preserved at 2.4 s.
+- Base stone furniture (Torii gate, Prasasti stele, Kolam kecil, Ruang hari ini lantern, Kebun planting spots, and arrival paver steps) placed at y = -0.6.
+- Elevator, floor view cameras, and follower positions offset by `baseStone.position.y` (-0.6).
+
+### 5. Clearance at Rest Test (§1, §2)
+- Added Vitest checks in `tests/stones.test.js`:
+  - Verified resting capstone tops: `benih (13.8) < hening (14.4)` and `tunas (11.4) < hening (14.4)`.
+  - Verified descending bridge stepping stones from y 0 to -0.6.
+  - Verified clearance at rest: for every young tower stone, the highest elements of its niches (object at 0.6x = 0.51, back stone = 0.22, rim caps = 0.213) and locked slab (0.39) remain strictly below the underside of the stone above at their respective radii.
+
+### 6. Descending Bridges & One-Look Art Pass (prompt 06d [ART], 2026-11-06)
+- **Descending Bridge Stepping Stones (`src/world/places.js` §2):**
+  - Replaced `// ART: blockout - descending-bridge-stones` in `buildBridgeSteppingStones` with finished multi-tone stone architecture (`makeRiverStone`): each of the seven free-floating river stepping stones of *Jembatan Benih* and *Jembatan Tunas* carries a 12-sided bevelled `cap` body (`-0.25` deep rounded underside belly), a dark carved `stoneDark` vertical riser collar around the upper rim (`0.068` tall), and a warm chiselled `stone` inner tread pad (`+0.009`) so each downward step from the Halaman (`y = 0`) to the base stone (`y = -0.6`) reads crisply at the 35.26° isometric camera angle.
+  - Built a two-step carved stone bridgehead on both Halaman departure rims (`y = 0.024` upper `cap` threshold flanked by plinths, tapered `stoneDark` bolster posts, `stone` collars, and `cap` ball finials, stepping down onto a recessed `y = -0.065` `stone`/`stoneDark` stair lip before the first river stone) and mirrored the two-step arrival threshold at `y = -0.6` on the young base stones with four ascending arrival river stones (`sy = -0.6 + (i / 7) * 0.56`).
+  - Adjusted the horizontal departure trajectory of *Jembatan Benih* (`startX: -1.54, startZ: -5.02, stepX: -0.64, stepZ: 0.09, sy: -0.14 → -0.60`) and *Jembatan Tunas* (`startX: 1.56, startZ: -5.12, stepX: 0.62, stepZ: -0.24, sy: -0.14 → -0.60`) so all seven stones of *Jembatan Benih* clear the underside of Lantai I in open sky and both bridges slope visibly downward compared to 06c.
+- **One-Look Critique Fixes (`src/render/tower.js`, `src/world/places.js`, `src/world/tower-world.js` §1, §3):**
+  1. **Floating `platform batu` on young base stones and floors (`benih-base`, `benih-floor`):** `setPlatformLevel(level, bump)` in `src/render/tower.js` previously computed `platformYPos = level * towerDef.axisStep + bump` without adding `baseY = towerDef.baseStone?.position?.y ?? 0` (`-0.6`), causing the round elevator platform to float `+0.6` units in mid-air above the `-0.6` base stone recess and `+0.6` units above every young floor stone (`y = 2.4` instead of `1.8` on Batu 02). Fixed by initializing `platformYPos = baseY` and computing `platformYPos = baseY + level * towerDef.axisStep + bump` in `setPlatformLevel` (and adding `bp.y ?? 0` to focused-alcove mote spawning in `src/world/tower-world.js`).
+  2. **Stray world-space base-stone fixtures visible behind Lantai I on the Title screen (`title-three-towers`):** In `src/world/places.js`, `buildBaseTorii`, `buildCreditStele`, `landings`, and the north-left Halaman departure bridge were previously merged into `parts` (always visible) rather than `baseDetails` (hidden when `setTitleMode(true)` is active), causing a tiny vermilion Torii gate, stele, and landing stones at `(-11, -0.6, -13)` to float in empty air behind Menara Hening's Lantai I on the Title screen while `towerBenih.group` was placed in title composition space. Fixed by grouping those world-space base-stone static meshes into `baseStatic` inside `baseDetails` (merged via `mergeStatic` into 1 draw call per material) so they hide cleanly on the Title screen and render with zero extra draw calls on the Halaman and base stones.
+  3. **Title composition height & scale (`title-three-towers`):** After removing the `compressedTitle` (`k * 0.95`) squeeze so the young towers display their true `1.2` resting pitch and `-0.6` base stone, keeping `06c`'s `scale = 0.66` made the 12-stone Benih stack project taller on screen than in `06c · judul`. Refined `applyTitlePlacement()` in `src/render/tower.js` (`y = -1.18`, `scale = 0.52`) so the true resting stacks sit at the foot of the descending stepping-stone bridges in the morning mist, visibly lower than both Menara Hening (`14.4`) and `06c · judul`.
+  4. **Prasasti stele sightline clearance (`benih-base`):** Shifted the Prasasti stele within its `(2, 1)` / `(2, 5)` place cell to `(-13.38, -0.6, -13.72)` on Benih and `(13.38, -0.6, -13.72)` on Tunas so it stands cleanly to the outer side of the `"Gerbang Menara Benih"` caption along the `π/4` isometric sightline.
+
+
+## Young towers fix 1 (prompt 06d fix 1 [LOGIC], 2026-11-06)
+
+Five owner defects in Menara Benih and Menara Tunas. Menara Hening's numbers and look untouched. Decisions:
+
+### 1. No way back to the Halaman (defect 1)
+- **Found:** by key the places worked (`6` → bridge → Enter walked back), but a **tap** on a base stone never found a place: `courtyard.js#onPointerDown` asked `tower-world.js#cellUnderPointer`, which always maps the pointer through the Halaman's 9 × 9 board on the y = 0 plane — on a base stone (its own 7 × 7 grid, top at y −0.6, centred at (±11, −13)) every tap landed on the wrong cell or no cell, so the bridge back (and every place) was dead by tap.
+- **Checked every activation cell the prompt named:** the base grid is 7 × 7 with the recess at the centre only; Benih's Jembatan (5, 4), Tunas's Jembatan (5, 2) and Kolam kecil (4, 4) were all walkable and reachable. Gerbang (4, 3) sits exactly on the r 1.0 recess lip, so it was moved one cell out to (5, 3) (both stones; the elevator arrival start follows). Kolam kecil (4, 4), a diagonal corner of the 3 × 3, is clear of the recess — kept.
+- **Not done:** excluding the recess's four neighbour cells like the Halaman's five-cell opening — on the 7 × 7 stone that disconnects the Kebun corner (checked: (2, 3) and (3, 2) are its only links). The r 1.0 recess physically covers the centre cell alone.
+- **Fixed:** `pointerCell()` in `courtyard.js` maps taps through the active area's own grid and height; the tap ripple uses the same mapping. New `tests/base-stone.test.js` (every activation walkable on its own grid, reachable from the bridge landing, and the bridge back reachable from every place). New flow step 24 in `tools/flow.mjs`: Halaman → `6` → Benih → keys 1–5 → `6` bridge back → Halaman; Tunas with `7`.
+
+### 2. The stepping-stone path stops halfway (defect 2)
+- **Found:** the walk data (`COURTYARD.steppingStonesBenih/Tunas`) was a clean line, but the *drawn* stones were two disconnected clusters (departure fan + landing stairs) with a ≈ 3.9 gap in the middle — and the data's own stones floated clear of both rims (first at r 5.6, last 1.7 short of the base rim).
+- **Fixed:** the layout now computes the chain (`bridgeStones()` in `stone-layout.js`): seven stones, centres evenly from the Halaman's rim (r 5.0) to the base stone's rim (r 3.8) along the departure line, ⌀ 1.0, so the edge-to-edge gap (0.439) stays under Jalan Setapak's widest (0.464); descent 0 → −0.6 over the seven; the 2.4 s walk is unchanged. Test in `tests/stones.test.js` (the gap bound, the two ends, the descent). The drawing is a labelled blockout (one plain cylinder per stone at the data's exact positions) — the finished river-stone look is the art pass's, at these positions.
+
+### 3. The young torii are too low (defect 3)
+- **Found:** `buildBaseTorii` used k = 0.96, so the nuki's underside sat at 0.763 while the wanderer's hat top is (0.73 + 0.148 + 0.02) × 1.4 ≈ 1.257 — the gate cut the hat by half a unit.
+- **Fixed (numbers + blockout):** `YOUNG_TORII_SCALE = 1.8` in `stone-layout.js`, with `WANDERER_HAT_TOP` and `YOUNG_TORII_LINTEL_UNDER` (0.795 × 1.8 = 1.431 ≥ hat + 0.15 = 1.407) tested in `tests/stones.test.js`, plus a not-lower-than-the-wanderer test. The built gate is a labelled blockout (plain boxes/cylinders in the palette at the spec positions); the finished torii is the art pass's, keeping the clearance. The garden spiral keeps clear of the wider gate.
+
+### 4. Back on the platform, the wanderer's body is cut (defect 4)
+- **Found:** `floor.js#platformPoint()` used the stone's centre, which on the young stones leaned 0.3 off the axis while the platform mesh always rides the axis (`tower.js` builds it at x = z = 0 in tower space) — the wanderer stood 0.3 off the ⌀ 1.44 platform, half over the opening's lip. The y agreement was already right: `platformTop()`, `platformPoint()`, `standPoint()` and `setPlatformLevel()` all land on `baseY + k × 1.2` since 06d.
+- **Fixed:** with defect 5's offsets at 0, `platformPoint()` *is* the axis and the platform. `floor.js#inspect()` now exposes `pos`, `platform` and `axis` for QA, and `tools/platform-check.mjs` rides up to Benih stone 2 and Tunas stone 2, walks out to a niche and back, and requires the feet within 0.02 of the platform's top and 0.05 of the axis. Menara Hening's floors are untouched.
+
+### 5. The young towers look warped (defect 5)
+- **Fixed (owner's decision):** every young stone's offset is 0 (floor stones were 0.3 turning 36°, the capstones 1.4), so both stacks stand straight on their axes — one clean cone narrowing evenly (Benih 0.1 per stone, Tunas 0.125, 3.6 → 2.6). The breathing bob stays; its lean on the young stones is halved (`YOUNG_TILT_SCALE = 0.5` in `breathe()`), so the silhouette never wobbles; Menara Hening keeps its lean. Tests: offsets 0 for every young stone, the even taper, and the halved lean with the bob kept (`tests/stones.test.js`).
+
+## Young towers fix 2 (prompt 06d fix 2 [LOGIC], 2026-11-07)
+
+Five owner defects from the fix-1 sheet. Menara Hening's numbers and look untouched; every [ART] item is a labelled blockout. Decisions:
+
+### 1. Two texts on top of each other on the young towers' floors (defect 1)
+- **Found:** on a young floor at desktop sizes the niche caption is `below`-anchored and clamped only by its *top* edge (`Math.min(p.y + 8, innerHeight − 122)` in `floor.js#update`). The hint line's top sits at `innerHeight − 88` (bottom 74 + its own height), so a caption ~46–60 px tall reached `innerHeight − 62…−76` and covered the hint — two lines of text on top of each other, exactly as the sheet showed.
+- **Fixed:** the clamp now uses the live elements: `ctx.hud.hintTop()` (new in `ui/hud.js`, Infinity while the hint is hidden) minus the caption's own `offsetHeight` (its content is set before measuring, so the height is the real one). No HUD or caption text can overlap on any floor.
+- **Check:** new `tools/text-overlap.mjs` — on the Halaman, both base stones, a floor of each tower in a niche and on the platform, and a room, at 1440 × 900, 390 × 844 and 844 × 390: the bounding boxes of every visible text element must not intersect. It also *reports* (non-failing, for the art pass) defect 2's three-stones-in-view and defect 3's place-boxes-not-overlapping.
+
+### 2. The way home from a base stone is out of view (defect 2) — reported, ART
+- The base stone's camera (`levelView(0, …, tower)`) frames the stone but not the bridge back. `text-overlap.mjs` projects the chain's last three stones (`COURTYARD.steppingStonesBenih/Tunas[6, 5, 4]`) with the live camera and reports which are outside the viewport. Left for ART (the camera has no blockout shapes): frame the stone **and** the first three stones of the bridge back at 1440 × 900 and 390 × 844.
+
+### 3. The young torii is too heavy and hides the Prasasti (defect 3)
+- **Fixed (numbers + blockout):** `YOUNG_TORII_SLIM` in `world/places.js`: pillars and beams 0.75 × the Halaman torii's thickness (the rooms' torii × 1.2: pillar foot r 0.072 → 0.054, beam thickness 0.06 → 0.045), kasagi overhang 0.8 × (0.36 → 0.288, reach ±0.808 at the unchanged ±0.52 passage), height and lintel clearance unchanged (fix-1's test still passes). New slimness test in `tests/stones.test.js`. The built gate is a labelled blockout (plain cylinders/boxes, vermilion and dark); the finished torii and *moving the places* so no model covers another are the art pass's — `text-overlap.mjs` projects the places' model boxes from the base stone's camera and reports the overlaps (torii × Prasasti, torii × Kolam kecil at present).
+
+### 4. The Kebun reads as a scatter of dots (defect 4)
+- **Fixed (data + blockout):** `gardenBeds(tower)` in `world/base-stone.js` replaces the 155/135-spot spiral: one bed per tower stone (Benih 11, Tunas 9), r 0.32, centres spread along the free arcs of the outer ring (r 3.0) between the places, each bed holding its stone's rooms in a tight hex cluster (1 + 6 at 0.13 + 8 at 0.26; Benih's stone 11 has 5). Exclusions: the places' cells and activation cells, the platform recess, the place models (torii walk, stele, lantern, pond), and the bridge's corridor and landing stone. Tests in `tests/base-stone.test.js`: one bed per stone with exactly its stone's rooms (every room exactly once), every spot inside its bed, no bed overlaps a place or a path cell, the centre stays bare, beds don't overlap each other. Growth, jejak emas, the Kebun card and the 4 instanced plant meshes are unchanged. The beds themselves are a labelled blockout (one merged low cylinder per bed, moss colour, one draw call, breathing with the spots) and the open stone's bed wears a labelled blockout rim of light (a thin glow ring moved by `gardenOpenStone()`); the §13.14 look is the art pass's.
+
+### 5. The young towers still read as solid columns (defect 5)
+- **Fixed (numbers):** young floor stones are 0.45 thick at the rim (was 0.6): `thickness: 0.45` in `BENIH_STONES`/`TUNAS_STONES` and the lathe profile in `render/tower.js` (`YOUNG_FLOOR_RIM` 0.25 out × 0.25 down, deep −0.45, inner lip −0.3). Base stones stay 0.6, capstones 0.45, resting tops unchanged. The at-rest clearance test now expects 0.75 of sky between the resting stones (1.2 − 0.45), still with every niche object, back stone, rim cap and locked slab under the stone above. Judging on the title and from the Halaman is the art pass's.
+
+## Young towers fix 3 (prompt 06d fix 3 [LOGIC], 2026-11-08)
+
+Five owner defects from playing Benih and Tunas. Menara Hening's stones, ride and look untouched; the Halaman changes only by the two §13.3 rules. Decisions:
+
+### 1. The elevator is reached through the torii, not the lantern (defect 1)
+- **Found:** fix 1 moved Gerbang's activation out to (5, 3) but left the place's own cell on the platform recess (3, 3) — so a *tap on the torii* (its model stands on cell (4, 3)) matched no place's cells and no activation cell: it just walked the wanderer under the gate. By key the place worked, which is why the checks kept passing; the owner taps. The lantern (4) walks onto the platform and rides, so it read as the only way in.
+- **Fixed:** Gerbang's place cell is the torii's own cell (4, 3) (blocked; the walk still passes through the gate's passage), its activation the cell in front of the torii (5, 3), exactly like Gerbang Menara. Enter (or key 1, or a tap on the torii) now follows §13.14 row 1 in order: the wanderer walks through the torii onto the platform, *then* the mode choice opens, then the ride. Esc from the choice walks him back out through the torii to (5, 3) (`gateReturn` in `screens/courtyard.js`; a key during the gate walk only finishes it — `gateWalking`). The lantern is unchanged: it only rides to today's room.
+- **Check:** flow step 26 (key on Benih, tap on Tunas; the mode choice must not be open while the walk runs, and he must wait on the platform's centre while choosing).
+
+### 2. The torii went through the first floor stone (defect 2)
+- **Fixed (§13.13 Resting pitch):** each young tower's base stone top is y −1.8 (was −0.6); every floor stone and the capstone keep their heights (first floor top y 0.6, Benih capstone 13.8, Tunas 11.4). The pitch base → floor 1 is 2.4; floor-to-floor stays 1.2, so the pitch is no longer uniform: `stoneTopY()` reads each stone's own resting top, and new `stoneLevelY()` / `levelAtY()` interpolate between the stones' tops — used by the elevator (`platformTop`, `levelNow`, the lift seeds), `tower.js#setPlatformLevel`/`capRide`, `tower-views.js#levelView`, `tower-world.js` motes and `qa.js#measureAccordion`'s young base-stone expectations (the active stone's bounds now sit at its real resting top; before, the young stones were measured 0.6 too high). The bridges descend the 1.8 evenly over their seven stones (0.3 a step, still no gap wider than Jalan Setapak's; the walk keeps Jalan Setapak's pace of 0.36 s/unit — the `duration: 2.4` option the bridge walks passed was never read by `walkPath`, removed).
+- **Check:** `tests/stones.test.js` → *the young base stones' headroom*: pitch 2.4, headroom 1.95, and at rest the highest point of everything on each base stone (the torii's kasagi ends computed from YOUNG_TORII_SLIM, the stele, the lantern, the pond, the Kebun's farthest plant, the wanderer at the walk radius) stays below the first floor stone's underside at that radius (the torii stands within the r 1.3 opening: open sky; its kasagi ends at r 1.30 clear the lip's underside 0.30 by ~0.09).
+
+### 3. Bridges start and end at the rim (defect 3, §13.3)
+- **Fixed:** the five bridges keep no blocked cell on the plate; their activation is the walkable rim cell nearest the first stepping stone, and arrivals end there: Jalan Setapak (5, 0) (was (5, 1)), Jembatan Benih (0, 3) (was (1, 3)), Jembatan Tunas (0, 5) (was (1, 5)) on the Halaman; Jembatan ke Halaman (5, 5) on Benih and (5, 1) on Tunas (were (5, 4) / (5, 2)) — the nearest walkable cells to the chains' last stones, on the rim of the walkable disc (the 7 × 7 grid's corners lie outside the disc). Bridge arrivals (both directions) and the base-stone default start land on those cells; the wanderer faces back along the bridge.
+- **Check:** `tests/stones.test.js` → *bridges start at the rim*; `tests/base-stone.test.js` → *rim and walk-around places* (walkable, on the rim, the nearest walkable cell to the first stepping stone). Flow step 24 expects the rim cells.
+
+### 4. Kolam and the stele can be approached from any side (defect 4, §13.3)
+- **Fixed:** Kolam and Batu Catatan (Halaman), Kolam kecil and Prasasti (both base stones) are `walkAround` places: `activationCells` is every walkable side-neighbour of the place's cells (Kolam 4, Batu Catatan 2 — (1, 1) and (2, 0) sit beyond the 4.2 rim —; Kolam kecil 4 on Benih / 2 on Tunas, Prasasti 2 / 4). The caption shows on any of them, the wanderer turns to face the place (unchanged `arrived()`), and a key or a tap on the place walks to the nearest cell to the wanderer (`nearestActivationCell`). The torii and the bridges keep one tile — they are passages.
+- **The Kebun had to give way a little:** with every activation cell of the walk-around places excluded as a whole square, the base stones' outer ring held only 9–10 of Benih's 11 beds. `gardenExclusions()` now keeps the plants off the wanderer's *feet* (0.12 around each activation cell's centre) instead of the whole cell, and the stele/lantern/pond model exclusions were repointed at where those models actually stand after fix 2's art pass (the old entries sat at pre-fix-2 positions, mirrored the wrong way for the ponds). Beds: 11 / 9 again, all tests green.
+- **Check:** `tests/stones.test.js` → *places you can walk around* (every walkable side-neighbour is an activation tile, more than one); the same in `tests/base-stone.test.js`. Flow step 27: tap (7, 4) then (7, 5) on the Halaman → caption "Kolam" → Enter opens the preferences. New QA hook `hening.cellScreen(r, c)` drives the taps.
+
+### 5. Coming down, the wanderer walks out through the torii (defect 5)
+- **Fixed (§13.14 row 1):** `screens/courtyard.js#enter` with `fromElevator` on a young tower starts the wanderer on the platform (the ride left him there) and walks him off it, through the torii's passage, to the Gerbang cell (5, 3) — the same arrival walk Menara Hening uses into the Halaman, at the same 0.36 pace; any key snaps it to the end position. The elevator hands over with `at: 'gerbang'` on every tower now (the base stones' place id *is* `gerbang`; the old `torii` alias found no place).
+- **Check:** `platform-check.mjs` rides down from stone 2 to the base stone on both towers unskipped, samples the walk at ~60 Hz: his position passes through the torii's passage (|x − axis| ≤ 0.5, 0.5–1.6 out from the centre, feet on the stone) and he ends on the Gerbang cell.
+
+## Young towers fix 4 §1 (prompt 06d fix 4, Kimi stopped at 18 min on a 429; finished by Sonnet, 2026-11-08)
+
+**Found (confirmed in `screens/courtyard.js#placeTop`).** On a base stone, `caption.place()` used the same world point `placeTop()` returns for the Halaman — the place's absolute height above *ground* (0.55–2.5). Since fix 3 put the base stone's own top at y −1.8, every base-stone caption floated 1.8 world units too high; in the iso view that lands further back on screen, which is why Gerbang's caption read as floating near the Prasasti and Jembatan's read as floating mid-stone instead of over the wanderer at the rim.
+
+**Fixed (Kimi's work, kept as found).** `placeTop(p)` now branches on `currentArea`: unchanged on the Halaman; on a base stone it takes `placeCentre(p)` (already on the stone's own top) and adds a small clearance above *that* — 1.4 Gerbang, 1.1 Ruang hari ini and Prasasti, 0.55 everything else (Kolam kecil, Kebun, Jembatan) — the same kind of height above the stone's top the Halaman uses above its own ground. `screens.css`'s `.caption` padding/tracking fix for the Prasasti's sub-line on 390 px screens (`Mas Microban · David W. Skinner` no longer clipped by the horizontal clamp) was also Kimi's and is kept.
+
+**The check needed a second look.** Kimi's `text-overlap.mjs#captionChecks` compared the DOM caption's screen box only against `courtyard.js#inspect()`'s new `placeAnchors` field — but that field is computed by calling the exact `placeTop()` the caption itself uses, so a height bug in `placeTop` could never fail it: both sides of the comparison are wrong together, by construction. Verified by temporarily putting the described bug back into `placeTop` and rerunning — every caption still reported 0 px off its anchor, "above it". `inspect()` now also reports each anchor's raw world height (`worldY`); the check additionally asserts, on a base stone, `worldY < 0` (below the Halaman's ground) — a plain sign check on a number `courtyard.js` reports, not a comparison against anything else it computed for this check, so it cannot pass by self-agreement. Re-running the same revert now fails all 24 base-stone caption checks with the new reason; restoring the fix passes them all. The brief's original pixel comparison (40 px horizontal, above) is kept — it still catches a caption that never shows or one the clamp pushes off-anchor on a narrow screen.
+
+**Check:** `tools/text-overlap.mjs` (`npm test` 283/283; `node tools/text-overlap.mjs` all PASS, the pre-existing defect 2/3 `[REPORT]` lines unchanged and still ART's); `node tools/flow.mjs` all steps PASS including 26/27; `node tools/platform-check.mjs` ALL PASSED; `node tools/playthrough.mjs --tower benih` 155/155 solved, all 11 stones + top lit, no console errors.
+
+## Owner fixes (06f)
+
+Defects reported by the owner from play on 2026-11-10.
+
+### 1. The ride's zoom near the base stone (Menara Benih, Menara Tunas) [ART]
+- Done by Opus prior to Flash logic run in `src/world/tower-views.js` (measured `homeFraming` once at the base stone instead of re-running every frame from the moving anchor, preventing half-height jumps during base-to-floor rides).
+- **Measured** (Opus, every frame of a ride recorded on the GPU, D3D11, 1440 × 900): frame cost was the same in all three towers (median 0.6–0.9 ms), so the jerk was not load. Rides between floor stones were already smooth. On the Benih 0 → 5 ride the half-height reversed direction 16 times, with steps up to 0.20 units in one frame (the 4 % search steps); after the fix it reverses 0 times, largest step 0.004. The camera on the base stone at rest is unchanged (half-height 5.47 either way). Rides 1 → 0 and Tunas 0 → 3 / 2 → 0 checked the same way: no camera jumps. `accordion-check` passes.
+
+### 2. Solved floors' halos on the young towers (Menara Benih, Menara Tunas) [ART]
+- Done by Opus prior to Flash logic run in `src/render/tower.js` (scaled the far halos with the lantern and title tower scale, preventing halo sprites from clipping against the underside of the stone above).
+- **Found:** the per-frame `h.material.size = 1.5 * pxPerUnit` overrode the `30 * objectScale` set at creation, so young-tower halos were 1.5 units across around 0.6-scale lanterns; and their height was `0.52 * objectScale` applied through a matrix that already scales, so 0.19 instead of 0.31. At the young towers' 1.2 pitch the square `Points` sprite reached past the stone above's underside (0.75 above the top) and was cut along a straight edge; neighbours ran into one band. Confirmed on GPU frames (a Benih 3 → 5 ride held at 50 %) with the halos as they were, hidden, and scaled: scaled, each lantern has its own round halo as in Menara Hening. Menara Hening's numbers are unchanged (scale 1).
+
+### 3. Undo leaves a lantern lit (all three towers) [LOGIC]
+- **Found:** `undo()` in `src/screens/room.js` starts a `rewind` move and plays the unchime (or chime) sound, but when the rewind completes (`m.p >= 1` with `m.kind === 'rewind'` in `update()`), `wanderer.move` was simply cleared without calling `setLit` on the rewound objects. Forward pushes set lights in `finishMove()`, but rewind had no equivalent.
+- **Fixed:** Added `finishRewind(m)` in `src/screens/room.js`. When a rewind move reaches `m.p >= 1`, for every object in `m.rewound`, `obj.setLit(isTargetAt(to.r, to.c))` is called. Light changes on arrival (not before moving back), putting a lantern out when rewound off a target, and lighting it again when rewound onto a target.
+- **Checks:** Added unit tests in `tests/room.test.js`: push onto a target → lit; undo → rewind completes → `isLit` false; push off a target → unlit; undo → rewind completes → `isLit` true; and undo queued during an in-flight push. All 285 Vitest tests, `node tools/flow.mjs` (all 27 steps), and playthroughs pass.

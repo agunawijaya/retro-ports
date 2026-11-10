@@ -5,7 +5,7 @@
 
 const KEY = 'hening.settings.v1';
 
-/** @returns {{theme:string, mode:'dupa'|'bebas', dupaMinutes:10|20|30, volume:{master:number,ambience:number,notes:number}, reducedMotion:'system'|'on'|'off', hints:boolean}} */
+/** @returns {{theme:string, mode:'dupa'|'bebas', dupaMinutes:10|20|30, volume:{master:number,ambience:number,notes:number}, reducedMotion:'system'|'on'|'off', hints:boolean, roomPreview:boolean}} */
 export function defaultSettings() {
   return {
     theme: 'lentera',
@@ -14,6 +14,7 @@ export function defaultSettings() {
     volume: { master: 0.8, ambience: 0.6, notes: 0.8 },
     reducedMotion: 'system',
     hints: true,
+    roomPreview: true,
   };
 }
 
@@ -27,7 +28,12 @@ export function load() {
     if (!raw) return defaultSettings();
     const parsed = JSON.parse(raw);
     const defaults = defaultSettings();
-    return { ...defaults, ...parsed, volume: { ...defaults.volume, ...(parsed.volume || {}) } };
+    return {
+      ...defaults,
+      ...parsed,
+      roomPreview: parsed.roomPreview ?? true,
+      volume: { ...defaults.volume, ...(parsed.volume || {}) },
+    };
   } catch {
     return defaultSettings();
   }

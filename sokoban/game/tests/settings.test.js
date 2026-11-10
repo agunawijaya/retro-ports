@@ -36,6 +36,7 @@ describe('state/settings.js', () => {
       volume: { master: 0.8, ambience: 0.6, notes: 0.8 },
       reducedMotion: 'system',
       hints: true,
+      roomPreview: true,
     });
   });
 
@@ -91,9 +92,10 @@ describe('state/settings.js', () => {
 
     it('updateSettings() shallow-merges top-level fields and merges volume field by field', () => {
       installFakeStorage();
-      settings.updateSettings({ mode: 'dupa', volume: { master: 0.3 } });
+      settings.updateSettings({ mode: 'dupa', roomPreview: false, volume: { master: 0.3 } });
       const after = settings.getSettings();
       expect(after.mode).toBe('dupa');
+      expect(after.roomPreview).toBe(false);
       expect(after.volume).toEqual({ master: 0.3, ambience: 0.6, notes: 0.8 }); // ambience/notes untouched
     });
 

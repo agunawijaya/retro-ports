@@ -89,6 +89,7 @@ __pycache__/
 
 # Hening: anything that contains the original rooms stays local
 sokoban/game/src/data/*.generated.json
+!sokoban/game/src/data/sets.generated.json
 sokoban/game/src/data/solutions.manual.json
 sokoban/game/dist/
 sokoban/game/node_modules/

@@ -96,4 +96,21 @@ describe('level.js', () => {
     expect(valid.ok).toBe(false);
     expect(valid.problems).toContain('posisi awal tidak tertutup dinding');
   });
+
+  it('marks enclosed alcoves disconnected from start as inside and validates', () => {
+    const rows = [
+      '#########',
+      '#@ $ .#*#',
+      '#######*#',
+      '      ###',
+    ];
+    const level = parseLevel(rows);
+    expect(level.isEnclosed).toBe(true);
+    // The alcove with * at col 7 is walled off from start, but enclosed by outer walls
+    expect(level.inside[1][7]).toBe(true);
+    expect(level.inside[2][7]).toBe(true);
+    const valid = validateLevel(level);
+    expect(valid.ok).toBe(true);
+    expect(valid.problems).toHaveLength(0);
+  });
 });

@@ -35,6 +35,7 @@ import * as gateChoice from './screens/gate-choice.js';
 import * as dream from './screens/dream.js';
 import * as garden from './screens/garden.js';
 import * as gardenEditor from './screens/garden-editor.js';
+import * as kebunCard from './screens/kebun-card.js';
 
 /** name -> screen module. Every screen exports enter/update/exit the same way. */
 const SCREENS = {
@@ -45,6 +46,7 @@ const SCREENS = {
   dream,
   garden,
   'garden-editor': gardenEditor,
+  'kebun-card': kebunCard,
 };
 
 const params = new URLSearchParams(window.location.search);

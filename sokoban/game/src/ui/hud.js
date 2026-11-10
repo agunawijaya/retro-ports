@@ -146,6 +146,19 @@ export function createHud() {
     setPlace(text) {
       place.textContent = text;
     },
+    /** The hint line's text; with no argument, the rooms' own hint again. */
+    setHint(text = HINT) {
+      hint.textContent = text;
+    },
+    /**
+     * The hint line's top edge in screen pixels, so floating captions can stay
+     * above it (06d fix 2). Infinity while the hint is hidden or `display: none`.
+     */
+    hintTop() {
+      if (hint.classList.contains('off')) return Number.POSITIVE_INFINITY;
+      const r = hint.getBoundingClientRect();
+      return r.height > 0 ? r.top : Number.POSITIVE_INFINITY;
+    },
     setCounters({ steps: s, pushes: p, lit: l, total, label }) {
       steps.textContent = s;
       pushes.textContent = p;

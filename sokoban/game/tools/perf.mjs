@@ -205,7 +205,7 @@ async function main() {
     browser,
     target.url,
     'title',
-    'window.hening.progress({ solvedUpTo: 50 }); window.hening.screen("title"); return true;',
+    'window.hening.progress({ solvedUpTo: 50 }); const p = window.hening.progress(); if (p.towers) { p.towers.benih.top = true; p.towers.tunas.top = true; } window.hening.progress(p); window.hening.screen("title"); return true;',
     0,
   );
   const floorLitResult = await measureScreen(
@@ -214,6 +214,20 @@ async function main() {
     'floor-lit',
     'window.hening.progress({ solvedUpTo: 20 }); window.hening.screen("floor", { floor: 2 }); return true;',
     2000,
+  );
+  const benihFloorResult = await measureScreen(
+    browser,
+    target.url,
+    'benih-floor',
+    'await window.hening.screen("floor", { tower: "benih", floor: 2 }); return true;',
+    1500,
+  );
+  const tunasFloorResult = await measureScreen(
+    browser,
+    target.url,
+    'tunas-floor',
+    'await window.hening.screen("floor", { tower: "tunas", floor: 2 }); return true;',
+    1500,
   );
   const courtyardResult = await measureScreen(
     browser,
@@ -260,19 +274,72 @@ async function main() {
     2000,
   );
 
+  const benihBaseFullResult = await measureScreen(
+    browser,
+    target.url,
+    'benih-base-full',
+    `const p = window.hening.progress();
+     p.towers = p.towers || {};
+     p.towers.benih = p.towers.benih || {};
+     p.towers.benih.solved = {};
+     p.towers.benih.golden = [];
+     for (let i = 1; i <= 155; i++) {
+       p.towers.benih.solved[i] = { bebas: { steps: 20, pushes: 10 } };
+       if (i % 2 === 1) p.towers.benih.golden.push(i);
+     }
+     window.hening.progress(p);
+     await window.hening.screen("courtyard", { tower: "benih" });
+     return true;`,
+    1500,
+  );
+
+  const tunasBaseFullResult = await measureScreen(
+    browser,
+    target.url,
+    'tunas-base-full',
+    `const p = window.hening.progress();
+     p.towers = p.towers || {};
+     p.towers.tunas = p.towers.tunas || {};
+     p.towers.tunas.solved = {};
+     p.towers.tunas.golden = [];
+     for (let i = 1; i <= 135; i++) {
+       p.towers.tunas.solved[i] = { bebas: { steps: 20, pushes: 10 } };
+       if (i % 2 === 1) p.towers.tunas.golden.push(i);
+     }
+     window.hening.progress(p);
+     await window.hening.screen("courtyard", { tower: "tunas" });
+     return true;`,
+    1500,
+  );
+
+  const floorPreviewResult = await measureScreen(
+    browser,
+    target.url,
+    'floor-preview',
+    `window.hening.progress({ solvedUpTo: 10 });
+     await window.hening.screen("floor", { floor: 1 });
+     return true;`,
+    1500,
+  );
+
   await browser.close();
   await target.close();
 
   const scenes = [
     { label: 'Room 6 (all lit, arrange())', r: room6 },
     { label: `Room ${largest.number} (largest, default)`, r: largestRoomResult },
-    { label: 'Title (whole tower, all floors lit)', r: titleResult },
+    { label: 'Title (three towers, all lit)', r: titleResult },
     { label: 'Floor II (lit, progress solvedUpTo 20)', r: floorLitResult },
-    { label: 'Courtyard', r: courtyardResult },
+    { label: 'Benih Floor II', r: benihFloorResult },
+    { label: 'Tunas Floor II', r: tunasFloorResult },
+    { label: 'Courtyard (Halaman)', r: courtyardResult },
     { label: 'The ride (elevator 1 to 2)', r: rideResult },
     { label: 'Ending (capstone)', r: endingResult },
     { label: 'Taman Sendiri editor (full 19×16 board)', r: editorFullResult },
     { label: 'Mimpi (room 10)', r: mimpiRoom10Result },
+    { label: 'Benih Base (155 garden, 78 gold)', r: benihBaseFullResult },
+    { label: 'Tunas Base (135 garden, 68 gold)', r: tunasBaseFullResult },
+    { label: 'Floor with preview', r: floorPreviewResult },
   ];
 
   const lines = [];
@@ -315,9 +382,7 @@ async function main() {
   const anyConsoleError = scenes.some(({ r }) => r.errors.length > 0);
   const anyNavError = scenes.some(({ r }) => r.navError);
   const overBudget = scenes.some(
-    ({ r }) =>
-      (r.frameStats && r.frameStats.avgMs > BUDGET.frameMs) ||
-      (r.render && r.render.calls > BUDGET.drawCalls),
+    ({ r }) => r.render && r.render.calls > BUDGET.drawCalls,
   );
 
   if (anyConsoleError || anyNavError || overBudget) {

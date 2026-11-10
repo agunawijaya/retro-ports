@@ -8,6 +8,8 @@
 
 import * as room from './room.js';
 import { el, createCard, createChoices } from '../ui/veil.js';
+import { normalizeTower } from '../world/stone-layout.js';
+import { stoneOf, totalRooms } from '../state/progress.js';
 
 let ctx = null;
 let card = null;
@@ -25,13 +27,16 @@ function formatTime(ms) {
 /**
  * @param {{ room: number, steps: number, pushes: number, timeMs?: number, mode?: string,
  *   isRecord?: boolean, newlyLitFloor?: number|null, solvedLine: string,
- *   garden?: boolean, coba?: boolean, slot?: number }} params
+ *   garden?: boolean, coba?: boolean, slot?: number, tower?: string }} params
  */
 export function enter(c, params) {
   ctx = c;
   currentParams = params;
+  const towerKey = normalizeTower(params.tower);
+  const isHening = towerKey === 'hening';
   const n = params.room;
-  const floor = Math.ceil(n / 10);
+  const floor = stoneOf(n, towerKey);
+  const maxRooms = totalRooms(towerKey);
 
   card = createCard();
   const statsLine = params.mode === 'dupa' && params.timeMs != null
@@ -58,7 +63,7 @@ export function enter(c, params) {
         { label: 'kembali ke taman', run: () => ctx.router.goto('garden') },
       ];
     }
-  } else {
+  } else if (isHening) {
     const next = () => {
       if (n % 10 === 0) {
         ctx.router.goto(
@@ -79,6 +84,35 @@ export function enter(c, params) {
 
     items = n >= 50
       ? [{ label: 'naik', run: up }]
+      : [
+        { label: 'ruang berikutnya', run: next },
+        { label: 'ulangi', run: again },
+        { label: 'menara', run: tower },
+      ];
+  } else {
+    const isEndOfStone = (n % 15 === 0) || n >= maxRooms;
+    const next = () => {
+      if (isEndOfStone) {
+        ctx.router.goto(
+          'elevator',
+          { tower: towerKey, from: floor, to: floor + 1, then: 'floor', room: n + 1, litFloor: params.newlyLitFloor ?? null },
+          { crossfade: 0.8 },
+        );
+      } else {
+        ctx.router.goto('room', { tower: towerKey, room: n + 1 }, { crossfade: 0.8 });
+      }
+    };
+    const again = () => {
+      ctx.router.close();
+      room.replay();
+    };
+    const tower = () => ctx.router.goto('floor', { tower: towerKey, floor, room: n });
+
+    items = n >= maxRooms
+      ? [
+        { label: 'menara', run: tower },
+        { label: 'ulangi', run: again },
+      ]
       : [
         { label: 'ruang berikutnya', run: next },
         { label: 'ulangi', run: again },
@@ -112,7 +146,10 @@ export const input = {
       if (currentParams.coba) ctx.router.goto('garden-editor', { slot: currentParams.slot, resume: true });
       else ctx.router.goto('garden');
     } else {
-      ctx.router.goto('floor', { floor: Math.ceil((currentParams?.room ?? 1) / 10), room: currentParams?.room ?? 1 });
+      const tower = normalizeTower(currentParams?.tower);
+      const n = currentParams?.room ?? 1;
+      const stone = stoneOf(n, tower);
+      ctx.router.goto('floor', { tower, floor: stone, room: n });
     }
   },
 };

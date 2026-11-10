@@ -13,6 +13,7 @@ import { sound } from '../../audio/sound.js';
 import { env } from './env.js';
 import { mergeStatic } from '../../render/merge.js';
 import { reducedMotion } from '../../state/settings.js';
+import { BasinDropSchedule, computeDropVisual } from './basin-timing.js';
 
 export class Basin {
   /**
@@ -31,7 +32,11 @@ export class Basin {
     this.x = x;
     this.z = z;
     this.tip = new THREE.Vector3(x - 0.07, 0.4, z - 0.1);
-    this.t = env.rand();
+    this.schedule = new BasinDropSchedule(env.rand ?? Math.random);
+    const initialDrop = this.schedule.next();
+    this.interval = initialDrop.interval;
+    const maxOffset = Math.max(0, this.interval - 1.65);
+    this.remaining = this.interval - ((env.rand ? env.rand() : Math.random()) * maxOffset);
 
     if (batch) {
       // Still parts join the room-wide merge, in island space already.
@@ -116,21 +121,20 @@ export class Basin {
       else if (this.drop) this.drop.material.opacity = 0;
       return;
     }
-    // One drop every 1.8 s: forms at the spout, falls, rings the basin.
-    this.t += dt / 1.8;
-    if (this.t >= 1) {
-      this.t -= 1;
+    this.remaining -= dt;
+    if (this.remaining <= 0) {
       env.fx?.ripple(this.x - 0.05, this.z - 0.1, '#ffffff', 1.6, 0.9, 0.296, 0.12);
       sound.drip();
+      const next = this.schedule.next();
+      this.interval = next.interval;
+      this.remaining += this.interval;
     }
-    const fall = clamp((this.t - 0.75) / 0.25, 0, 1);
-    const y = lerp(this.tip.y, 0.3, fall * fall);
-    const opacity = this.t > 0.55 ? 0.9 : 0;
+    const visual = computeDropVisual(this.remaining, this.interval, this.tip.y, 0.3);
     if (this.batch) {
-      this.batch.setDrop(this.dropSlot, this.tip.x, y, this.tip.z, opacity);
+      this.batch.setDrop(this.dropSlot, this.tip.x, visual.y, this.tip.z, visual.opacity);
     } else {
-      this.drop.position.set(this.tip.x, y, this.tip.z);
-      this.drop.material.opacity = opacity;
+      this.drop.position.set(this.tip.x, visual.y, this.tip.z);
+      this.drop.material.opacity = visual.opacity;
     }
   }
 }

@@ -68,11 +68,11 @@ anything.
 - `rooms.generated.json`, `solutions.generated.json` and all of `review/` hold the
   original rooms and are git-ignored (`ARCHITECTURE.md` §12). Check before any
   commit; commit only when the owner asks.
-- Quota: Argon (`gemini-4-argon-high`) was out on 2026-10-29 until about
-  2026-11-04 22:00. Flash shares its quota with other projects that run `agy` on
+- Quota: Argon (`gemini-4-argon-high`) ran out again on 2026-11-07 (reset in
+  about 143 h, around 2026-11-13); it was also out 2026-10-29 to 2026-11-04. Flash shares its quota with other projects that run `agy` on
   this machine.
 
-## State (2026-11-03, after prompt 05 — the last; update when it changes)
+## State (2026-11-04, after prompt 05b; update when it changes)
 
 - **Prompt 00 (foundation):** accepted except the solver. Fix 2 made every
   pruning rule sound; the solver solved 1 of 50.
@@ -140,7 +140,89 @@ anything.
   `review/prompts/05-polish/summary.md` has the §15 table and what stays open
   (GPU numbers vs 02's hand measurement, first-appearance stalls on the GPU,
   sound by ear, feel in a visible window).
-- **Next:** nothing from the architect; the owner reviews 03–05.
+- **Prompt 05b (accordion): built, approved by Claude Code (2026-11-04), waiting
+  for the owner.** The owner found the floors too close to walk in; the stack
+  now opens above the active stone (`GAP` 6.4, portrait 16.5; the capstone
+  opens 2.8 less above Lantai V, a deviation from ART-DIRECTION §13.4 recorded
+  for the architect), and the opening travels with the platform. [LOGIC] Flash;
+  [ART] and the review fixes Opus (the stranger no longer parented to the
+  capstone, the courtyard captions' old anchor bug, the camera framed from the
+  stone profile); Haiku ran and checked. Accordion check 27/27 with a new
+  `Clear` test, flow 19/19, playthrough 50/50, 212 tests, build 1,095,250
+  bytes, audit clean. Frames: `node tools/shoot-tower.mjs --save`, sheet
+  `--sheet05b`. `review/prompts/05b-accordion/summary.md`, NOTES → *Accordion*.
+- **Prompt 05c (floor platform): built, approved by Claude Code (2026-11-04),
+  waiting for the owner.** The owner's request (not the architect's): on a
+  floor the wanderer walks to the platform in the middle (↑ or a tap) and
+  rides up or down there, so the courtyard is always reachable, also by touch.
+  Changes GAME-DESIGN §7.4, recorded for the architect. [LOGIC] Flash; [ART]
+  and the review fixes Opus (hidden ride buttons caught taps; the rides
+  caption is `createChoiceCaption` in `ui/veil.js`). Flow 20/20,
+  `tools/platform-check.mjs` pass, playthrough 50/50, build 1,098,017 bytes.
+  Sheet: `node tools/shoot-tower.mjs --sheet05c`.
+- **Next:** nothing from the architect; the owner reviews 03–05c (the ride's
+  feel, and two presses of ↑ to go up a floor, are for play, not tools).
+- **Prompt 06a (sets import): approved by Claude Code (2026-11-06).** Microban
+  (155) and Mas Microban (135) in `game/src/data/sets/` (committed, with
+  `SOURCE.md` and `game/CREDITS.md`); 290/290 solutions verified (287 solver, 3
+  fallback whose web source is unconfirmed). Flash also fixed two `src/core/`
+  bugs (enclosed alcoves in `parseLevel`, Uint16 solver indices). Flow 20/20,
+  playthrough 50/50, 222 tests.
+- **Prompt 06b (young towers): approved by Claude Code (2026-11-06), waiting
+  for the owner.** Menara Benih (Microban, 11 stones) and Menara Tunas (Mas
+  Microban, 9 stones) beside Menara Hening, bridges from the Halaman (keys 6 /
+  7), credit steles, three-tower title. [LOGIC] Flash, [ART] Argon (its first
+  run here), Opus reviewed. Flow 22/22, playthroughs Hening 50/50, Benih
+  155/155, Tunas 135/135, 233 tests, title 143 draw calls, build ~1.26 MB.
+  The run's TOWERS table misstates Hening's numbers (the code is unchanged).
+  Open: the title's young stacks read dense.
+- **Prompt 06c (base stones): approved by Claude Code (2026-11-06), waiting
+  for the owner.** Young towers taper 3.6 → 2.6; each base stone has Kolam
+  kecil, the Kebun with jejak emas, Ruang hari ini and the Prasasti; a room
+  preview on every floor (setting *Pratinjau ruang*). [LOGIC] Flash, [ART]
+  Argon; Opus fixed `playthrough.mjs` for the renamed base-stone place
+  (`gerbang`). Playthroughs Hening 50/50, Benih 155/155, Tunas 135/135; 241
+  tests; build 1,283,263 bytes. Open for the architect: Benih's resting stack
+  (11 × 1.6) is taller than Menara Hening off the title.
+- **Prompt 06d (young heights): approved by Claude Code (2026-11-06), waiting
+  for the owner.** Young pitch 1.2, base stones 0.6 lower: resting tops Benih
+  13.8, Tunas 11.4, under Hening's 14.4; `GAP` 7.2 / 15.4; bridges descend.
+  Re-run by Opus: 243 tests, accordion pass, flow 24/24, playthroughs 50/50,
+  155/155, 135/135. **Trap:** this run's summary quoted "tool output" no tool
+  prints; read the tools' own lines, never a crew summary's quotes.
+- **06d fix 1 (five young-tower defects): approved by Claude Code (2026-11-07),
+  waiting for the owner.** Bridge back to the Halaman reachable, continuous
+  stone paths, taller young torii, the wanderer on the platform's axis, straight
+  young cones (offsets 0). [LOGIC] Kimi; Argon out of quota until about
+  2026-11-13, so [ART] Opus. All checks pass. **Trap:** `run-kimi.ps1` /
+  `run-agy.ps1` mark `quota=1` on any "quota" in the log, even "no quota
+  failure"; read the log before believing it.
+- **06d fix 2 (architect's five from the fix-1 sheet): approved by Claude Code
+  (2026-11-07), waiting for the owner.** No overlapping texts
+  (`tools/text-overlap.mjs`), the base camera shows the way home
+  (`homeFraming`), slim young torii with places moved, the Kebun as one moss
+  bed per stone, young stones 0.45. [LOGIC] Kimi, [ART] Opus. 270 tests, flow
+  25/25. The tool's place-box `[REPORT]` lines are bounding-box false alarms.
+- **06d fix 3 (owner's play of the base stones): approved by Claude Code
+  (2026-11-08), waiting for the owner.** The elevator through the torii (not
+  the lantern), base stones at y −1.8 (the torii clears the first floor),
+  bridges start at the rim, Kolam / Batu Catatan / Prasasti from any side,
+  walking out through the torii on arrival. [LOGIC] Kimi, [ART] Opus. 283
+  tests, flow 27/27, playthroughs 50 / 155 / 135.
+- **06d fix 4 (base-stone captions): approved by Claude Code (2026-11-08),
+  waiting for the owner.** Captions were anchored at the Halaman's height, 1.8
+  too high on the base stones (`courtyard.js` `placeTop`). Kimi stopped on its
+  5-hour limit; Sonnet finished it and found Kimi's caption check could never
+  fail (it compared against the same function), then made it independent.
+- **06f owner fixes (owner's play, 2026-11-10): approved by Claude Code,
+  waiting for the owner.** (1) The young towers' ride jerked between the base
+  stone and stone 01: `homeFraming` re-ran each frame from the moving anchor
+  in 4 % steps (16 zoom reversals on Benih 0 → 5; now 0). (2) Solved floors'
+  far halos on the young towers were Hening-sized around 0.6 lanterns and cut
+  square by the stone above; now scaled. (3) Undo never put a lantern out (or
+  relit one), since prompt 05, every tower. (1)(2) [ART] Opus (Argon out);
+  (3) [LOGIC] Flash, 85 min. 285 tests, flow 27/27, playthroughs 50 / 155 /
+  135, accordion pass. NOTES → *Owner fixes (06f)*.
 - How the room is built: `briefs/01-room-contract.md` (the look ↔ glue
   interface); the reference-section map is in `briefs/01-room.md`.
 - The record of each round: `review/prompts/<NN-name>/summary.md`, each ending in

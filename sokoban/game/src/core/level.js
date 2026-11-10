@@ -103,29 +103,52 @@ export function parseLevel(rows) {
   const inside = raw.map((row) => row.map(() => false));
   let isEnclosed = true;
 
-  if (start) {
-    const stack = [{ r: start.r, c: start.c }];
+  function floodFrom(r0, c0) {
+    let enclosed = true;
+    const stack = [{ r: r0, c: c0 }];
+    const visited = [];
     while (stack.length > 0) {
       const { r, c } = stack.pop();
       if (r < 0 || c < 0 || r >= rowCount || c >= colCount) {
-        // Leaked out of bounds
-        isEnclosed = false;
+        enclosed = false;
         continue;
       }
       if (inside[r][c] || wall[r][c]) continue;
-
-      // If cell is on the perimeter of the bounding box and not a wall, it leaked
       if (r === 0 || c === 0 || r === rowCount - 1 || c === colCount - 1) {
-        isEnclosed = false;
+        enclosed = false;
       }
-
       inside[r][c] = true;
+      visited.push({ r, c });
       for (const [dr, dc] of DIRS) {
         stack.push({ r: r + dr, c: c + dc });
       }
     }
+    return { enclosed, visited };
+  }
+
+  if (start) {
+    const res = floodFrom(start.r, start.c);
+    isEnclosed = res.enclosed;
   } else {
     isEnclosed = false;
+  }
+
+  // Also flood fill from any enclosed alcoves holding objects or targets (e.g. Microban 155)
+  for (const obj of objects) {
+    if (!inside[obj.r][obj.c] && !wall[obj.r][obj.c]) {
+      const res = floodFrom(obj.r, obj.c);
+      if (!res.enclosed) {
+        for (const pt of res.visited) inside[pt.r][pt.c] = false;
+      }
+    }
+  }
+  for (const tgt of targets) {
+    if (!inside[tgt.r][tgt.c] && !wall[tgt.r][tgt.c]) {
+      const res = floodFrom(tgt.r, tgt.c);
+      if (!res.enclosed) {
+        for (const pt of res.visited) inside[pt.r][pt.c] = false;
+      }
+    }
   }
 
   return {

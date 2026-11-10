@@ -34,7 +34,7 @@ import { env } from './decor/env.js';
 import { Stranger } from './decor/stranger.js';
 import { Crow } from './decor/crows.js';
 import { buildCourtyard, COURTYARD_START, TOWER_Z } from './places.js';
-import { capstone, AXIS_STEP } from './stone-layout.js';
+import { capstone, floorStone, normalizeTower } from './stone-layout.js';
 
 const FOG_DEPTH = 4.2;
 
@@ -43,6 +43,9 @@ let shared = null;
 /** The one tower world, created on first use. */
 export function getTowerWorld(canvas) {
   if (!shared) shared = createTowerWorld(canvas);
+  // Ensure the shared board dimensions match the 9 × 9 courtyard whenever taken up again (prompt 05d §1).
+  board.rows = 9;
+  board.cols = 9;
   return shared;
 }
 
@@ -96,9 +99,20 @@ function createTowerWorld(canvas) {
   let progress = getProgress();
   const theme = getTheme(getSettings().theme);
   sound.setTheme(theme);
-  const tower = createTower({ theme, progress });
+  const tower = createTower({ theme, progress, tower: 'hening' });
   tower.group.position.set(0, 0, 0);
   root.add(tower.group);
+
+  const towerBenih = createTower({ theme, progress, tower: 'benih' });
+  towerBenih.group.position.set(-11, 0, -13);
+  root.add(towerBenih.group);
+
+  const towerTunas = createTower({ theme, progress, tower: 'tunas' });
+  towerTunas.group.position.set(11, 0, -13);
+  root.add(towerTunas.group);
+
+  const towers = { hening: tower, benih: towerBenih, tunas: towerTunas };
+
   courtyard.setEngravings((progress.floorsLit ?? []).length);
 
   // The Kolam's theme row applies live here too: the alcoves on the floors
@@ -106,6 +120,8 @@ function createTowerWorld(canvas) {
   const unlistenSettings = onSettingsChange((s) => {
     const next = getTheme(s.theme);
     tower.setTheme(next);
+    towerBenih.setTheme(next);
+    towerTunas.setTheme(next);
     sound.setTheme(next);
   });
 
@@ -122,6 +138,8 @@ function createTowerWorld(canvas) {
     cap.centre.z + Math.cos(strangerYaw) * (cap.R - 0.05),
   );
   const stranger = new Stranger({ pos: strangerPos, yaw: strangerYaw }, root);
+  // Where he sits on the capstone at rest; each frame he rises and breathes with it.
+  const strangerSeat = strangerPos.clone();
   const crows = [];
   for (let i = 0; i < 1 + (rand() < 0.5 ? 1 : 0); i++) {
     const crow = new Crow(courtyardGroup, courtyard.perches);
@@ -330,19 +348,18 @@ function createTowerWorld(canvas) {
     // (The gate's lintel and the pavilion's roof are the last of the courtyard
     // to go: by Lantai II they are at 7–14 % against the mist.)
     const mistY = view.anchor.y - view.fogDepth - 0.2;
-    courtyardGroup.visible = mistY < 1.2;
-    // In the iso views a floor at rest shows its own stone alone in the sky;
-    // while the platform rides (the anchor between floors) the stone above
-    // fades in, so the stones arrive and pass around it like rings. Higher
-    // stones dissolve instead of crowding the top of the screen.
-    const level = view.anchor.y / AXIS_STEP;
-    const between = Math.abs(level - Math.round(level)) > 0.02;
-    const ceilY = view.elevation > ELEVATION - 0.05 ? view.anchor.y + (between ? AXIS_STEP : 0) + 0.3 : Infinity;
-    tower.update(dt, t, glow, pxPerUnit(), mistY, ceilY);
-    // The figure in black sits on the capstone: when the capstone is not drawn
-    // (a floor view, the mist), neither is he.
+    const atHening = Math.hypot(view.anchor.x, view.anchor.z) < 5;
+    courtyardGroup.visible = mistY < 1.2 && (atHening || view.anchor.y < 0.8);
+    // The stones above the active one stand open like an accordion (§13.2):
+    // every stone is drawn, and the opening keeps the active stone clear.
+    tower.update(dt, t, glow, pxPerUnit(), mistY);
+    towerBenih.update(dt, t, glow, pxPerUnit(), mistY);
+    towerTunas.update(dt, t, glow, pxPerUnit(), mistY);
+    // The figure in black sits on the capstone: he rises with it when the stack
+    // opens, breathes with it, and is not drawn when it is not.
     const capLevel = tower.levels[tower.levels.length - 1];
-    stranger.root.visible = !!capLevel && capLevel.group.visible && (capLevel.above ?? 1) > 0.5;
+    if (capLevel) stranger.root.position.copy(strangerSeat).setY(strangerSeat.y + capLevel.group.position.y - cap.topY);
+    stranger.root.visible = !!capLevel && capLevel.group.visible;
     for (const s of shadows) s.color.copy(live.shadow);
 
     for (const s of highClouds) {
@@ -359,14 +376,20 @@ function createTowerWorld(canvas) {
       moteTimer += dt;
       if (moteTimer > 0.22) {
         moteTimer = 0;
-        const focus = tower.focus;
+        const activeFocusTower = towerBenih.focus ? towerBenih : towerTunas.focus ? towerTunas : tower;
+        const focus = activeFocusTower.focus;
         if (focus) {
           const lit = focus.items.filter((it) => it.object?.isLit);
           if (lit.length) {
             const it = lit[Math.floor(Math.random() * lit.length)];
             const pos = it.alcove?.niche ?? it.alcove?.object ?? it.alcove?.target;
-            const p = towerPoint(pos, focus.floor);
-            fx.mote(p.x + (Math.random() - 0.5) * 0.3, p.y + 0.6, p.z + (Math.random() - 0.5) * 0.3);
+            const bp = activeFocusTower.towerDef.baseStone.position;
+            const topY = floorStone(focus.floor, activeFocusTower.towerDef.id).topY;
+            fx.mote(
+              bp.x + (pos?.x ?? 0) + (Math.random() - 0.5) * 0.3,
+              topY + 0.6,
+              bp.z + (pos?.z ?? 0) + (Math.random() - 0.5) * 0.3,
+            );
           }
         }
         if (wanderer.idle > MEDITATE_AFTER + 1 && !wanderer.move) {
@@ -420,12 +443,16 @@ function createTowerWorld(canvas) {
   function setProgress(p) {
     progress = p;
     tower.setProgress(p);
+    towerBenih.setProgress(p);
+    towerTunas.setProgress(p);
     courtyard.setEngravings((p.floorsLit ?? []).length);
+    courtyard.syncGardens?.(p);
   }
 
   /** The stranger already sitting on the capstone's edge, for the ending (§8, §13.12). */
   function seatRoofStranger(seat) {
     if (seat) {
+      strangerSeat.copy(seat.pos);
       stranger.root.position.copy(seat.pos);
       stranger.root.rotation.y = seat.yaw;
     }
@@ -437,6 +464,8 @@ function createTowerWorld(canvas) {
     fx.dispose();
     atmosphere.dispose();
     tower.dispose();
+    towerBenih.dispose();
+    towerTunas.dispose();
     wanderer.dispose();
     root.traverse((o) => {
       o.geometry?.dispose?.();
@@ -454,6 +483,13 @@ function createTowerWorld(canvas) {
     root,
     courtyard,
     tower,
+    towerBenih,
+    towerTunas,
+    towers,
+    getTower: (name) => {
+      const k = normalizeTower(name) || 'hening';
+      return towers[k] || tower;
+    },
     wanderer,
     stranger,
     crows,

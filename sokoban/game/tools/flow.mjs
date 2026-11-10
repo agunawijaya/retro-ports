@@ -690,6 +690,816 @@ async function checkReducedMotion(browser, targetUrl) {
   return { ...r, errors };
 }
 
+/** 05c: Lantai I → platform → elevator → courtyard */
+async function checkPlatformFlow(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+
+    // Title -> courtyard -> floor I
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(() => window.hening?.screenInfo?.()?.place === 'gerbang', null, { timeout: WAIT });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => {
+      const c = window.hening?.current?.();
+      return c?.top === 'gate-choice' || c?.base === 'elevator';
+    }, null, { timeout: WAIT });
+    if ((await page.evaluate(() => window.hening?.current?.()?.top)) === 'gate-choice') {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+
+    // ArrowUp -> platform
+    await page.keyboard.press('ArrowUp');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.at === 'platform' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    const info = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (info?.at !== 'platform') return `expected at === "platform", got "${info?.at}"`;
+    if (!(info?.choices ?? []).includes('down')) return 'choices missing "down"';
+    if ((info?.choices ?? []).includes('up')) return 'choices should not have "up"';
+
+    // ArrowDown -> elevator -> courtyard
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT_LONG });
+
+    const cur = await page.evaluate(() => window.hening?.current?.());
+    if (cur?.base !== 'courtyard') return `expected base === "courtyard", got "${cur?.base}"`;
+    return true;
+  });
+  await page.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06b: Young towers flow (prompt 06b §6):
+ * Halaman → 6 → Jembatan Benih → across → torii → platform → Benih stone 1 → room 1 → solve() → results → next room;
+ * solve 10 rooms of stone 1 by script → stone 2 opens; Batu Catatan Benih tab shows them;
+ * back across the bridge → 7 → Tunas the same with 2 rooms; reload keeps all.
+ */
+async function checkYoungTowersFlow(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    // Halaman -> 6 -> Jembatan Benih
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(() => window.hening?.screenInfo?.()?.place === 'jembatan-benih', null, { timeout: WAIT });
+
+    // across bridge to Benih base stone
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // torii / gerbang
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(
+      () => (window.hening?.screenInfo?.()?.place === 'torii' || window.hening?.screenInfo?.()?.place === 'gerbang') && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // platform -> Benih stone 1
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.current?.()?.top === 'gate-choice' || window.hening?.current?.()?.base === 'elevator',
+      null,
+      { timeout: WAIT },
+    );
+    if ((await page.evaluate(() => window.hening?.current?.()?.top)) === 'gate-choice') {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+
+    const fInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (fInfo?.tower !== 'benih' || fInfo?.floor !== 1) {
+      return `expected Benih stone 1, got ${fInfo?.tower} stone ${fInfo?.floor}`;
+    }
+
+    // room 1 -> solve() -> results -> next room
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'room', null, { timeout: WAIT_LONG });
+    await page.evaluate(() => window.hening?.skipIntro?.());
+    await page.evaluate(() => window.hening?.solve?.());
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'results', null, { timeout: WAIT_LONG });
+
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'room', null, { timeout: WAIT_LONG });
+    const r2Insp = await page.evaluate(() => window.hening?.inspect?.());
+    if (r2Insp?.room !== 2) return `expected room 2, got ${r2Insp?.room}`;
+
+    // solve 10 rooms of stone 1 by script -> stone 2 opens
+    await page.evaluate(() => window.hening?.progress?.({ solvedUpTo: 10, tower: 'benih' }));
+
+    // Back to floor via pause menu
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'pause', null, { timeout: WAIT });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT });
+
+    // Check platform choices include 'up' (stone 2 opens)
+    await page.keyboard.press('ArrowUp');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.at === 'platform' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    const platInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (!platInfo?.choices?.includes('up')) {
+      return `stone 2 not open on platform (choices: [${platInfo?.choices}])`;
+    }
+
+    // Ride elevator down to Benih base stone
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT_LONG });
+
+    // Batu Catatan Benih tab shows them: check via stele on base stone
+    await page.keyboard.press('Digit5');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'prasasti' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'records', null, { timeout: WAIT });
+    const steleText = await page.evaluate(() => document.querySelector('.card-hint')?.textContent ?? '');
+    if (!steleText.includes('benih')) return `records stele hint "${steleText}" did not include "benih"`;
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+
+    // back across the bridge -> Halaman
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'bridge' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.area === 'halaman' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // Also verify Batu Catatan in Halaman shows Benih tab
+    await page.keyboard.press('Digit3');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'batu' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'records', null, { timeout: WAIT });
+    await page.keyboard.press('Digit2'); // Benih tab
+    const benihRow = await page.evaluate(() => {
+      const list = Array.from(document.querySelectorAll('.rows .row'));
+      const r1 = list.find((el) => el.querySelector('.room')?.textContent?.includes('001'));
+      return r1 ? r1.textContent : null;
+    });
+    if (!benihRow || !/\d+\s*langkah/.test(benihRow)) {
+      return `ruang 001 not recorded in Batu Catatan Benih tab: "${benihRow}"`;
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+
+    // 7 -> Tunas the same with 2 rooms
+    await page.keyboard.press('Digit7');
+    await page.waitForFunction(() => window.hening?.screenInfo?.()?.place === 'jembatan-tunas', null, { timeout: WAIT });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'tunas' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // torii -> elevator -> Tunas stone 1
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(
+      () => (window.hening?.screenInfo?.()?.place === 'torii' || window.hening?.screenInfo?.()?.place === 'gerbang') && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    // 06d fix 3: the wanderer walks through the torii first; the mode choice opens when he reaches the platform.
+    await page.waitForFunction(
+      () => window.hening?.current?.()?.top === 'gate-choice' || window.hening?.current?.()?.base === 'elevator',
+      null,
+      { timeout: WAIT },
+    );
+    if ((await page.evaluate(() => window.hening?.current?.()?.top)) === 'gate-choice') {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+
+    // Tunas room 1
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'room', null, { timeout: WAIT_LONG });
+    await page.evaluate(() => window.hening?.skipIntro?.());
+    await page.evaluate(() => window.hening?.solve?.());
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'results', null, { timeout: WAIT_LONG });
+
+    // Tunas room 2
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'room', null, { timeout: WAIT_LONG });
+    await page.evaluate(() => window.hening?.skipIntro?.());
+    await page.evaluate(() => window.hening?.solve?.());
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'results', null, { timeout: WAIT_LONG });
+
+    // reload keeps all
+    await page.reload({ waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    const pReload = await page.evaluate(() => window.hening?.progress?.());
+    const benihCount = Object.keys(pReload?.towers?.benih?.solved ?? {}).length;
+    const tunasCount = Object.keys(pReload?.towers?.tunas?.solved ?? {}).length;
+    if (benihCount < 10) return `after reload, Benih solved count was ${benihCount}, expected >= 10`;
+    if (tunasCount < 2) return `after reload, Tunas solved count was ${tunasCount}, expected >= 2`;
+
+    return true;
+  });
+
+  await page.close();
+  return { ...r, errors };
+}
+
+/** 06b: Young towers storage disabled plays and forgets. */
+async function checkYoungTowersStorageDisabled(browser, targetUrl) {
+  const context = await browser.newContext({ viewport: DESKTOP });
+  const page = await context.newPage();
+  const errors = collectConsoleErrors(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('localStorage disabled for QA');
+      },
+    });
+  });
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    // Halaman -> 6 -> Jembatan Benih -> across
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(() => window.hening?.screenInfo?.()?.place === 'jembatan-benih', null, { timeout: WAIT });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // torii -> elevator -> stone 1
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(
+      () => (window.hening?.screenInfo?.()?.place === 'torii' || window.hening?.screenInfo?.()?.place === 'gerbang') && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    // 06d fix 3: the wanderer walks through the torii first; the mode choice opens when he reaches the platform.
+    await page.waitForFunction(
+      () => window.hening?.current?.()?.top === 'gate-choice' || window.hening?.current?.()?.base === 'elevator',
+      null,
+      { timeout: WAIT },
+    );
+    if ((await page.evaluate(() => window.hening?.current?.()?.top)) === 'gate-choice') {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+
+    // room 1 -> solve -> results
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'room', null, { timeout: WAIT_LONG });
+    await page.evaluate(() => window.hening?.skipIntro?.());
+    await page.evaluate(() => window.hening?.solve?.());
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'results', null, { timeout: WAIT_LONG });
+
+    // reload -> progress forgotten
+    await page.reload({ waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    const pReload = await page.evaluate(() => window.hening?.progress?.());
+    const benihSolved = Object.keys(pReload?.towers?.benih?.solved ?? {}).length;
+    if (benihSolved !== 0) return `with storage disabled, reload kept ${benihSolved} solves for Benih`;
+
+    return true;
+  });
+
+  await page.close();
+  await context.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06c: Base stones and room preview flow (prompt 06c §4):
+ * Halaman → 6 → Benih base → 2 Kolam kecil → change a slider → Esc → reload → kept;
+ * 3 Kebun card counts match progress;
+ * solve two rooms by script (one at the stored push count, one at more) → arrive at the base → two plants, one gold;
+ * 4 Ruang hari ini → rides to the expected room;
+ * 5 Prasasti → Batu Catatan on the Benih tab.
+ * Preview: on a floor, current open niche shows the card; locked shows none; setting off hides it.
+ */
+async function check06cBaseStones(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    // Halaman → 6 → Benih base
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'jembatan-benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // 2 Kolam kecil → change a slider → Esc → reload → kept
+    await page.keyboard.press('Digit2');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'kolam' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'settings', null, { timeout: WAIT });
+
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    const sBefore = await page.evaluate(() => window.hening?.settings?.());
+    const expectedVol = sBefore?.volume?.master;
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+
+    // Reload → kept
+    await page.reload({ waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    const sAfter = await page.evaluate(() => window.hening?.settings?.());
+    if (sAfter?.volume?.master !== expectedVol) {
+      return `settings volume after reload was ${sAfter?.volume?.master}, expected ${expectedVol}`;
+    }
+
+    // Go back to Benih base stone
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'jembatan-benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // 3 Kebun card counts match progress
+    await page.keyboard.press('Digit3');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'kebun' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'kebun-card', null, { timeout: WAIT });
+    const cardTitle = await page.evaluate(() => document.querySelector('.card-veil .headline')?.textContent ?? '');
+    if (!cardTitle.includes('Kebun Benih')) {
+      return `kebun card headline was "${cardTitle}", expected Kebun Benih`;
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+
+    // Solve two rooms by script (one at stored push count, one at more) → arrive at the base → two plants, one gold
+    await page.evaluate(() => {
+      const p = window.hening.progress();
+      p.towers = p.towers || {};
+      p.towers.benih = p.towers.benih || {};
+      p.towers.benih.solved = p.towers.benih.solved || {};
+      p.towers.benih.golden = p.towers.benih.golden || [];
+
+      const sol1 = window.hening.getSolution(1, 'benih');
+      const sol2 = window.hening.getSolution(2, 'benih');
+      const p1 = sol1?.pushes ?? 10;
+      const p2 = (sol2?.pushes ?? 10) + 5;
+
+      p.towers.benih.solved[1] = { bebas: { steps: p1 * 2, pushes: p1 } };
+      p.towers.benih.golden.push(1);
+      p.towers.benih.solved[2] = { bebas: { steps: p2 * 2, pushes: p2 } };
+      p.towers.benih.open = Math.max(p.towers.benih.open || 1, 3);
+      window.hening.progress(p);
+    });
+
+    await page.evaluate(() => window.hening?.screen?.('courtyard', { tower: 'benih' }));
+    await page.waitForTimeout(600);
+
+    const prog = await page.evaluate(() => window.hening.progress());
+    const benihGolden = prog?.towers?.benih?.golden ?? [];
+    if (!benihGolden.includes(1)) return 'room 1 not marked golden in progress';
+    if (benihGolden.includes(2)) return 'room 2 erroneously marked golden in progress';
+
+    // 4 Ruang hari ini → rides to expected room
+    await page.keyboard.press('Digit4');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'ruang-hari-ini' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.current?.()?.top === 'gate-choice' || window.hening?.current?.()?.base === 'elevator',
+      null,
+      { timeout: WAIT },
+    );
+    if ((await page.evaluate(() => window.hening?.current?.()?.top)) === 'gate-choice') {
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+
+    const fInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (fInfo?.room !== 3) {
+      return `Ruang hari ini rode to room ${fInfo?.room}, expected room 3`;
+    }
+
+    // Return to Benih base stone
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT_LONG });
+
+    // 5 Prasasti → Batu Catatan on Benih tab
+    await page.keyboard.press('Digit5');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'prasasti' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'records', null, { timeout: WAIT });
+    const selTab = await page.evaluate(() => document.querySelector('.tower-tab.sel')?.dataset?.tower);
+    if (selTab !== 'benih') {
+      return `records active tower tab was "${selTab}", expected "benih"`;
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+
+    // Preview check:
+    await page.evaluate(() => window.hening?.screen?.('floor', { tower: 'hening', floor: 1 }));
+    await page.waitForTimeout(600);
+
+    let floorInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (!floorInfo?.preview) {
+      return 'room preview was not visible on floor for open/solved niche';
+    }
+
+    // Toggle setting off
+    await page.evaluate(() => {
+      window.hening.settings({ roomPreview: false });
+    });
+    await page.evaluate(() => window.hening?.screen?.('floor', { tower: 'hening', floor: 1 }));
+    await page.waitForTimeout(600);
+    floorInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (floorInfo?.preview) {
+      return 'room preview was still visible with setting roomPreview: false';
+    }
+
+    // Restore setting
+    await page.evaluate(() => {
+      const s = window.hening.settings();
+      s.roomPreview = true;
+      localStorage.setItem('hening.settings.v1', JSON.stringify(s));
+    });
+
+    return true;
+  });
+
+  await page.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06c: Storage disabled: base stones, kolam settings, kebun, preview all work and forget on reload.
+ */
+async function check06cStorageDisabled(browser, targetUrl) {
+  const context = await browser.newContext({ viewport: DESKTOP });
+  const page = await context.newPage();
+  const errors = collectConsoleErrors(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('localStorage disabled for QA');
+      },
+    });
+  });
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    // Base stone navigation works
+    await page.keyboard.press('Digit6');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'jembatan-benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    // Kolam kecil works
+    await page.keyboard.press('Digit2');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'kolam' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'settings', null, { timeout: WAIT });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Escape');
+
+    // Kebun works
+    await page.keyboard.press('Digit3');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'kebun' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'kebun-card', null, { timeout: WAIT });
+    await page.keyboard.press('Escape');
+
+    // Floor and preview work
+    await page.evaluate(() => window.hening?.screen?.('floor', { floor: 1 }));
+    await page.waitForTimeout(600);
+    const fInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (!fInfo?.preview) return 'preview did not work with storage disabled';
+
+    // Reload forgets all
+    await page.reload({ waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    const pReload = await page.evaluate(() => window.hening?.progress?.());
+    const sReload = await page.evaluate(() => window.hening?.settings?.());
+    if (pReload.open !== 1) return `progress not default on reload (${pReload.open})`;
+    if (sReload?.volume?.master !== 0.8) return `settings not default on reload (${sReload?.volume?.master})`;
+
+    return true;
+  });
+
+  await page.close();
+  await context.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06d fix 1 (defect 1): Halaman → 6 → Benih base stone → keys 1–5 each walk to
+ * their place → 6 walks to the bridge back and Enter crosses to the Halaman;
+ * the same for Tunas with 7.
+ */
+async function checkBridgeBack(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    for (const [key, tower] of [['Digit6', 'benih'], ['Digit7', 'tunas']]) {
+      await page.keyboard.press(key);
+      await page.waitForFunction((p) => window.hening?.screenInfo?.()?.place === p, `jembatan-${tower}`, { timeout: WAIT });
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(
+        (t) => window.hening?.screenInfo?.()?.tower === t && !window.hening?.screenInfo?.()?.walking,
+        tower,
+        { timeout: WAIT },
+      );
+
+      // The five place keys walk to their places.
+      for (const [n, id] of [[1, 'gerbang'], [2, 'kolam'], [3, 'kebun'], [4, 'ruang-hari-ini'], [5, 'prasasti']]) {
+        await page.keyboard.press(`Digit${n}`);
+        await page.waitForFunction(
+          (p) => window.hening?.screenInfo?.()?.place === p && !window.hening?.screenInfo?.()?.walking,
+          id,
+          { timeout: WAIT },
+        );
+      }
+
+      // 6: the bridge back walks the wanderer to the Halaman.
+      await page.keyboard.press('Digit6');
+      await page.waitForFunction(
+        () => window.hening?.screenInfo?.()?.place === 'bridge' && !window.hening?.screenInfo?.()?.walking,
+        null,
+        { timeout: WAIT },
+      );
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(
+        () => window.hening?.screenInfo?.()?.area === 'halaman' && !window.hening?.screenInfo?.()?.walking,
+        null,
+        { timeout: WAIT },
+      );
+      const cell = await page.evaluate(() => window.hening?.screenInfo?.()?.cell);
+      const expected = tower === 'benih' ? { r: 0, c: 3 } : { r: 0, c: 5 };
+      if (cell?.r !== expected.r || cell?.c !== expected.c) {
+        return `back from ${tower}, the wanderer stood at (${cell?.r}, ${cell?.c}), expected (${expected.r}, ${expected.c})`;
+      }
+    }
+    return true;
+  });
+
+  await page.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06d fix 3 (item 1): on a young base stone the way onto the elevator is the
+ * torii, never the lantern: key 1 walks to the Gerbang cell, Enter walks the
+ * wanderer through the torii onto the platform, and only then does the mode
+ * choice open; Enter rides up. The same by tapping the torii (Tunas).
+ */
+async function checkYoungToriiGate(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+
+    // By key, on Benih.
+    await page.evaluate(() => window.hening?.screen?.('courtyard', { tower: 'benih' }));
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'benih' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.keyboard.press('Digit1');
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'gerbang' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+
+    await page.keyboard.press('Enter');
+    // He walks through the torii first: a walk starts, and the mode choice is
+    // not open while he walks. (The old order — choice first — fails this wait.)
+    await page.waitForFunction(() => window.hening?.screenInfo?.()?.walking, null, { timeout: WAIT });
+    const early = await page.evaluate(() => window.hening?.current?.()?.top);
+    if (early === 'gate-choice') return 'the mode choice opened before the walk through the torii';
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'gate-choice', null, { timeout: WAIT });
+    // …and he waits on the platform (the base stone's centre) while choosing.
+    const pos = await page.evaluate(() => window.hening?.screenInfo?.()?.pos);
+    if (!pos || Math.hypot(pos.x - -11, pos.z - -13) > 0.05) {
+      return `when the mode choice opened, the wanderer stood at (${pos?.x?.toFixed(2)}, ${pos?.z?.toFixed(2)}), not on the platform`;
+    }
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+    // Let the floor's own arrival walk settle before switching screens.
+    await page.waitForFunction(() => !window.hening?.screenInfo?.()?.walking, null, { timeout: WAIT });
+    const fInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (fInfo?.tower !== 'benih' || fInfo?.floor !== 1) {
+      return `the ride from the torii went to ${fInfo?.tower} stone ${fInfo?.floor}, expected benih stone 1`;
+    }
+
+    // By tap, on Tunas: a tap on the torii walks to the Gerbang cell, a second
+    // tap walks through the torii onto the platform and opens the mode choice.
+    await page.evaluate(() => window.hening?.screen?.('courtyard', { tower: 'tunas' }));
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.tower === 'tunas' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    const toriiTap = await page.evaluate(() => window.hening?.cellScreen?.(4, 3));
+    if (!toriiTap) return 'no screen position for the torii cell';
+    await page.mouse.click(toriiTap.x, toriiTap.y);
+    await page.waitForFunction(
+      () => window.hening?.screenInfo?.()?.place === 'gerbang' && !window.hening?.screenInfo?.()?.walking,
+      null,
+      { timeout: WAIT },
+    );
+    await page.mouse.click(toriiTap.x, toriiTap.y);
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'gate-choice', null, { timeout: WAIT });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'elevator', null, { timeout: WAIT });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'floor', null, { timeout: WAIT_LONG });
+    await page.waitForFunction(() => !window.hening?.screenInfo?.()?.walking, null, { timeout: WAIT });
+    const tInfo = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (tInfo?.tower !== 'tunas' || tInfo?.floor !== 1) {
+      return `the tap rode to ${tInfo?.tower} stone ${tInfo?.floor}, expected tunas stone 1`;
+    }
+    return true;
+  });
+
+  await page.close();
+  return { ...r, errors };
+}
+
+/**
+ * 06d fix 3 (item 4): on the Halaman, walk to the Kolam's back side by tapping
+ * cells; the caption shows there too, and Enter opens the preferences.
+ */
+async function checkWalkAroundKolam(browser, targetUrl) {
+  const page = await browser.newPage({ viewport: DESKTOP });
+  const errors = collectConsoleErrors(page);
+
+  const r = await check(async () => {
+    await page.goto(withParams(targetUrl, { qa: 1 }), { waitUntil: 'load', timeout: 30000 });
+    await waitForHening(page, 10000);
+    await page.click('#start');
+    await page.waitForFunction(() => window.hening?.current?.()?.base === 'courtyard', null, { timeout: WAIT });
+    await page.waitForTimeout(400);
+
+    // Tap (7, 4) — a plain cell behind the pond — then (7, 5), the Kolam's
+    // back-side activation cell (its old single front cell was (5, 6)).
+    const tapCell = async (r, c) => {
+      const pt = await page.evaluate(([rr, cc]) => window.hening?.cellScreen?.(rr, cc), [r, c]);
+      if (!pt) throw new Error(`no screen position for cell (${r}, ${c})`);
+      await page.mouse.click(pt.x, pt.y);
+    };
+    await tapCell(7, 4);
+    await page.waitForFunction(() => {
+      const i = window.hening?.screenInfo?.();
+      return i?.cell?.r === 7 && i?.cell?.c === 4 && !i?.walking;
+    }, null, { timeout: WAIT });
+    await tapCell(7, 5);
+    await page.waitForFunction(() => {
+      const i = window.hening?.screenInfo?.();
+      return i?.cell?.r === 7 && i?.cell?.c === 5 && !i?.walking;
+    }, null, { timeout: WAIT });
+
+    const info = await page.evaluate(() => window.hening?.screenInfo?.());
+    if (info?.place !== 'kolam') return `standing on the Kolam's back side (7, 5), the place was "${info?.place}", not "kolam"`;
+    if (info?.caption !== 'Kolam') return `the caption on the back side was "${info?.caption}", not "Kolam"`;
+
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'settings', null, { timeout: WAIT });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.hening?.current?.()?.top === 'courtyard', null, { timeout: WAIT });
+    return true;
+  });
+
+  await page.close();
+  return { ...r, errors };
+}
+
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const target = await resolveTarget(typeof flags.url === 'string' ? flags.url : undefined);
@@ -808,10 +1618,75 @@ async function main() {
   recordStep(18, '05.2: reduced motion forced on → courtyard, floor, and room 6 idle consecutive frames diff < 0.05', r18.pass, r18.reason);
   errorsByPage['step 18 (reduced motion)'] = r18.errors;
 
+  // --- step 19: platform flow (prompt 05c §3) ---
+  const r19 = await checkPlatformFlow(browser, target.url);
+  recordStep(19, '05c: Lantai I → ArrowUp (platform: at=platform, choices=["down"]) → ArrowDown → elevator → courtyard', r19.pass, r19.reason);
+  errorsByPage['step 19 (platform flow)'] = r19.errors;
+
+  // --- step 20: 06b young towers flow ---
+  const r20 = await checkYoungTowersFlow(browser, target.url);
+  recordStep(
+    20,
+    '06b: Halaman → 6 → Jembatan Benih → across → torii → platform → Benih stone 1 → room 1 → solve() → results → next room; solve 10 rooms of stone 1 by script → stone 2 opens; Batu Catatan Benih tab shows them; back across the bridge → 7 → Tunas the same with 2 rooms; reload keeps all',
+    r20.pass,
+    r20.reason,
+  );
+  errorsByPage['step 20 (young towers flow)'] = r20.errors;
+
+  // --- step 21: 06b young towers storage disabled ---
+  const r21 = await checkYoungTowersStorageDisabled(browser, target.url);
+  recordStep(21, '06b: young towers with storage disabled: plays and forgets on reload', r21.pass, r21.reason);
+  errorsByPage['step 21 (young towers storage disabled)'] = r21.errors;
+
+  // --- step 22: 06c base stones & room preview flow ---
+  const r22 = await check06cBaseStones(browser, target.url);
+  recordStep(
+    22,
+    '06c: Halaman → 6 → Benih base → 2 Kolam kecil → change a slider → Esc → reload → kept; 3 Kebun card counts match progress; solve two rooms by script (one at stored push count, one at more) → arrive at the base → two plants, one gold; 4 Ruang hari ini → rides to expected room; 5 Prasasti → Batu Catatan on Benih tab; Preview: open niche shows card, setting off hides it',
+    r22.pass,
+    r22.reason,
+  );
+  errorsByPage['step 22 (base stones & preview)'] = r22.errors;
+
+  // --- step 23: 06c storage disabled ---
+  const r23 = await check06cStorageDisabled(browser, target.url);
+  recordStep(23, '06c: base stones & preview with storage disabled: all of it works and forgets on reload', r23.pass, r23.reason);
+  errorsByPage['step 23 (06c storage disabled)'] = r23.errors;
+
+  // --- step 24: 06d fix 1 bridge back flow ---
+  const r24 = await checkBridgeBack(browser, target.url);
+  recordStep(
+    24,
+    '06d fix 1: Halaman → 6 → Benih → keys 1–5 walk to their places → 6 bridge back → Halaman; the same for Tunas with 7',
+    r24.pass,
+    r24.reason,
+  );
+  errorsByPage['step 24 (bridge back)'] = r24.errors;
+
+  // --- step 26: 06d fix 3, the torii is the way in on the young towers ---
+  const r26 = await checkYoungToriiGate(browser, target.url);
+  recordStep(
+    26,
+    '06d fix 3: Benih base → 1 walks to the Gerbang cell → Enter walks through the torii onto the platform → then the mode choice → rides up; the same by tapping the torii (Tunas)',
+    r26.pass,
+    r26.reason,
+  );
+  errorsByPage['step 26 (young torii gate)'] = r26.errors;
+
+  // --- step 27: 06d fix 3, the Kolam works from any side ---
+  const r27 = await checkWalkAroundKolam(browser, target.url);
+  recordStep(
+    27,
+    '06d fix 3: on the Halaman, tap cells to the Kolam\'s back side (7, 5) → caption shows → Enter opens the preferences',
+    r27.pass,
+    r27.reason,
+  );
+  errorsByPage['step 27 (walk around the kolam)'] = r27.errors;
+
   await browser.close();
   await target.close();
 
-  // --- step 19: no console errors anywhere ---
+  // --- step 25: no console errors anywhere ---
   let anyErrors = false;
   const errorLines = [];
   for (const [label, errs] of Object.entries(errorsByPage)) {
@@ -820,7 +1695,7 @@ async function main() {
       errorLines.push(`${label}: ${errs.join('; ')}`);
     }
   }
-  recordStep(19, 'no console errors anywhere', !anyErrors, errorLines.join(' | '));
+  recordStep(25, 'no console errors anywhere', !anyErrors, errorLines.join(' | '));
 
   // --- report ---
   const lines = [];

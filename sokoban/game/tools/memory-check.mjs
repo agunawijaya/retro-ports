@@ -141,6 +141,46 @@ async function main() {
     pass: geoCourtMatch && texCourtMatch && progCourtMatch && heapCourtPass,
   });
 
+  // ==========================================
+  // Part 3: 20 Young-Tower Room Changes
+  // ==========================================
+  console.log('\n--- Test 3: 20 Young-Tower Room Changes ---');
+  await page.evaluate(() => window.hening.screen('room', { tower: 'benih', room: 1 }));
+  await page.waitForTimeout(500);
+  const baselineYoungRoom = await getStats();
+  console.log('Young room baseline:', baselineYoungRoom);
+
+  for (let i = 2; i <= 21; i++) {
+    const t = i % 2 === 0 ? 'benih' : 'tunas';
+    const r = ((i - 1) % 15) + 1;
+    await page.evaluate(({ tower, room }) => window.hening.screen('room', { tower, room }), { tower: t, room: r });
+    await page.waitForTimeout(100);
+  }
+
+  // Return to Benih room 1
+  await page.evaluate(() => window.hening.screen('room', { tower: 'benih', room: 1 }));
+  await page.waitForTimeout(500);
+
+  const finalYoungRoom = await getStats();
+  console.log('Young room final after 20 changes:', finalYoungRoom);
+
+  const geoYoungMatch = finalYoungRoom.geometries === baselineYoungRoom.geometries;
+  const texYoungMatch = finalYoungRoom.textures === baselineYoungRoom.textures;
+  const progYoungMatch = finalYoungRoom.programs === baselineYoungRoom.programs;
+  const heapGrowthYoung = baselineYoungRoom.jsHeap > 0 ? (finalYoungRoom.jsHeap - baselineYoungRoom.jsHeap) / baselineYoungRoom.jsHeap : 0;
+  const heapYoungPass = heapGrowthYoung <= 0.10;
+
+  reports.push({
+    name: '20 young-tower room changes (return to Benih room 1)',
+    baseline: baselineYoungRoom,
+    final: finalYoungRoom,
+    geoMatch: geoYoungMatch,
+    texMatch: texYoungMatch,
+    progMatch: progYoungMatch,
+    heapGrowthPct: (heapGrowthYoung * 100).toFixed(1) + '%',
+    pass: geoYoungMatch && texYoungMatch && progYoungMatch && heapYoungPass,
+  });
+
   await page.close();
   await browser.close();
   await target.close();
