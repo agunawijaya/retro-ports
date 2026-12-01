@@ -39,7 +39,9 @@ if ($Scope -eq 'logic') {
 }
 
 if ($NoteFile -and (Test-Path $NoteFile)) {
-  $task += " Note from Claude Code: " + ((Get-Content $NoteFile -Raw) -replace '\s+', ' ').Trim()
+  # Windows PowerShell does not escape a double quote inside a native argument, so one
+  # quote in the note splits the task and agy refuses it (exit=2, 2026-11-07).
+  $task += " Note from Claude Code: " + ((Get-Content $NoteFile -Raw) -replace '\s+', ' ' -replace '"', "'").Trim()
 }
 
 Set-Location $root

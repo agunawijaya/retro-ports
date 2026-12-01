@@ -49,13 +49,61 @@ Four comic-panel cutscenes (3–4 panels each, painterly, the game's palette, no
 | **After Act 2** (room 9 cleared) | 1) The hero holding the crayon drawing. 2) The orange figure in the drawing. 3) The hero looks down at his own orange sleeve. 4) A sound from above; dust falls from the attic hatch. Caption: "The Helper." |
 | **After Act 3** (attic cleared) | 1) The torch in the hero's hand, "A. Ashworth". 2) Morning light through the round window. 3) The map: every room crossed out but one. 4) Black. A whistle, two notes, the ones Agatha taught. |
 
+## The secret rooms (added 2026-11-07)
+
+How they open, what they give back. No lore item in these three: they *are* the reward.
+
+| # | Room | Opens when | Story object (results card) | Lines in the room |
+|---|---|---|---|---|
+| 13 | Basement | The Attic's makeover turns up the **cellar key** in A.'s trunk ("Found: the cellar key"). | A hook by the boiler, a paper label "CELLAR" in A.'s hand. The hook is empty. She took the key upstairs with her, to the last room she held. | Chalk on the boiler door: "Kick it twice. — A." |
+| 14 | Greenhouse | The Basement's makeover unbolts the **garden door** at the top of the outside steps ("Found: the garden door"). | Seed packets in a child's capitals: "TOMMY'S SUNFLOWERS. PLANTED 1976." The packets are empty. Something grew. | A paper tag on a faded red ribbon round three egg sacs: "Sleeping. Leave them be? — A." |
+| 15 | The Wall | Basement **and** Greenhouse are clean: the chimney breast behind the Living Room fireplace cracks open on the map. | Behind the last nest, the whole family portrait — four of them. The boy holds her hand. | None. Only the whistle, once, when the light breaks through. |
+
+**The Wall is not a villain's lair.** It is where the colony has lived for fifteen years: the warmest place in the house. Its heart is an old grey spider, slow and half-blind, asleep in the hearth. When it is beaten it does not die: it climbs up the chimney into the morning, and the colony streams out after it.
+
+## Approved extra lines (from prompts 17 and 18, approved 2026-11-07)
+
+| Where | Line |
+|---|---|
+| Attic, the Queen's phase notes (prompt 16) | She's coming down. / She's angry now. |
+| Map slip when a secret room opens (prompt 19) | There's more house than you think. |
+| Greenhouse results card if the sacs were spared (prompt 20) | Thank you. |
+| Greenhouse sunflower stake (prompt 20) | TOMMY |
+| The Wall, phase notes (prompt 21) | It wakes. / The light breaks through. |
+| The house's address (prompt 22: door, key tag, postcard) | 17 Ashworth Lane |
+| The crayon drawing's label (prompts 18, 22) | THE HELPER! |
+| Rule (prompt 22) | The Helper ending also plays on a later clear of The Wall if it was never seen and all 12 lore items are now found. |
+| Scrapbook, room not yet cleared | Not yet. Clean it first. |
+| Scrapbook, item not yet found | Something belongs here. Look properly. |
+| Memories page, subtitle | What the house remembers. |
+| Memories page, nothing seen | Nothing yet. Keep cleaning. |
+| Scrapbook cover hint | → to open *(replaces "Click corner or press right arrow to open album")* |
+| Cutscene captions | All sixteen as built in prompt 18 incl. fix 1 (listed in `review/prompts/18-cutscenes/summary.md`). |
+
 ## Endings (built with the secret rooms)
+
+**When they play.** "The house is clean" is offered once the 12 rooms are clean (a "Lock up for the night?" card after the After Act 3 cutscene, and afterwards a ribbon on the front door of the map); the game goes on after it, the secret rooms still open. After The Wall: if all 12 lore items are found, "The Helper remembers", otherwise "The house is clean" again with its last panel changed (see prompt 22). Then, **if** the three marked sacs in the Greenhouse were spared, "Let them live" follows as an epilogue. Each ending, once seen, is replayable from the scrapbook's Memories page.
 
 | Ending | Condition | What happens |
 |---|---|---|
 | **The house is clean** (speed) | Clear the 12 rooms | The hero locks the front door at dawn, the key on its ribbon. On the porch step, a postcard to himself: "Welcome home, Tommy." He does not understand it yet. |
 | **The Helper remembers** (completionist) | All 12 lore items + the three secret rooms | The final scrapbook page: the boy's drawing beside the hero's photo in his orange suit. He whistles the two notes. Every light in the house comes on. Caption: "Thank you for staying, Aggie." |
 | **Let them live** (alternate) | Spare the marked egg sacs in the Greenhouse (secret room) instead of popping them | The hero carries the sacs to the garden in a biscuit tin. In spring, webs shine in the hedge, and none in the house. Agatha's last note: "They only wanted somewhere warm. So did I." |
+
+## Story mode and Free Play (added 2026-12-01)
+
+**The story is always Thomas.** Story mode (a new game, the map, the cutscenes, the endings) is played as the Exterminator in his orange suit, with no passive bonus and no outfit change, so every panel stays true.
+
+**Free Play** opens after the first ending. Any cleaned room can be replayed for score with any unlocked character, outfit and upgrade; no cutscenes, no lore pickups (already found), no story lines beyond each room's own. The other three characters are **hired help** for Free Play, not people in the Ashworths' story; nothing they say or wear may contradict this file.
+
+| Character | Who | Unlocked by |
+|---|---|---|
+| The Exterminator | Thomas, as in the story | from the start |
+| The Curious Kid | A girl of about eleven from down Ashworth Lane, who always wanted to see inside | finding 6 lore items |
+| The Heir | A cousin from the lawyer's list, practical, sleeves rolled up (mustard cardigan, glasses, hair tied up; never Agatha's look) | seeing any ending |
+| The Ghost Hunter | A local "investigator" with a black coat and a home-made EMF reader, who is sure the house is haunted (it is not) | clearing The Wall |
+
+Their one-line results-card quips (Free Play only) are written in prompt 23 and listed for the architect.
 
 ## Writing rules for agents
 

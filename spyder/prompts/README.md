@@ -35,10 +35,19 @@ flowchart LR
 | 12 | `12-weapons.md` | **Alone** | Yes: weapons, pickups, unlocks, HUD tags | Done, approved (Flash logic, Opus art; split into briefs) |
 | 13 | `13-study.md` | After 12; **parallel** with 14 | Yes: `world.addWeb` + the Web Weaver type | Done, approved (Flash logic, Opus art) |
 | 14 | `14-upstairs-bathroom.md` | After 12; **parallel** with 13 | No | Done, approved (Flash logic, Opus art) |
-| 15 | `15-boss-system.md` | **Alone** | Yes: boss framework, makeover pre-warm | Queued |
-| 16 | `16-attic.md` | **Alone**, after 15 | Yes: `lib/bosses/spider-queen.js` | Queued |
-| 17 | `17-lore-scrapbook.md` | Parallel with 18, after 16 | Yes: progress, house map, new Scrapbook screen | Queued |
-| 18 | `18-cutscenes.md` | Parallel with 17, after 16 | Only `game/cutscenes/` + trigger hook | Queued |
+| 15 | `15-boss-system.md` | **Alone** | Yes: boss framework, makeover pre-warm | Done, approved |
+| 16 | `16-attic.md` | **Alone**, after 15 | Yes: `lib/bosses/spider-queen.js` | Done, approved (Flash logic, Opus art) |
+| 17 | `17-lore-scrapbook.md` | Parallel with 18, after 16 | Yes: progress, house map, new Scrapbook screen | Done, approved (Flash logic, Argon art) |
+| 18 | `18-cutscenes.md` | Parallel with 17, after 16 | Only `game/cutscenes/` + trigger hook | Done, approved (Argon full + fix 1) |
+| 19 | `19-basement.md` | **Alone** | Yes: secret-room framework, keys, map, flowtest fix, Shadow Spider, head lamp light | Done, approved (Flash logic, Opus art) |
+| 20 | `20-greenhouse.md` | After 19; **parallel** with 21 | Vertical camera in `room-runtime.js` (if missing), `sparedSacs` | Done, approved (Codex logic, Argon art) |
+| 21 | `21-the-wall.md` | After 19; **parallel** with 20 | `lib/bosses/old-grey.js`; `boss.js` hooks additive only | Done, approved (DeepSeek v4 Pro logic, Argon art) |
+| 22 | `22-endings.md` | **Alone**, after 20 and 21 | Endings, scrapbook last page, credits | Done, approved (Kimi + Flash logic, Neon art) |
+| 22-fix-1 | `22-endings-fix-1.md` | Parallel with 23 | Only `game/cutscenes/` | Queued |
+| 23 | `23-characters-free-play.md` | Parallel with 22-fix-1 | Yes: `characters.js`, `hero.js` looks, Free Play mode | Queued |
+| 24 | `24-progression-achievements.md` | After 23; **parallel** with 25 | Tokens, Workshop, Ledger, Daily Job, High Scores | Queued |
+| 25 | `25-settings-touch-access.md` | After 23; **parallel** with 24 | Settings, input (touch, gamepad), accessibility, title screen | Queued |
+| 26 | `26-final-qa.md` | **Alone**, after 24 and 25 | No features: play-through, saves, perf, memory, defects | Queued |
 
 ### Roadmap (architect's order)
 

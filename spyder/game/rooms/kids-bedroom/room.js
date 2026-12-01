@@ -115,6 +115,14 @@
     window: WINDOW,
     lookout: { x: 1700, y: 450 },
     breakables: [{ x: 1200, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'second-drawing',
+      name: 'A second drawing',
+      x: 780,
+      y: 915,
+      hiddenBy: 'makeover',
+      text: 'A second drawing, older-looking, in an adult hand copying the child\'s: "So I don\'t forget him."',
+    },
   };
 
   // ── Webs (>= 6) ─────────────────────────────────────────────────────

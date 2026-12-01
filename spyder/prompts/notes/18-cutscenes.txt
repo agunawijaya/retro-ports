@@ -1,0 +1,17 @@
+Prompt 17 (lore items and the scrapbook) is being built AT THE SAME TIME by another agent (a second Agy session). It edits every room's layout (layout.lore), game/lib/progress.js, game/lib/screens.js, game/lib/house-map.js, game/lib/room-runtime.js, the title/pause/results cards, and adds a scrapbook screen and game/lib/lore.js. Rules for sharing the tree with it:
+- Create your files only under game/cutscenes/. Outside it, touch only: your <script> lines in game/index.html, a small additive "seen cutscenes" field in progress, the trigger hooks of L2, the ?cutscenes=off flag in flowtest.mjs, and your QA hooks on __spyder.
+- Shared files: re-read each one right before you edit it, make small additive edits only, never rewrite or reformat a whole shared file, and never undo lines you did not write. Stay out of the rooms, lore.js, house-map.js and the scrapbook.
+- Delete nothing you did not create. Put temporary images only in .scratch/18/ (review.mjs scratchDir('18')); when you empty scratch at the end, remove only .scratch/18/ - the other agent works in .scratch/17/.
+- Write every text file (summary.md included) as UTF-8.
+
+The Memories strip (L2): prompt 17 has not landed - it is being written right now. So:
+- Expose window.Spyder.cutscenes.memories() returning [{ id, title, seen }] in story order, and Spyder.cutscenes.play(id, onDone). The scrapbook being built in parallel will call exactly these two to fill its Memories page, so keep those names.
+- Put the fallback replay in the pause card's How-to-play area, as the prompt says, and note it in the summary.
+
+Traps already paid for:
+- Do not pass a positional argument to regress.mjs (it becomes the output folder).
+- An element shown and hidden with the hidden attribute needs a [hidden] { display: none } rule if its class sets display.
+- Never use a negative z-index on overlay pieces; they end up behind the game canvas.
+- Blur filters on large shapes stall the GPU on the first frames. Cache each panel once at load, no per-frame filter, and keep inner shadows/rims off big flat shapes.
+- Headless shots: #hud and overlays with CSS fade-ins are caught at opacity 0. Add page.addStyleTag({content:'*{transition:none!important}'}) for sheet shots and take a small warm-up screenshot first.
+- The machine is shared with the other agent's headless browser and other projects. If flowtest fails only on "runs in real time", run it once more on its own; if it still fails, report the exact output - do not change game code to make it pass.

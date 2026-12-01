@@ -1,0 +1,12 @@
+You run alone; nothing else is building in the tree. Rules and traps already paid for:
+- Large shared files (room-runtime.js, checks.mjs, house-map.js, scrapbook.js, screens.js, cutscenes/scenes.js 80 KB): re-read before each edit, make small edits (nothing over about 150 lines per edit) and save as you go. A large one-shot edit to a large file has killed runs on a stream idle timeout. Put the ending scenes in a NEW file (e.g. game/cutscenes/endings.js) rather than growing scenes.js.
+- Never rewrite or reformat a whole shared file, and never undo lines you did not write.
+- The captions in T1 are binding: use them exactly. The credits text is binding as written in L3.
+- Panels are [ART]: build each as a clear blockout at the right layout and mark every drawing function with // ART: blockout - <panel>. Argon paints them afterwards.
+- Every branch of L1 (lock-up card both buttons, after-Wall with 12 lore vs fewer, sparedSacs true/false/null, credits, title) needs a check that drives the real path (dispatched input, real progress), not one that only calls a function and reads a flag. Check that every QA hook you add really stages what it claims; optional-chained hooks that silently do nothing have shipped empty frames before.
+- seenEndings: add it to progress defaults and to sanitise(), as secretNotes was, so old saves load.
+- Any headless test that starts a new game uses ?cutscenes=off. Do not pass a positional argument to regress.mjs.
+- An element shown and hidden with the hidden attribute needs a [hidden] { display: none } rule if its class sets display. Never a negative z-index on HUD or overlay pieces.
+- Headless shots: add page.addStyleTag with *{transition:none!important} and take a 10x10 warm-up shot first.
+- Run checks, flowtest and regress one at a time, never two browser jobs at once.
+- Images only through review.mjs or .scratch/22/; empty .scratch/22/ at the end. Write every text file as UTF-8. No git commits.

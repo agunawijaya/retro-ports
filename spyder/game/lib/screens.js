@@ -18,13 +18,18 @@
   const P = S.palette;
 
   // Full screens hide the in-room HUD; the in-room cards only dim it.
-  const SCREENS = ['title', 'howto', 'settings', 'map'];
+  const SCREENS = ['title', 'howto', 'settings', 'map', 'scrapbook'];
 
   S.createScreens = function createScreens({ hud, progress, audio, onAction, onSettingsChanged }) {
     const body = document.body;
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
     let current = null;
+
+    const scrapbookEl = $('[data-card="scrapbook"]');
+    const scrapbook = scrapbookEl && S.createScrapbook
+      ? S.createScrapbook(scrapbookEl, { progress, onClose: () => onAction('close-scrapbook') })
+      : null;
 
     // Every [data-action] button anywhere on the page reports here.
     document.addEventListener('click', (e) => {
@@ -42,6 +47,7 @@
         paintPortraits();
         syncSettings();
       }
+      if (name === 'scrapbook' && scrapbook) scrapbook.open();
       hud.showCard(name);
     }
 
@@ -77,7 +83,7 @@
 
     // ── Results, pause, fled ──────────────────────────────────────────
 
-    function fillResults({ room, stats, unlockedWeapon, next }) {
+    function fillResults({ room, stats, unlockedWeapon, next, foundKey }) {
       hud.fillResults(stats);
       const set = (key, text) => {
         const el = $(`[data-result="${key}"]`);
@@ -86,6 +92,29 @@
       set('kicker', `Work order No. ${String(room.number).padStart(2, '0')} · complete`);
       set('title', S.rooms.titleOf(room));
       set('found', room.storyObject || '');
+      let greenhouseThanks = $('[data-result="greenhouse-thanks"]');
+      if (!greenhouseThanks) {
+        const foundEl = $('[data-result="found"]');
+        greenhouseThanks = document.createElement('p');
+        greenhouseThanks.className = 'card__lore';
+        greenhouseThanks.dataset.result = 'greenhouse-thanks';
+        greenhouseThanks.textContent = 'Thank you.';
+        foundEl?.insertAdjacentElement('afterend', greenhouseThanks);
+      }
+      greenhouseThanks.hidden = !(room.id === 'greenhouse' && progress.data.sparedSacs === true);
+
+      const keyEl = $('[data-result="key"]');
+      const keyItemSpan = $('[data-result="key-item"]');
+      const keyToShow = foundKey || (stats && stats.foundKey);
+      if (keyEl) {
+        if (keyToShow) {
+          keyEl.hidden = false;
+          if (keyItemSpan) keyItemSpan.textContent = keyToShow;
+          else keyEl.textContent = `Found: ${keyToShow}`;
+        } else {
+          keyEl.hidden = true;
+        }
+      }
 
       const unlockEl = $('[data-result="unlock"]');
       const unlockLabel = $('[data-result="unlock-label"]');
@@ -105,6 +134,21 @@
         }
       } else if (unlockEl) {
         unlockEl.hidden = true;
+      }
+
+      const loreEl = $('[data-result="lore"]');
+      const loreItemSpan = $('[data-result="lore-item"]');
+      if (loreEl) {
+        if (stats && stats.foundLore) {
+          loreEl.hidden = false;
+          const itemName = typeof stats.foundLore === 'string'
+            ? stats.foundLore
+            : (stats.foundLore.name || stats.foundLore.title || stats.foundLore.id);
+          if (loreItemSpan) loreItemSpan.textContent = itemName;
+          else loreEl.textContent = `Found: ${itemName}`;
+        } else {
+          loreEl.hidden = true;
+        }
       }
 
       const coinsEl = $('[data-result="coins"]');
@@ -221,6 +265,9 @@
       show,
       get current() {
         return current;
+      },
+      get scrapbook() {
+        return scrapbook;
       },
       setReady,
       refreshTitle,

@@ -31,7 +31,7 @@
   };
 
   function blank() {
-    return { cleared: {}, found: [], unlocked: ['vacuum'], coins: 0, settings: clone(DEFAULT_SETTINGS), lastRoom: null };
+    return { cleared: {}, found: [], keys: { cellar: false, garden: false }, sparedSacs: null, unlocked: ['vacuum'], coins: 0, lore: {}, seenCutscenes: [], seenEndings: [], secretNotes: [], settings: clone(DEFAULT_SETTINGS), lastRoom: null };
   }
 
   function clone(value) {
@@ -55,13 +55,42 @@
       }
     }
     if (Array.isArray(raw.found)) data.found = raw.found.filter((id) => typeof id === 'string');
+    data.sparedSacs = typeof raw.sparedSacs === 'boolean' ? raw.sparedSacs : null;
     data.unlocked = Array.isArray(raw.unlocked) ? raw.unlocked.filter((id) => typeof id === 'string') : ['vacuum'];
     if (!data.unlocked.includes('vacuum')) data.unlocked.unshift('vacuum');
     data.coins = Math.max(0, Number(raw.coins) || 0);
+    data.lore = (raw.lore && typeof raw.lore === 'object') ? { ...raw.lore } : {};
 
     // Save migration (prompt 12, L2): already cleared rooms grant unlocks on load.
     if (data.cleared['living-room'] && !data.unlocked.includes('web-cutter')) data.unlocked.push('web-cutter');
     if (data.cleared['dining-room'] && !data.unlocked.includes('foam-spray')) data.unlocked.push('foam-spray');
+
+    // Cutscene history (prompt 18, L2)
+    data.seenCutscenes = Array.isArray(raw.seenCutscenes) ? raw.seenCutscenes.filter((id) => typeof id === 'string') : [];
+    data.seenEndings = Array.isArray(raw.seenEndings) ? raw.seenEndings.filter((id) => typeof id === 'string') : [];
+    const seenMigrate = [
+      ['front-porch', 'prologue'],
+      ['dining-room', 'after-act-1'],
+      ['kids-bedroom', 'after-act-2'],
+      ['attic', 'after-act-3'],
+    ];
+    for (const [roomId, csId] of seenMigrate) {
+      if (data.cleared[roomId] && !data.seenCutscenes.includes(csId)) data.seenCutscenes.push(csId);
+    }
+
+    // Secret-room map notes (prompt 19, L2 fix): "There's more house than you
+    // think." shows once per newly opened room, not once ever — so it is a
+    // list of room ids, not a flag.
+    data.secretNotes = Array.isArray(raw.secretNotes) ? raw.secretNotes.filter((id) => typeof id === 'string') : [];
+
+    // Secret room keys (prompt 19, L1)
+    data.keys = {
+      cellar: Boolean(raw?.keys?.cellar),
+      garden: Boolean(raw?.keys?.garden),
+    };
+    // Migration: attic cleared grants cellar key; basement cleared grants garden door
+    if (data.cleared['attic']) data.keys.cellar = true;
+    if (data.cleared['basement']) data.keys.garden = true;
 
     if (typeof raw.lastRoom === 'string') data.lastRoom = raw.lastRoom;
     const s = raw.settings || {};
@@ -148,7 +177,90 @@
     },
 
     isFound(id) {
+      if (id === 'basement') return Boolean(data.keys?.cellar || data.found.includes('basement'));
+      if (id === 'greenhouse') return Boolean(data.keys?.garden || data.found.includes('greenhouse'));
+      if (id === 'the-wall') return Boolean((this.isCleared('basement') && this.isCleared('greenhouse')) || data.found.includes('the-wall'));
       return data.found.includes(id);
+    },
+
+    hasKey(key) {
+      return Boolean(data.keys && data.keys[key]);
+    },
+
+    setKey(key, value = true) {
+      if (!data.keys) data.keys = { cellar: false, garden: false };
+      data.keys[key] = Boolean(value);
+      this.save();
+    },
+
+    grantKeys() {
+      this.setKey('cellar', true);
+      this.setKey('garden', true);
+    },
+
+    setSparedSacs(value) {
+      if (data.sparedSacs !== null || typeof value !== 'boolean') return data.sparedSacs;
+      data.sparedSacs = value;
+      this.save();
+      return data.sparedSacs;
+    },
+
+    get sparedSacs() {
+      return data.sparedSacs;
+    },
+
+    get keys() {
+      return data.keys;
+    },
+
+    isLoreFound(id) {
+      return Boolean(data.lore && data.lore[id]);
+    },
+
+    recordLore(id) {
+      if (!data.lore) data.lore = {};
+      data.lore[id] = true;
+      this.save();
+    },
+
+    get lore() {
+      return data.lore;
+    },
+
+    secretNoteSeen(id) {
+      return Array.isArray(data.secretNotes) && data.secretNotes.includes(id);
+    },
+
+    markSecretNote(id) {
+      if (!Array.isArray(data.secretNotes)) data.secretNotes = [];
+      if (!data.secretNotes.includes(id)) {
+        data.secretNotes.push(id);
+        this.save();
+      }
+    },
+
+    hasSeenCutscene(id) {
+      return Array.isArray(data.seenCutscenes) && data.seenCutscenes.includes(id);
+    },
+
+    markCutsceneSeen(id) {
+      if (!Array.isArray(data.seenCutscenes)) data.seenCutscenes = [];
+      if (!data.seenCutscenes.includes(id)) {
+        data.seenCutscenes.push(id);
+        this.save();
+      }
+    },
+
+    hasSeenEnding(id) {
+      return Array.isArray(data.seenEndings) && data.seenEndings.includes(id);
+    },
+
+    markEndingSeen(id) {
+      if (!Array.isArray(data.seenEndings)) data.seenEndings = [];
+      if (!data.seenEndings.includes(id)) {
+        data.seenEndings.push(id);
+        this.save();
+      }
     },
 
     record(id) {
@@ -176,7 +288,7 @@
       }
 
       this.save();
-      return { isNewBest: !old || score > old.best, record: data.cleared[id], unlockedWeapon };
+      return { firstClear: !old, isNewBest: !old || score > old.best, record: data.cleared[id], unlockedWeapon };
     },
 
     unlock(weaponId) {
@@ -203,6 +315,10 @@
       data = blank();
       data.settings = settings;
       this.save();
+    },
+
+    sanitise(raw) {
+      return sanitise(raw);
     },
   };
 

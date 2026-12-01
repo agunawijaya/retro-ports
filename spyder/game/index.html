@@ -164,6 +164,8 @@
           <button class="card__link" data-action="settings">Settings</button>
           <span aria-hidden="true">·</span>
           <button class="card__link" data-action="howto">How to play</button>
+          <span aria-hidden="true">·</span>
+          <button class="card__link" data-action="scrapbook">Scrapbook</button>
         </p>
       </div>
       <div class="title-confirm" data-confirm hidden>
@@ -303,6 +305,7 @@
       <p class="map__hint" data-map-hint aria-live="polite"></p>
       <nav class="map__nav" aria-label="Map">
         <button class="map__tag" data-action="title"><span aria-hidden="true">←</span> The letter <kbd>Esc</kbd></button>
+        <button class="map__tag" data-action="scrapbook">Scrapbook</button>
       </nav>
     </section>
 
@@ -314,6 +317,7 @@
         <button class="card__button" data-action="resume">Resume <kbd>Esc</kbd></button>
         <button class="card__link" data-action="restart">Restart the room</button>
         <button class="card__link" data-action="map">Room map</button>
+        <button class="card__link" data-action="scrapbook">Scrapbook</button>
         <button class="card__link" data-action="mute" data-mute-label>Sound: on</button>
       </div>
     </section>
@@ -331,6 +335,8 @@
         <tr><th>Untouched</th><td data-result="untouched">No</td></tr>
       </table>
       <p class="card__found" data-result="found">Found on the dresser: a family photo, standing up again.</p>
+      <p class="card__lore" data-result="lore" hidden>Found: <span data-result="lore-item"></span></p>
+      <p class="card__lore" data-result="key" hidden>Found: <span data-result="key-item"></span></p>
       <div class="card__unlock" data-result="unlock" hidden>
         <span class="card__unlock-label" data-result="unlock-label">Found: Web-Cutter</span>
         <canvas class="card__unlock-canvas" data-result="unlock-canvas" width="60" height="32" aria-hidden="true"></canvas>
@@ -346,6 +352,14 @@
       </p>
     </section>
 
+    <section class="card card--paper card--lock-up" data-card="lock-up" aria-label="Lock up for the night?">
+      <h2 class="card__title card__title--small">Lock up for the night?</h2>
+      <div class="card__row">
+        <button class="card__button" data-action="lock-up">Lock up</button>
+        <button class="card__button card__button--quiet" data-action="not-yet">Not yet</button>
+      </div>
+    </section>
+
     <section class="card card--paper" data-card="fled" aria-label="You fled">
       <h2 class="card__title card__title--small">You fled the room</h2>
       <p class="card__note-small">Nerves happen. The spiders are still there.</p>
@@ -353,6 +367,16 @@
         <button class="card__button" data-action="restart">Try again <kbd>R</kbd></button>
         <button class="card__link" data-action="map">Room map</button>
       </div>
+    </section>
+
+    <!-- Scrapbook: an old cloth album with photos and lore items, built by lib/scrapbook.js -->
+    <section class="card card--scrapbook" data-card="scrapbook" aria-label="Scrapbook" hidden>
+      <div class="scrapbook" data-scrapbook-sheet></div>
+      <nav class="scrapbook__nav" aria-label="Scrapbook navigation">
+        <button class="card__button card__button--small" data-action="scrapbook-prev" aria-label="Previous page">←</button>
+        <button class="card__button card__button--small" data-action="scrapbook-next" aria-label="Next page">→</button>
+        <button class="card__button card__button--quiet scrapbook__close" data-action="scrapbook-close">Close <kbd>Esc</kbd></button>
+      </nav>
     </section>
 
     <!-- Between the rooms and the map: a short fade through soot -->
@@ -388,14 +412,19 @@
   <script src="lib/spider-types/jumper.js"></script>
   <script src="lib/spider-types/egg-carrier.js"></script>
   <script src="lib/spider-types/web-weaver.js"></script>
+  <script src="lib/spider-types/shadow.js"></script>
 
   <!-- Boss system -->
   <script src="lib/boss.js"></script>
   <script src="lib/bosses/spider-queen.js"></script>
+  <script src="lib/bosses/old-grey.js"></script>
 
   <!-- The game around the rooms -->
   <script src="lib/room-registry.js"></script>
   <script src="lib/progress.js"></script>
+  <script src="lib/lore.js"></script>
+  <script src="lib/lore-art.js"></script>
+  <script src="lib/scrapbook.js"></script>
   <script src="lib/room-runtime.js"></script>
   <script src="lib/house-map.js"></script>
   <script src="lib/screens.js"></script>
@@ -413,6 +442,16 @@
   <script src="rooms/study/room.js"></script>
   <script src="rooms/upstairs-bathroom/room.js"></script>
   <script src="rooms/attic/room.js"></script>
+  <script src="rooms/basement/room.js"></script>
+  <script src="rooms/greenhouse/room.js"></script>
+  <script src="rooms/the-wall/room.js"></script>
+
+  <!-- Cutscenes -->
+  <script src="cutscenes/player.js"></script>
+  <script src="cutscenes/scenes.js"></script>
+  <script src="cutscenes/endings-art.js"></script>
+  <script src="cutscenes/endings.js"></script>
+  <script src="cutscenes/credits.js"></script>
 
   <script src="main.js"></script>
 </body>

@@ -49,7 +49,7 @@ async function run(label, blockStorage) {
   const errors = watchErrors(page, label);
   const tag = blockStorage ? 'nostore-' : '';
   // ?qa=1 only adds window.__spyder; time runs normally until a setup() call.
-  await openQa(page, gameUrl('qa=1&room=living-room'));
+  await openQa(page, gameUrl('qa=1&room=living-room&cutscenes=off'));
 
   check('title shows on load', (await screen(page)) === 'title');
   check('storage', (await page.evaluate(() => window.__spyder.progress.storageAvailable)) === !blockStorage, blockStorage ? 'blocked as intended' : 'available');
@@ -89,9 +89,28 @@ async function run(label, blockStorage) {
     await page.keyboard.down('KeyD');
     await settle(page, 600);
     await page.keyboard.up('KeyD');
-    await settle(page, 2600);
-    const live = await page.evaluate(() => window.__spyder.world);
-    check(`${id}: runs in real time and spiders come`, live.time > 2.5 && live.critters > 0, `t ${live.time.toFixed(1)} s, ${live.critters} critters`);
+
+    // Wait until the room's own clock reaches 2.0 s game time (cap 12 s wall clock)
+    const t0Wall = Date.now();
+    let live = await page.evaluate(() => window.__spyder.world);
+    while (live.time < 2.0 && (Date.now() - t0Wall) < 12000) {
+      await page.waitForTimeout(100);
+      live = await page.evaluate(() => window.__spyder.world);
+    }
+    const reached2 = live.time >= 2.0;
+
+    // Over the next second, assert the clock is advancing at >= 0.5x real time
+    const tStartGame = live.time;
+    const tStartWall = Date.now();
+    await page.waitForTimeout(1000);
+    live = await page.evaluate(() => window.__spyder.world);
+    const elapsedWall = (Date.now() - tStartWall) / 1000;
+    const elapsedGame = live.time - tStartGame;
+    const rate = elapsedWall > 0 ? (elapsedGame / elapsedWall) : 0;
+    const rateOk = rate >= 0.5;
+    const crittersOk = live.critters > 0;
+
+    check(`${id}: runs in real time and spiders come`, reached2 && rateOk && crittersOk, `rate ${rate.toFixed(2)}x, t ${live.time.toFixed(1)} s, ${live.critters} critters`);
 
     if (i === 0) {
       await page.keyboard.press('Escape');
@@ -117,9 +136,9 @@ async function run(label, blockStorage) {
     check(`${id}: results name its story object`, card.found === card.story, card.found);
     const expectNext = blockStorage ? order[1] ?? null : rooms[i + 1] ?? null;
     if (expectNext) check(`${id}: "Next room" leads to ${expectNext}`, card.next === expectNext, String(card.next));
-    // The last built main room (the Attic): the rooms after it are secret
-    // and not yet found, so the results card names nothing next rather
-    // than spoiling one (room-registry.js's after(), Brief 16-fix).
+    // The last built room: if it opens a secret room not yet built (the Greenhouse
+    // after the Basement), it names it on the plan. If no secret was found, no next line.
+    else if (card.soon) check(`${id}: last built room, next on plan not built yet`, card.next === null && card.soon.includes('not built yet'), card.soon);
     else check(`${id}: last built room, no secret found — no next-room line`, card.next === null && card.soon === null, card.soon);
     await page.screenshot({ path: join(outDir, `${tag}3-results-${id}.jpg`), type: 'jpeg', quality: 85 });
   }

@@ -133,6 +133,15 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 120 },
     breakables: [{ x: 1470, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'cracker-crown',
+      name: 'A Christmas cracker crown',
+      x: 1440,
+      y: 660,
+      hiddenBy: 'prop',
+      prop: { name: 'sideboard drawer', x: 1400, y: 640, w: 80, h: 45, hits: 0, maxHits: 3 },
+      text: 'A Christmas cracker crown, never worn, in a drawer: "Christmas 1977 — kept for when they\'re home"',
+    },
   };
 
   // ── Palette mixing ────────────────────────────────────────────────────

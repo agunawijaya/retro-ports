@@ -23,6 +23,7 @@
  *     id, number, act, name, layout,
  *     paint(variant) → { back, furniture, front },
  *     makeWebs(), createLive(seed), drawSky(), drawProps(), lights(), glow(),
+ *     ambient(mk, live, t) → the room's own ambient light colour/level,
  *     rules: { quota, webGoal, spawnPattern, maxAlive, spawnInterval, types },
  *     makeover: { beats: [...], uniqueBeat: { key, at, run(mk, t, fx) } },
  *     storyObject: 'Found on the dresser: …',
@@ -145,7 +146,7 @@
       const rect = canvas.getBoundingClientRect();
       return {
         x: ((clientX - rect.left) / rect.width) * S.STAGE.width,
-        y: ((clientY - rect.top) / rect.height) * S.STAGE.height,
+        y: ((clientY - rect.top) / rect.height) * S.STAGE.height + cameraY,
       };
     }
 
@@ -249,6 +250,25 @@
     let rules = null;
     let live = null;
     let layers = null; // { dirty, clean }
+    let cameraY = 0;
+
+    function cameraLimit() {
+      return Math.max(0, (L?.worldHeight ?? S.STAGE.height) - S.STAGE.height);
+    }
+
+    function resetCamera() {
+      cameraY = S.clamp((hero?.y ?? 0) - S.STAGE.height / 2, 0, cameraLimit());
+    }
+
+    function updateCamera(dt) {
+      if (!hero || cameraLimit() === 0) { cameraY = 0; return; }
+      const screenY = hero.y - cameraY;
+      let target = cameraY;
+      if (screenY < 410) target = hero.y - 410;
+      else if (screenY > 670) target = hero.y - 670;
+      target = S.clamp(target, 0, cameraLimit());
+      cameraY = S.lerp(cameraY, target, 1 - Math.exp(-Math.max(0, dt) / 0.18));
+    }
 
     let hero;
     let webs;
@@ -278,11 +298,14 @@
     let spawnPauseTimer = 0;
     let slowMotion = null; // { speed: 0.4, timer: 1.2 }
     let bossDeathDeadline = null; // game.time at which the runtime forces boss.done if the boss hasn't
+    let currentLore = null;
+    let foundLoreThisRun = false;
 
     function resetRoom() {
       rules = rulesFor(room, settings.difficulty);
       hero = new S.Hero(L.heroStart ?? 960, L.GROUND);
       hero.facing = 1;
+      resetCamera();
       currentWeaponId = 'vacuum';
       previousWeaponId = 'vacuum';
       switchTimer = 0;
@@ -294,10 +317,16 @@
       spawnPauseTimer = 0;
       slowMotion = null;
       bossDeathDeadline = null;
+      foundLoreThisRun = false;
       const isFreshLivingRoom = room && room.id === 'living-room' && !S.weapons.isUnlocked('web-cutter');
       breakables = isFreshLivingRoom
         ? []
         : (L.breakables || []).map((b) => ({ ...b, hits: 0, maxHits: 3, broken: false }));
+      if (L.lore && S.lore) {
+        currentLore = S.lore.create(L.lore, room, world);
+      } else {
+        currentLore = null;
+      }
       pickups = [];
       snipTimes = [];
       snipObjectiveDone = false;
@@ -453,12 +482,23 @@
       return handled;
     }
 
+    function revealLore() {
+      if (currentLore) {
+        currentLore.reveal();
+        return currentLore;
+      }
+      return null;
+    }
+
     const world = {
       get time() {
         return game.time;
       },
       get hero() {
         return hero;
+      },
+      get cameraY() {
+        return cameraY;
       },
       get burst() {
         return burst;
@@ -478,6 +518,9 @@
       get stats() {
         return stats;
       },
+      get popups() {
+        return popups;
+      },
       get critters() {
         return critters;
       },
@@ -489,6 +532,17 @@
       get webs() {
         return webs;
       },
+      get breakables() {
+        return breakables;
+      },
+      get lore() {
+        return currentLore;
+      },
+      hud,
+      award(points, x, y, label = '', opts) {
+        award(points, x, y, label, opts);
+      },
+      revealLore,
       addWeb(web) {
         if (!web) return null;
         web.addedDuringPlay = true;
@@ -611,8 +665,8 @@
         critters.push(critter);
         return critter;
       },
-      award(points, x, y, label) {
-        award(points, x, y, label);
+      award(points, x, y, label, opts) {
+        award(points, x, y, label, opts);
       },
       bumpCombo() {
         bumpCombo();
@@ -670,6 +724,9 @@
       },
       // Hit a breakable box with a projectile or ray
       hitBreakable(ax, ay, bx, by) {
+        if (currentLore && currentLore.hiddenBy === 'prop') {
+          if (currentLore.checkPropHit(ax, ay, bx, by)) return true;
+        }
         for (const b of breakables) {
           if (b.broken) continue;
           const bw = 46;
@@ -681,6 +738,9 @@
             audio.play('pop', 0.8);
             if (b.hits >= b.maxHits) {
               b.broken = true;
+              if (currentLore && currentLore.hiddenBy === 'breakable') {
+                currentLore.checkBreakable();
+              }
               burst.fibres(b.x, b.y - 20, 20);
               burst.airPuff(b.x, b.y - 20, -Math.PI / 2);
               audio.play('rip', 0.8);
@@ -742,6 +802,12 @@
       // Screen shake, as every other impact already causes.
       shake(amount) {
         shake = Math.max(shake, amount);
+      },
+      get input() {
+        return { held, tapped };
+      },
+      get light() {
+        return light;
       },
     };
 
@@ -880,11 +946,15 @@
       switchWeapon(avail[(i + dir + avail.length) % avail.length]);
     }
 
-    function award(points, x, y, label = '') {
-      const value = points * stats.combo;
+    // `flat: true` (the lore pickup's fixed +200) skips the combo multiplier
+    // and uses the label as the whole popup text, since it is already a
+    // complete "+200" rather than a prefix like "Snip!" or "Three snips!".
+    function award(points, x, y, label = '', opts = {}) {
+      const value = opts.flat ? points : points * stats.combo;
       stats.score += value;
       hud.setScore(stats.score);
-      popups.push({ x, y, text: label ? `${label} +${value}` : `+${value}`, age: 0, life: 1.1 });
+      const text = opts.flat ? label : (label ? `${label} +${value}` : `+${value}`);
+      popups.push({ x, y, text, age: 0, life: 1.1 });
     }
 
     function bumpCombo() {
@@ -979,7 +1049,7 @@
 
     function roomIsClear() {
       const extraGoalsDone = !rules.extraGoals || rules.extraGoals.every((g) => completedGoals.has(g.id));
-      return cleanFraction() >= 1 && !critters.some((c) => c.alive) && extraGoalsDone;
+      return cleanFraction() >= 1 && !critters.some((c) => c.alive && !c.nonBlocking) && extraGoalsDone;
     }
 
     function showProgress() {
@@ -1015,9 +1085,13 @@
       hero.feel('relieved', 6);
       hud.stamp();
       audio.play('stamp');
+      // A makeover-hidden item is revealed as the cleaning sweep passes
+      // its x (see LoreItem.checkMakeover(), driven from the main update
+      // loop), not the instant the makeover starts.
       // The room is clean the moment it is stamped; save it now, so leaving
       // during the makeover does not lose it.
       if (!staging) {
+        if (typeof room.onClear === 'function') room.onClear(world);
         const saved = S.progress.recordClear(room.id, stats);
         lastUnlockedWeapon = saved.unlockedWeapon;
         onEvent('cleared', { room, stats: { ...stats }, ...saved });
@@ -1069,7 +1143,20 @@
 
       cue('results', MAKEOVER.results, () => {
         game.state = 'restored';
-        onEvent('restored', { room, stats: { ...stats }, unlockedWeapon: lastUnlockedWeapon });
+        let foundKey = null;
+        if (room.id === 'attic' && !S.progress.hasKey('cellar')) {
+          S.progress.setKey('cellar', true);
+          foundKey = 'the cellar key';
+        } else if (room.id === 'basement' && !S.progress.hasKey('garden')) {
+          S.progress.setKey('garden', true);
+          foundKey = 'the garden door';
+        }
+        onEvent('restored', {
+          room,
+          stats: { ...stats, foundLore: (foundLoreThisRun && currentLore) ? currentLore : null, foundKey },
+          unlockedWeapon: lastUnlockedWeapon,
+          foundKey,
+        });
       });
     }
 
@@ -1221,6 +1308,13 @@
         }
       }
 
+      if (currentLore) {
+        currentLore.update(simDt);
+        if (currentLore.collected && !foundLoreThisRun) {
+          foundLoreThisRun = true;
+        }
+      }
+
       for (const c of critters) {
         if (c.isBoss && c.hitStop > 0) {
           c.hitStop -= dt;
@@ -1253,6 +1347,7 @@
         if (roomIsClear()) startMakeover();
       }
       hud.tick(dt);
+      updateCamera(dt);
       pressed.clear();
     }
 
@@ -1262,7 +1357,7 @@
       const W = S.STAGE.width;
       const H = S.STAGE.height;
       const t = game.time;
-      const camX = (hero.x - 960) / 960; // -1 … 1, drives parallax
+      const camX = (L.worldHeight ?? H) > H ? 0 : (hero.x - 960) / 960; // no horizontal camera in tall rooms
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1275,6 +1370,7 @@
         const s = shake * shake * 10;
         ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
       }
+      if ((L.worldHeight ?? H) > H) ctx.translate(0, -cameraY);
 
       // 1. Beyond the window (strong parallax: it is far away)
       ctx.save();
@@ -1318,6 +1414,7 @@
       }
       drawBreakables(ctx);
       drawPickups(ctx);
+      if (currentLore) currentLore.draw(ctx);
       burst.draw(ctx);
 
       // 9. Foreground silhouettes (strongest parallax)
@@ -1327,13 +1424,20 @@
       ctx.restore();
 
       // 10. Lighting
-      const ambient = S.mix(S.moods.dirty.ambient, S.moods.clean.ambient, mk.mood);
+      const amb = (currentArt && currentArt.ambient) || room.ambient;
+      const ambient = amb ? amb(mk, live, t) : S.mix(S.moods.dirty.ambient, S.moods.clean.ambient, mk.mood);
       light.begin(ambient);
+      if ((L.worldHeight ?? H) > H) light.ctx.setTransform(0.5, 0, 0, 0.5, 0, -cameraY * 0.5);
       const flick = (currentArt || room).lights(light, live, t, mk);
       if (game.state !== 'restored') {
         const lamp = hero.headLamp();
-        light.cone(lamp.x, lamp.y, hero.aim, 0.6, 700, '#FFF0D2', S.lerp(0.55, 0.2, mk.mood));
-        light.point(hero.x, hero.y - 90, 170, '#FFE6C4', 0.25);
+        const hl = room.headLamp || {};
+        const spread = hl.spread ?? 0.6;
+        const length = hl.length ?? 700;
+        const color = hl.color || '#FFF0D2';
+        const intensity = hl.intensity ?? S.lerp(0.55, 0.2, mk.mood);
+        light.cone(lamp.x, lamp.y, hero.aim, spread, length, color, intensity);
+        if (!hl.noPoint) light.point(hero.x, hero.y - 90, 170, '#FFE6C4', 0.25);
       }
       for (const w of S.weapons.list()) {
         if (w.lights) w.lights(light);
@@ -1352,8 +1456,9 @@
         grad.addColorStop(0.82, S.rgba(P.dawn, 0.09));
         grad.addColorStop(1, S.rgba(P.dawn, 0));
         lg.fillStyle = grad;
-        lg.fillRect(x0, 0, w, 1080);
-        light.lights.push({ kind: 'shaft', quad: [[x - 280, 0], [x + 120, 0], [x + 120, 1080], [x - 280, 1080]], intensity: 0.75 });
+        const roomHeight = L.worldHeight ?? H;
+        lg.fillRect(x0, 0, w, roomHeight);
+        light.lights.push({ kind: 'shaft', quad: [[x - 280, 0], [x + 120, 0], [x + 120, roomHeight], [x - 280, roomHeight]], intensity: 0.75 });
       }
       light.apply(ctx);
 
@@ -1362,6 +1467,10 @@
       for (const w of webs) w.drawGlints(ctx, t, light);
       for (const c of critters) {
         if (!c.rig || !c.alive) continue;
+        if (c.drawGlow) {
+          c.drawGlow(ctx, light);
+          continue;
+        }
         const eye = c.rig.eyePoint();
         const lit = Math.min(1, light.brightnessAt(eye.x, eye.y));
         S.light.glow(ctx, eye.x, eye.y, 18 * c.rig.scale + 6, P.spiderEye, 0.25 + lit * 0.4);
@@ -1376,13 +1485,21 @@
       drawSweep(ctx);
 
       // 12. Grade: tint shadows, pull saturation, vignette, grain
-      grade(ctx);
+      if ((L.worldHeight ?? H) > H) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        grade(ctx);
+        ctx.restore();
+      } else grade(ctx);
 
       ctx.restore();
 
       // 13. Score pop-ups, then anything the room draws over the frame
+      ctx.save();
+      if ((L.worldHeight ?? H) > H) ctx.translate(0, -cameraY);
       drawPopups(ctx);
       if (room.drawOverlay) room.drawOverlay(ctx, world);
+      ctx.restore();
     }
 
     // Breakable boxes. A dusty cardboard box with a stencilled arrow and
@@ -1703,7 +1820,7 @@
       if (mk.wipe >= 1) return g.drawImage(clean, 0, 0);
 
       const W = S.STAGE.width;
-      const H = S.STAGE.height;
+      const H = dirty.height || S.STAGE.height;
       const edge = mk.sweepX;
       const feather = 280;
       const x0 = edge - feather / 2;
@@ -1762,7 +1879,7 @@
       band.addColorStop(0.9, 'rgba(255,224,184,0.06)');
       band.addColorStop(1, 'rgba(255,214,160,0)');
       g.fillStyle = band;
-      g.fillRect(x0, 0, w, 1080);
+      g.fillRect(x0, 0, w, L.worldHeight ?? S.STAGE.height);
       g.restore();
     }
 
@@ -1857,6 +1974,7 @@
       hero.update(dt, {}, { platforms: L.platforms, bounds: L.bounds });
       const look = lookoutPoint();
       hero.lookAt(look.x, look.y - 40);
+      updateCamera(dt);
     }
 
     // ── Flow ─────────────────────────────────────────────────────────
@@ -1892,7 +2010,7 @@
       function paint(variant) {
         const isClean = variant === 'clean';
         const W = S.STAGE.width;
-        const H = S.STAGE.height;
+        const H = L.worldHeight ?? S.STAGE.height;
         const back = S.makeCanvas(W, H);
         const furniture = S.makeCanvas(W, H);
         const front = S.makeCanvas(W, H);
@@ -1975,7 +2093,7 @@
 
       function drawSky(ctx, live, t, mk) {
         ctx.fillStyle = mk.window > 0.5 ? P.sky : '#141B2C';
-        ctx.fillRect(0, 0, S.STAGE.width, S.STAGE.height);
+        ctx.fillRect(0, 0, S.STAGE.width, L.worldHeight ?? S.STAGE.height);
       }
 
       function drawProps() {}
@@ -2089,7 +2207,7 @@
     function prewarmBlend() {
       if (!(layers && layers.clean && layers.dirty)) return;
       const W = S.STAGE.width;
-      const H = S.STAGE.height;
+      const H = layers.clean.back.height || S.STAGE.height;
       blendCleanCtx.globalCompositeOperation = 'source-over';
       blendCleanCtx.clearRect(0, 0, W, H);
       blendCleanCtx.drawImage(layers.clean.back, 0, 0);
@@ -2212,6 +2330,9 @@
         const art = artSource || (r.art && typeof r.art === 'object' ? r.art : r);
         painted = { dirty: art.paint('dirty'), clean: art.paint('clean') };
       }
+      const paintHeight = painted.clean.back.height || S.STAGE.height;
+      if (blendClean.height !== paintHeight) blendClean.height = paintHeight;
+      if (blendDirty.height !== paintHeight) blendDirty.height = paintHeight;
       if (!artOff) {
         paintCache.set(r.id, painted);
         while (paintCache.size > 3) paintCache.delete(paintCache.keys().next().value);
@@ -2297,6 +2418,7 @@
       hero.facing = 1;
       for (const s of a.strings ?? []) spawn('string', { x: s.x, targetY: s.targetY, hover: true, seed: s.seed ?? 500 });
       for (const c of a.crawlers ?? []) spawn('crawler', { lair: c.lair, emerged: true, seed: c.seed ?? 500 });
+      const stagedShadows = (a.shadows ?? []).map((s) => [s, spawn('shadow', { x: s.x, y: s.y, seed: s.seed ?? 500 })]);
       for (const e of a.eggs ?? []) world.spawnEgg(e.x, e.y, 'falling');
       for (const h of a.hatchlings ?? []) critters.push(new S.spiders.Hatchling({ x: h.x, y: L.GROUND - 8, seed: h.seed }));
       // A dart that has already ripped through the first webs.
@@ -2316,6 +2438,17 @@
       updateAim();
       fireWeapon();
       step(0.08);
+      // A staged Shadow Spider is "caught in the light" for the frame: put it
+      // back in its given pose, since the steps above may have let it move
+      // or its opacity follow the (absent) light. The clock is frozen right
+      // after setup, so nothing recomputes it from here.
+      for (const [s, sh] of stagedShadows) {
+        sh.x = s.x;
+        sh.y = s.y;
+        sh.opacity = s.opacity ?? 1;
+        sh.freezeTimer = 0.5;
+        sh.wasLit = true;
+      }
     }
 
     function stageRestored() {
@@ -2342,6 +2475,9 @@
       fire: fireWeapon,
       get hero() {
         return hero;
+      },
+      get cameraY() {
+        return cameraY;
       },
       aimAt(x, y) {
         pointer.x = x;
@@ -2515,13 +2651,15 @@
         case 'results':
           stageRestored();
           Object.assign(stats, { score: 18740, kills: rules.quota, eggs: 5, bestCombo: 5, untouched: false, time: 154 });
-          onEvent('restored', { room, stats: { ...stats }, staged: true });
+          const stagedKey = room.id === 'attic' ? 'the cellar key' : (room.id === 'basement' ? 'the garden door' : null);
+          onEvent('restored', { room, stats: { ...stats, foundKey: stagedKey }, staged: true, foundKey: stagedKey });
           step(1);
           break;
         default:
           staging = false;
           throw new Error(`Unknown QA state "${name}".`);
       }
+      updateCamera(1.2);
       showProgress();
       hud.setNerve(hero.nerve);
       hud.tick(10);
@@ -2563,10 +2701,15 @@
       get muted() {
         return audio.muted;
       },
+      revealLore,
+      get lore() {
+        return currentLore;
+      },
       qa: {
         enabled: qa.enabled,
         setup: qaSetup,
         title: qaTitle,
+        revealLore,
         step(seconds) {
           step(seconds);
           render();
@@ -2574,7 +2717,7 @@
         // Finish the room's goals instantly and let the normal rules notice.
         clearRoom() {
           stats.kills = rules.quota;
-          critters = [];
+          critters = critters.filter((c) => c.alive && c.nonBlocking);
           for (const w of webs) for (const seg of w.segments) seg.alive = false;
           if (rules.extraGoals) {
             for (const g of rules.extraGoals) completedGoals.add(g.id);

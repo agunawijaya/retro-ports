@@ -241,7 +241,7 @@ All spiders use **`SpiderRig`** (dorsal view: seen from above, like a spider on 
 | Hatchling | 0.4 | Abseils from a wall egg or hatches on the floor, zig-zags at the hero's ankles; dart or **stomp** | Tiny, no markings, very fast |
 | Egg Sac | — | Falls on the hero's head (the 1983 game's signature threat) or sits and pulses faster and faster before hatching | Pale, silk-wrapped, shapes moving inside when close to hatching |
 
-New types from `DESIGN.md` (Jumper, Egg Carrier, Web Weaver, Shadow Spider, Spider Queen) are new **brains** on the same rig, each with **one** visual difference that reads in silhouette (e.g. Jumper: thicker back legs; Shadow: no markings and eyes only visible in light; Queen: scale 2.4, pale crown pattern, slow heavy gait). Never a new hand-drawn body.
+New types from `DESIGN.md` (Jumper, Egg Carrier, Web Weaver, Shadow Spider, Spider Queen) are new **brains** on the same rig, each with **one** visual difference that reads in silhouette (e.g. Jumper: thicker back legs; Shadow: near-black plum body that fades to almost nothing outside light, faint oxblood chevrons, two dim red eye points that always show so the player can track it (as built in prompt 19); Queen: scale 2.4, pale crown pattern, slow heavy gait). Never a new hand-drawn body.
 
 ---
 

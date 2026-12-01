@@ -55,39 +55,61 @@ This is the default. When a prompt calls for something else, the brief says so a
 
 **Visual and gameplay decisions are never delegated**, to `engineer`, `qa-scout`, or Flash. `engineer`'s own role file refuses them too (it is told to stop and report the question instead).
 
-## The crew (from 2026-10-30)
+## The crew (from 2026-11-30)
 
-DeepSeek joined via OpenCode (`prompts/run-opencode.ps1`). The full roster and what each one is for:
+Nine members. External runners each have their own account, so any two can run at once when their files do not overlap.
 
 | Crew member | How it is called | Use it for | Never |
 |---|---|---|---|
-| **Opus 5.5** (you) | — | Dividing the work, every visual/gameplay decision, [ART] when Argon is out, the one review, the report | Mechanical work another member can do |
-| **Sonnet** | `engineer` subagent | Small [LOGIC] fixes and glue found in review, from a brief | Whole prompts while an external runner can take them; any visual decision |
+| **Opus 5.5** (you) | - | Dividing the work, every visual/gameplay decision, [ART] only when Argon refuses, the one review, the report | Mechanical work another member can do |
+| **Sonnet** | `engineer` subagent | Small [LOGIC] fixes and glue found in review, from a brief | Whole prompts while a runner can take them; any visual decision |
 | **Haiku** | `qa-scout` subagent | Running tools, renders, reading logs and "Left for ART", reporting exact output | Decisions, code |
-| **Agy Argon** (`gemini-4-argon-high`) | `run-agy.ps1 -Scope full` | A whole prompt, [LOGIC] + [ART] in one run | — |
-| **DeepSeek v4 Pro** (`deepseek/deepseek-v4-pro`) | `run-opencode.ps1 -Scope logic` | A prompt's whole [LOGIC] when Argon is out — **first choice** for the logic run (trial from prompt 17; see below) | Painting |
-| **Agy Flash** (`gemini-3.8-flash-high`) | `run-agy.ps1 -Scope logic` | [LOGIC] fallback when DeepSeek Pro fails or is out of quota | Painting |
-| **DeepSeek v4.1 Flash** (`opencode/deepseek-v4.1-flash-free`, free) | `run-opencode.ps1 -Model opencode/deepseek-v4.1-flash-free -Brief <file>` | Cheap mechanical briefs with a full spec: data tables, a new check in `checks.mjs`, doc updates, NOTES.md, wiring QA hooks | Painting, anything needing judgement, shared `game/lib/` core changes |
+| **Agy Neon** (`gemini-4-neon-xhigh`; Argon's model is gone since 2026-12-01) | `run-agy.ps1 -Model gemini-4-neon-xhigh` | **The painter.** An "-art" run after a logic run (as `17-lore-scrapbook-art.md` did), or a whole prompt | - |
+| **Codex** (`gpt-6-luna`, xhigh) | `run-agent.ps1 -Agent codex` | [LOGIC] that changes the core: `room-runtime.js`, the boss framework, save migration, cameras. Strong but slow and costly: one run at a time | Painting |
+| **DeepSeek v4 Pro** (`deepseek/deepseek-v4-pro`) | `run-opencode.ps1` | [LOGIC] of a room prompt (layout, spawns, rules, QA states, checks) | Painting |
+| **Kimi** (`kimi-code/k3.1-pro`) | `run-agent.ps1 -Agent kimi` | [LOGIC] + [TEXT] of flow and UI prompts (screens, triggers, progress, menus) | Painting. Kimi's own first Spyder build is the "EGA" one the owner rejected |
+| **Agy Flash** (`gemini-3.8-flash-high`) | `run-agy.ps1 -Model gemini-3.8-flash-high -Scope logic` | [LOGIC] fallback when the assigned runner fails or is out of quota | Painting |
+| **Small briefs**: DeepSeek v4.1 Flash (`opencode/deepseek-v4.1-flash-free`, free) or Kimi highspeed (`kimi-code/kimi-for-coding-highspeed`) | `run-opencode.ps1 -Model ... -Brief` / `run-agent.ps1 -Agent kimi -Model ... -Brief` | Mechanical briefs with a full spec: a check, a data table, docs, NOTES.md, QA hooks | Painting, judgement, shared `game/lib/` core |
 
-**Order of fallback for a prompt's [LOGIC]:** Argon full → DeepSeek v4 Pro logic → Agy Flash logic → `engineer` (only when all three fail; say so).
-**[ART] is only ever Argon or Opus.** Neither Flash nor either DeepSeek paints — not even a "small" prop.
+### The standard split for a prompt (from 20 on)
 
-### The DeepSeek v4 Pro trial
+1. **[LOGIC] (and [TEXT])** goes to the runner the queue names, `-Scope logic`: blockouts marked `// ART: blockout`.
+2. **[ART]** goes to **Argon** in a second run: write `prompts/NN-name-art.md` (the prompt's [ART] sections plus the "Left for ART" list; the logic code stays as it is), run it with `run-agy.ps1 -Prompt NN-name-art`.
+3. **Opus paints** only if Argon refuses (`quota=1`) or its art fails review twice.
+4. Review once, as always.
 
-Prompt 17 is the first [LOGIC] run on DeepSeek v4 Pro. Review its logic exactly as you would Flash's (checks, regression, does the "Left for ART" list make sense, are blockouts marked `// ART: blockout`). Write one line in the summary: **"DeepSeek Pro vs Flash: better / same / worse — why"**. If it is worse twice, swap the order (Flash first) and note it in this file.
+This keeps Argon's quota for painting, the one thing only Argon and Opus may do.
 
-### run-opencode.ps1
+**[LOGIC] fallback:** the assigned runner, then Agy Flash, then `engineer` (say so).
+**[ART] is only ever Argon or Opus.** No other member paints, not even a "small" prop.
+
+### The trials (20, 21, 22)
+
+Codex, DeepSeek v4 Pro and Kimi have never built a Spyder prompt. Each gets one:
+
+| Prompt | [LOGIC] runner on trial | Why this one |
+|---|---|---|
+| 20 Greenhouse | Codex | Adds a vertical camera to `room-runtime.js`: core work |
+| 21 The Wall | DeepSeek v4 Pro | A room plus a boss on the existing framework |
+| 22 Endings | Kimi | Flow: triggers, branches, scrapbook page, credits |
+
+Review each exactly as Flash's: checks, regression, does the summary match the code (Flash's did not at 17 and 19), are blockouts marked. Add one line to the summary: **"<runner> vs Flash: better / same / worse - why"**. After the three, rank them in this file and set the default runner per kind of work.
+
+### Runners
 
 ```powershell
+# Agy (Argon / Flash)
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','E:\Projects\retro-ports\spyder\prompts\run-agy.ps1','-Prompt','<NN-name>'
+# DeepSeek (OpenCode)
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','E:\Projects\retro-ports\spyder\prompts\run-opencode.ps1','-Prompt','<NN-name>'
-# options: -Model opencode/deepseek-v4.1-flash-free   -Scope logic|full (default logic)   -Brief briefs\<file>.md (instead of -Prompt)   -NoteFile <path>
+# Codex or Kimi
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','E:\Projects\retro-ports\spyder\prompts\run-agent.ps1','-Agent','codex','-Prompt','<NN-name>'
+# common options: -Scope logic|full (default logic for opencode/agent)  -Brief briefs\<file>.md  -NoteFile <path>  -Model <id>
 ```
 
-It writes `prompts/logs/<name>.dspro.log` (or `.dsflash.log`) and a `.done` marker in the same `exit= quota= scope= model= minutes=` format as `run-agy.ps1`, so the same single background wait works. `-Scope full` exists but is not used: DeepSeek does not paint.
+Every runner writes `prompts/logs/<name>.<tag>.log` and a `.done` marker in the same `exit= quota= scope= model= minutes=` format, so one background wait works for all. All of them pipe in an empty stdin (with an open console stdin, `opencode` and others wait forever). Codex runs in its `workspace-write` sandbox; if its headless-browser checks fail there, it says so in the summary and `qa-scout` runs them instead (do not widen the sandbox on your own).
 
-### Running two runners at once
-
-Agy and OpenCode are different accounts, so a DeepSeek logic run and an Agy run can go in parallel when two prompts do not touch the same files (the prompt says when that is allowed). Free DeepSeek Flash briefs can run alongside anything that does not touch their files.
+Smoke-tested 2026-11-30: Codex, DeepSeek v4 Pro (balance topped up), Kimi k3.1-pro each answered and wrote a file.
 
 ## Model policy (decided by the owner, 2026-10-29; extended 2026-10-30 with DeepSeek, see "The crew")
 
@@ -96,11 +118,11 @@ Every prompt marks its sections **[LOGIC]** (data, layout numbers, gameplay, spa
 | Situation | [LOGIC] | [ART] |
 |---|---|---|
 | Gemini 4 Argon available | Argon (`-Scope full`) | Argon, same run |
-| Argon quota used up | DeepSeek v4 Pro: `run-opencode.ps1 -Scope logic`; if that fails, Gemini 3.8 Flash: `run-agy.ps1 -Model gemini-3.8-flash-high -Scope logic` | **Opus** paints it, after the logic run |
+| Argon quota used up | The runner the queue names (`-Scope logic`), then Agy Flash, then `engineer` | Argon in an "-art" run when it is back; **Opus** paints only if Argon refuses |
 
 - **Never let Flash paint.** Its painting was rejected early on and had to be redone — the double cost the owner wants to avoid.
-- A quota failure shows as `quota=1` in the `.done` file (usually after a few seconds). Switch to the Flash `logic` run; do not retry Argon in a loop. Try Argon again only at the next prompt.
-- After a Flash `logic` run: read its `summary.md` section "Left for ART", paint every [ART] item in the files the prompt names (keep the [LOGIC] code as it is), run only the checks the prompt lists, then make the sheet and finish the summary with `review.mjs`. Note in the summary which parts Flash built and which Opus painted.
+- A quota failure shows as `quota=1` in the `.done` file (usually after a few seconds). Move on in the fallback order; do not retry the same runner in a loop. Try Argon again only at the next prompt.
+- After any `logic` run: read its `summary.md` section "Left for ART" and check it against the code, then hand the [ART] to Argon (an "-art" prompt) or, if Argon refuses, paint it yourself in the files the prompt names (keep the [LOGIC] code as it is). Run only the checks the prompt lists, make the sheet and finish the summary with `review.mjs`. Note who built and who painted.
 - Painting yourself is the expensive path: do it once, aimed at the reference, without extra critique rounds beyond what the prompt asks.
 
 ## How to run a prompt
@@ -132,6 +154,8 @@ When the queue allows two prompts to run together, start both with `run-agy.ps1`
 
 ## Traps
 
+- **`gemini-4-argon-high` no longer exists in Agy (2026-12-01).** `run-agy.ps1`'s default model now fails in 4 s with "is not recognized as a known model". Agy lists Neon, Carbon, Hydrogen and `gemini-pro-orchestrator-argon` (`agy models` prints the ids). The owner chose **`gemini-4-neon-xhigh`** to paint prompt 22's art; pass `-Model gemini-4-neon-xhigh` until the owner decides the new default.
+- **Run the browser tools with Windows node, not WSL node.** On 2026-11-30 a session in WSL ran `checks.mjs` (2 fail, the fleeing timing) and `flowtest.mjs` (49 fail, every results card late or stale) under WSL's node; the same tree under Windows node (`powershell.exe -NoProfile -Command "cd E:\Projects\retro-ports\spyder\game\tools; node flowtest.mjs"`) passed 190/190 and 125/125. From WSL, call `/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe`; `powershell.exe` is not on WSL's PATH. The global `qa-scout`/`engineer` agents are not registered in a WSL session either: use a general-purpose agent with `model: haiku`/`sonnet` and the same brief.
 - **Run the browser test suites one at a time.** `flowtest.mjs` failed once on the Dining Room's real-time spawn check while two other headless jobs ran alongside it. Run alone, it passed.
 - **Do not pass a positional argument to `regress.mjs`.** `node regress.mjs living-room` treats it as the output folder and writes `*-compare.png` into `game/tools/living-room/`, outside `.scratch/`.
 - **An author `display:` beats the `hidden` attribute.** Any element that script shows and hides with `hidden` needs a `[hidden] { display: none }` rule if its class also sets `display`. `.tag__dots` and `.card__unlock` both shipped visible because of this.
@@ -142,6 +166,14 @@ When the queue allows two prompts to run together, start both with `run-agy.ps1`
 - **Check the machine is idle before trusting `flowtest`'s real-time checks.** Other projects run heavy jobs here (e.g. a 24-thread `solve.mjs`); under that load "runs in real time and spiders come" fails with one critter at 2.5 s.
 - **`paintShape`'s inner shadow and rim are blur filters, and the GPU pays for them on the room's first frames, not when you paint.** On huge shapes (rafters ~1500 px long, full-height boards) that stall ran past `flowtest`'s settle time and failed "runs in real time" in the Attic three times. Use `innerShadow: 0, rim: 0` on large flat shapes and draw the lit/shadowed edge as a line.
 - **Do not measure frame cost with a synchronous loop of `step()` calls.** Without yielding, the GPU queue fills and you get 1–2 s "frames" in any heavy room (the approved Kitchen too). Await `requestAnimationFrame` between frames, as `perf.mjs` does.
+- **Before blaming new code for a flowtest "runs in real time" failure, run the baseline.** On 2026-11-07 it failed in 3–5 rooms (the Attic at t 0.1–0.9 s) with the CPU at 10–20 %. A git worktree of the previous commit, put in the scratchpad (outside the repo), failed the same way twice. So it was the machine, not prompts 17/18. Every other flowtest check passed.
+  - **If the worktree borrows `node_modules` through a junction, delete the junction first** (`cmd /c rmdir <wt>\game\tools\node_modules`) and only then `git worktree remove`. `--force` followed the junction and emptied the real `game/tools/node_modules`; `npm ci` in `game/tools` put it back.
+- **Agy dies on a large edit to a large file.** Prompt 18's fix ran twice for about 1 h each and ended on `stream idle timeout (5m0s)` (exit 3, retryable, not quota), having written nothing to the 80 KB `scenes.js`. The third run, told to edit one panel at a time (nothing over about 150 lines per edit, saving as it goes), finished in 27 min.
+- **A logic run's done marker is `<NN-name>.logic.done`, not `<NN-name>.done`.** Wait on the right file.
+- **Agy can hang for hours on its own `rg` with no path.** Prompt 19's Flash run sat idle from 18:14 to 20:23: "root agent idle; waiting for 2 background task(s)". The task was `rg "not built yet"` with no path, which on Windows reads stdin forever. If a run's log stops growing, list the children of `agy.exe` (`Get-CimInstance Win32_Process -Filter "ParentProcessId=<pid>"`). Killing the stuck `rg.exe` lets it carry on.
+- **Check every QA state renders what it claims.** Prompt 19's `blackout` and `action` states called staging hooks that do not exist (`world.spawnCritter?.()`, `action.shadows`). The optional chaining kept them silent, and the frames had no Shadow Spider. Look at the shot before trusting a check that only says "stages without errors".
+- **No double quotes in a `-NoteFile` for `run-agy.ps1`.** Windows PowerShell does not escape them inside a native argument, so the task split and `agy` refused it (exit 2). The runner now turns `"` into `'`; keep notes plain anyway.
+- **A check that sets `hero.x/y` proves nothing about reach.** Prompt 17's lore check teleported the hero onto each item, so it passed while two items were uncollectable (the hero has no input during the makeover). Make a check walk, fall, or settle the way play does.
 - **A `hover: true` string spider needs its feet replanted** (`rig.plantAll()`) after its `y` is force-set, or its legs render stretched to the ceiling in any QA state that doesn't step a frame afterward. Fixed at the source in `lib/spider-types/string.js`.
 
 ## Rules that never change
@@ -156,12 +188,39 @@ The report to the owner is in Indonesian. For each prompt it says which parts Op
 
 ## Right now
 
-Prompts 00–16 are done and approved (`review/index.html` has every sheet). 16 left two phase-note lines in A.'s voice for the architect to approve (listed in its summary). The queue:
+Prompts 00–22 are done and approved (00–19 on 2026-11-07, 20–22 on 2026-12-01; `review/index.html` has every sheet). 19 (the Basement) was built by Flash ([LOGIC]), two `engineer` fixes and Opus ([ART]), because Argon was out of quota until about 2026-11-14 (163 h from 17:21 on 11-07). The architect approved 16's phase notes, 17's scrapbook lines (the cover hint becomes "→ to open", done in 19 H1) and all of 18's captions; they are in `STORY.md` → "Approved extra lines".
+
+20 (the Greenhouse) and 21 (The Wall) ran in parallel: [LOGIC] by Codex (20, 91 min) and DeepSeek v4 Pro (21, 41 min), [ART] by Argon in two parallel "-art" runs (~47 min each), then two `engineer` fixes on 20 (the map label in its narrow slot plus a new "label stays inside its room" check; caching the painted plants for frame time). Trial verdicts so far: **Codex better than Flash** (exact, proved jumps by input, but slow and it strayed into `screens.js`); **DeepSeek v4 Pro better than Flash** (fast, additive, honest about the other run). **Trial ranking (after 20–22):** 1. **DeepSeek v4 Pro** — fast (41 min), additive, exact, honest; 2. **Codex** — just as exact but slow (91 min) and it strayed outside its files; 3. **Kimi** — its CLI failed twice on 22 ("Prompt turn ended with reason: failed") and never reported; Flash finished it. **Defaults from 23 on:** room and flow/UI [LOGIC] → DeepSeek v4 Pro; core [LOGIC] (`room-runtime.js`, save, cameras, boss framework) → Codex; fallback Agy Flash, then `engineer`. Kimi only for small briefs, if at all. [ART] → `gemini-4-neon-xhigh` until the owner names a new painter (Argon's model is gone; see Traps). Open for the architect: 21's phase notes "It wakes." and "The light breaks through."; 20's sunflower stake "TOMMY". The Greenhouse runs at p95 ~11–12 ms in `perf.mjs`, over the 8 ms budget but in line with the approved Kitchen and Basement on this machine.
+
+The queue — the secret rooms and the endings:
 
 | Order | Prompt | How |
 |---|---|---|
-| 1 | `prompts/17-lore-scrapbook.md` + `prompts/18-cutscenes.md` | **In parallel**, after 16 is approved. Story layer from `STORY.md`. Suggested: 17's [LOGIC] on DeepSeek v4 Pro (the trial), 18 on Argon full if available (else its [LOGIC] on Agy Flash). Opus paints whatever [ART] is left — 18's sixteen panels are the big item; paint them once, aimed at `STORY.md`'s panel notes. |
+| ~~1~~ | ~~`prompts/19-basement.md`~~ | Done, approved 2026-11-07. |
+| ~~2~~ | ~~`prompts/20-greenhouse.md` + `prompts/21-the-wall.md`~~ | Done, approved 2026-12-01. Was: **in parallel**. 20: [LOGIC] **Codex** (trial), then `20-greenhouse-art.md` on Argon. 21: [LOGIC] **DeepSeek v4 Pro** (trial), then `21-the-wall-art.md` on Argon. 20 alone may add a vertical camera to `room-runtime.js`; 21 adds `old-grey.js` and only additive `boss.js` hooks. Give each a `-NoteFile` naming the other's files. The two Argon art runs may also go in parallel. |
+| ~~3~~ | ~~`prompts/22-endings.md`~~ | Done, approved 2026-12-01: Kimi then Flash ([LOGIC]), Neon XHigh ([ART]). Was: **alone**. [LOGIC]+[TEXT] **Kimi** (trial), then `22-endings-art.md` on Argon (the twelve panels and the reveal portrait). The reveal (the hero is Thomas) is allowed only here. |
+| 4 | `prompts/22-endings-fix-1.md` + `prompts/23-characters-free-play.md` | **In parallel**, now. Fix 1: [LOGIC] **DeepSeek v4 Pro**, [ART] (two hooded panels) **Neon**. 23: [LOGIC]+[TEXT] **Codex** (it changes `hero.js` and adds Free Play to the core), then `23-characters-free-play-art.md` on **Neon** (three new looks on the same rig, four portraits). The Exterminator in story mode must regress identically. |
+| 5 | `prompts/24-progression-achievements.md` + `prompts/25-settings-touch-access.md` | **In parallel**, after 23 is approved. 24: [LOGIC]+[TEXT] **DeepSeek v4 Pro**; 25: [LOGIC] **Codex** (input and touch are core). Then one Neon "-art" run each. Both add to the title card: give each a `-NoteFile` saying so. |
+| 6 | `prompts/26-final-qa.md` | **Alone**, after 24 and 25. No new features. `qa-scout` drives the long runs one at a time; fixes go to the member the prompt names per kind of defect. Ends with the report to the owner: ready for his decision on commit and publish. |
+
+The architect approved 20's "TOMMY", 21's two phase notes, 22's "17 Ashworth Lane", "THE HELPER!" and the Helper replay rule (all in `STORY.md`). `STORY.md` now also has **"Story mode and Free Play"**: the story is always the Exterminator (Thomas) with no bonus; the three other characters are hired help for Free Play only.
+**DeepSeek v4 Pro is topped up** (owner, 2026-11-30). See "The crew" for who builds what from 20 on.
+
+After 26 the game is complete; the next step is the owner's decision (commit, publish, or more). Do not invent new rooms or mechanics while waiting.
 
 `STORY.md` is the story bible: every text in the game comes from it. If a prompt needs a line it does not have, write it in A.'s voice and list it in the summary for the architect.
 
-After 18 the next prompts come from the architect. Do not invent new rooms or mechanics while waiting.
+What 19 left that 20 and 21 must know:
+- **The window well and the garden door are not where prompt 19 put them** (the HUD card covered them): the window is at x 1290–1410, the door at y 360–520. The Greenhouse (20) starts behind that door.
+- **New runtime hooks:**
+  - `art.ambient(mk, live, t)` lets a room set its own ambient;
+  - `critter.drawGlow(ctx, light)` replaces the default eye glint after the lighting pass;
+  - `qa.action.shadows` stages Shadow Spiders.
+- **On the plan,** the cellar is its own small plan at x 696–910, y 676–836; the Greenhouse's and The Wall's reserved boxes are unchanged. A secret room's doors and windows are hidden while it is secret, and the slip shows once per room (`progress.secretNotes`).
+- `game/rooms/basement/NOTES.md` has the decisions and traps.
+
+What 17 and 18 left that the next prompt must know:
+- **Lore items** live in `game/lib/lore.js` (logic) and `game/lib/lore-art.js` (painted; it replaces `S.lore.DRAW_FNS`, `drawGlint` and `drawFlip`).
+- A revealed item falls to the surface below it. A `makeover` item is revealed by the sweep and collects itself, because the hero has no input during the makeover.
+- A lore pickup is a flat +200: `award(…, { flat: true })`.
+- **Cutscenes** live in `game/cutscenes/` and are replayed from the scrapbook's Memories page. Use `?cutscenes=off` for any headless test that starts a new game.

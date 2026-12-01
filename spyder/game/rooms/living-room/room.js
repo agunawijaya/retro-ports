@@ -74,6 +74,15 @@
     wallArea: { x0: 90, x1: 1830, y0: CEILING + 30, y1: RAIL - 20 },
     window: WINDOW,
     breakables: [{ x: 1260, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'tin-whistle',
+      name: "A child's tin whistle",
+      x: 305,
+      y: 750,
+      hiddenBy: 'prop',
+      prop: { name: 'sofa cushion', x: 260, y: 730, w: 90, h: 40, hits: 0, maxHits: 3 },
+      text: 'A child\'s tin whistle in the sofa cushions; a label in A.\'s hand: "Ours. Practise!"',
+    },
   };
 
   // ── Static painting ─────────────────────────────────────────────────

@@ -96,6 +96,15 @@
     lookout: { x: 1010, y: 430 }, // the door, during the makeover
     dustArea: { x: 60, y: 110, w: 1800, h: 880 },
     breakables: [{ x: 330, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'postcard',
+      name: 'A postcard from abroad, 1977',
+      x: 515,
+      y: 925,
+      hiddenBy: 'prop',
+      prop: { name: 'loose floorboard', x: 480, y: 915, w: 70, h: 25, hits: 0, maxHits: 3 },
+      text: 'A postcard from abroad, 1977: "Tell Tommy we\'ll be back for Christmas. — E."',
+    },
   };
 
   // ── Colours (mixed from the palette, never invented) ─────────────────

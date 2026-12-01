@@ -45,6 +45,7 @@
 
   const audio = new S.Audio();
   audio.setVolumes(settings.volume);
+  S.cutscenes?.setAudio?.(audio);
   const hud = new S.Hud(document.getElementById('hud'));
 
   const runtime = S.createRoomRuntime({ canvas, hud, audio, settings, frameEl, onEvent: onRoomEvent });
@@ -55,11 +56,14 @@
     sheetEl: document.querySelector('[data-map-sheet]'),
     hintEl: document.querySelector('[data-map-hint]'),
     onEnter: (id) => enterRoom(id),
+    onLockUp: () => replayCleanEnding(),
   });
+  const credits = S.createCredits({ frameEl, audio });
 
   let scene = 'room'; // what draws the canvas: the 'room' runtime or the 'map' desk
   let busy = false; // a fade is running: ignore buttons until it is done
   let booted = false;
+  let previousScreen = 'title';
 
   // Browsers only allow sound after a gesture; the first click or key starts it.
   const unlockAudio = () => {
@@ -75,7 +79,11 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
-    if (scene === 'map') map.frame(dt);
+    if (S.cutscenes && S.cutscenes.isPlaying()) S.cutscenes.frame(dt);
+    else if (credits.isPlaying()) {
+      map.frame(dt);
+      credits.frame(dt);
+    } else if (scene === 'map') map.frame(dt);
     else runtime.frame(dt);
     requestAnimationFrame(loop);
   }
@@ -132,6 +140,16 @@
     }, 'Unfolding the plan…');
   }
 
+  const ACT_CUTSCENES = {
+    'dining-room': 'after-act-1',
+    'kids-bedroom': 'after-act-2',
+    'attic': 'after-act-3',
+  };
+  let pendingCutscene = null;
+  let pendingLockOffer = false;
+  let pendingAfterLock = null;
+  let pendingWallEndings = false;
+
   function enterRoom(id) {
     const room = S.rooms.get(id);
     if (!room) return Promise.resolve();
@@ -140,11 +158,19 @@
       scene = 'room';
       await runtime.load(id);
       runtime.begin();
+      if (id === 'front-porch' && S.cutscenes?.isEnabled() && !progress.hasSeenCutscene('prologue')) {
+        S.cutscenes.play('prologue');
+      }
     }, `Opening the ${room.name}…`);
   }
 
   function startNewGame() {
+    credits.dismiss();
     progress.reset();
+    pendingCutscene = null;
+    pendingLockOffer = false;
+    pendingAfterLock = null;
+    pendingWallEndings = false;
     goToMap();
   }
 
@@ -153,8 +179,57 @@
     const open = S.rooms.nextRoom(progress);
     if (open && open.id !== room.id) return { id: open.id, name: open.name, playable: true };
     const after = S.rooms.after(room.id, progress);
-    if (after && !S.rooms.exists(after.id)) return { id: after.id, name: after.name, playable: false };
+    if (after) return { id: after.id, name: after.name, playable: S.rooms.exists(after.id) };
     return null;
+  }
+
+  function replayCleanEnding() {
+    if (busy || S.cutscenes.isPlaying()) return;
+    screens.show(null);
+    S.endings.play('ending-clean', 'A', () => goToMap());
+  }
+
+  function runCredits() {
+    goToMap().then(() => credits.play(() => showTitle()));
+  }
+
+  function playWallEndingChain() {
+    pendingWallEndings = false;
+    pendingCutscene = null;
+    const helper = S.endings.allLoreFound(progress);
+    const first = helper ? 'ending-helper' : 'ending-clean';
+    const variant = helper ? null : 'B';
+    const afterFirst = () => {
+      if (progress.data.sparedSacs === true) S.endings.play('ending-live', null, runCredits);
+      else runCredits();
+    };
+    screens.show(null);
+    S.endings.play(first, variant, afterFirst);
+  }
+
+  function leaveResults(nextId = null) {
+    const destination = nextId ? () => enterRoom(nextId) : () => goToMap();
+    if (pendingWallEndings && S.cutscenes?.isEnabled()) {
+      playWallEndingChain();
+      return;
+    }
+    pendingWallEndings = false;
+    if (pendingCutscene && S.cutscenes?.isEnabled()) {
+      const csId = pendingCutscene;
+      pendingCutscene = null;
+      screens.show(null);
+      S.cutscenes.play(csId, () => {
+        if (pendingLockOffer) {
+          pendingLockOffer = false;
+          pendingAfterLock = destination;
+          screens.show('lock-up');
+        } else {
+          destination();
+        }
+      });
+    } else {
+      destination();
+    }
   }
 
   // ── What the room tells us ─────────────────────────────────────────
@@ -168,10 +243,21 @@
       case 'restarted':
         screens.show(null);
         break;
-      case 'restored':
-        screens.fillResults({ room: payload.room, stats: payload.stats, unlockedWeapon: payload.unlockedWeapon, next: nextAfter(payload.room) });
+      case 'cleared':
+        if (payload.room?.id === 'the-wall' && (payload.firstClear || (!progress.hasSeenEnding('ending-helper') && S.endings.allLoreFound(progress)))) {
+          pendingWallEndings = true;
+        }
+        break;
+      case 'restored': {
+        const csId = ACT_CUTSCENES[payload.room?.id];
+        if (csId && S.cutscenes?.isEnabled() && !progress.hasSeenCutscene(csId)) {
+          pendingCutscene = csId;
+          if (csId === 'after-act-3' && !payload.staged) pendingLockOffer = true;
+        }
+        screens.fillResults({ room: payload.room, stats: payload.stats, unlockedWeapon: payload.unlockedWeapon, next: nextAfter(payload.room), foundKey: payload.foundKey });
         screens.show('results');
         break;
+      }
       case 'fled':
         screens.show('fled');
         break;
@@ -204,6 +290,19 @@
       case 'howto':
         screens.show(name);
         break;
+      case 'scrapbook':
+        previousScreen = screens.current || 'title';
+        screens.show('scrapbook');
+        break;
+      case 'close-scrapbook':
+        if (previousScreen === 'pause') {
+          screens.show('pause');
+        } else if (previousScreen === 'map') {
+          goToMap();
+        } else {
+          showTitle();
+        }
+        break;
       case 'back': // from settings or how to play
         screens.show('title');
         break;
@@ -215,16 +314,33 @@
         runtime.togglePause();
         break;
       case 'restart':
+        pendingCutscene = null;
+        pendingLockOffer = false;
+        pendingAfterLock = null;
+        pendingWallEndings = false;
         runtime.restart();
         break;
       case 'map':
-        goToMap();
+        leaveResults();
         break;
+      case 'lock-up': {
+        const destination = pendingAfterLock || (() => goToMap());
+        pendingAfterLock = null;
+        screens.show(null);
+        S.endings.play('ending-clean', 'A', destination);
+        break;
+      }
+      case 'not-yet': {
+        const destination = pendingAfterLock || (() => goToMap());
+        pendingAfterLock = null;
+        destination();
+        break;
+      }
       case 'mute':
         screens.setMuted(audio.toggleMute());
         break;
       case 'next-room':
-        enterRoom(button.dataset.room);
+        leaveResults(button.dataset.room);
         break;
     }
   }
@@ -257,6 +373,18 @@
           screens.show('title');
         }
         break;
+      case 'scrapbook':
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onAction('close-scrapbook');
+        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          screens.scrapbook?.turnPage(-1);
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          screens.scrapbook?.turnPage(1);
+        }
+        break;
       case 'map':
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -270,6 +398,12 @@
         if (e.key === 'n' || e.key === 'N') {
           const next = document.querySelector('[data-action="next-room"]');
           if (!next.hidden) next.click();
+        }
+        break;
+      case 'lock-up':
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onAction('not-yet');
         }
         break;
     }
@@ -317,6 +451,16 @@
        *   screens: 'title' | 'title-saved' | 'map' | 'map-cleared' | 'settings' | 'howto'
        */
       async setup(name) {
+        S.cutscenes?.dismiss?.();
+        credits.dismiss();
+        pendingCutscene = null;
+        pendingLockOffer = false;
+        pendingAfterLock = null;
+        pendingWallEndings = false;
+        if (name === 'scrapbook') {
+          screens.show('scrapbook');
+          return;
+        }
         if (name === 'title' || name === 'title-saved' || name === 'settings' || name === 'howto') {
           await ensureRoom(TITLE_ROOM);
           scene = 'room';
@@ -374,12 +518,19 @@
         return { msPerFrame: (performance.now() - start) / frames, warmup: start - t0 };
       },
       // Hurt the hero through the normal rules (gauge, combo, fleeing).
-      hurt: (amount) => runtime.world.hurtHero(amount),
+      hurt: (amount) => {
+        S.cutscenes?.dismiss?.();
+        return runtime.world.hurtHero(amount);
+      },
       // Put a critter in the room (e.g. spawn('egg', { x, y, mode: 'wall' })).
       // Returns the entity, so a script can set its age before stepping.
       spawn: (kind, opts) => runtime.world.spawn(kind, opts),
       step: (seconds) => runtime.qa.step(seconds),
-      clearRoom: () => runtime.qa.clearRoom(),
+      clearRoom: () => {
+        S.cutscenes?.dismiss?.();
+        return runtime.qa.clearRoom();
+      },
+      revealLore: () => runtime.revealLore(),
       bossTo: (fraction) => runtime.qa.bossTo(fraction),
       bossPhase: (id) => runtime.qa.bossPhase(id),
       get boss() {
@@ -389,10 +540,40 @@
         return runtime.world;
       },
       play: () => runtime.qa.play(),
+      playCutscene: (id, onDone) => S.cutscenes.play(id, onDone),
+      cutscenePanel: (id, n) => S.cutscenes.showPanel(id, n),
+      playEnding: (id, variant, onDone) => S.endings.play(id, variant, onDone),
+      endingPanel: (id, n, variant) => S.endings.showPanel(id, n, variant),
+      get ending() {
+        return S.cutscenes.current();
+      },
+      get credits() {
+        return credits.current();
+      },
+      get scrapbook() {
+        return screens.scrapbook;
+      },
+      creditsAt: (seconds) => credits.showAt(seconds),
+      dismissCredits: () => credits.dismiss(),
+      setStory: (conditions) => {
+        S.cutscenes.dismiss();
+        credits.dismiss();
+        pendingCutscene = null;
+        pendingLockOffer = false;
+        pendingAfterLock = null;
+        pendingWallEndings = false;
+        const staged = S.endings.stageStory(conditions);
+        if (screens.current === 'map') map.build(progress);
+        return staged;
+      },
       // For flow tests: the real transitions, with their fades.
       enterRoom,
       goToMap,
       showTitle,
+      grantKeys: () => {
+        progress.grantKeys();
+        if (screens.current === 'map') map.build(progress);
+      },
       progress,
     };
   }

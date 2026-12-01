@@ -1,0 +1,10 @@
+Prompt 20 (The Greenhouse) runs at the same time, built by Codex in this same tree. Its files are game/rooms/greenhouse/, game/lib/progress.js (one field) and a vertical camera in game/lib/room-runtime.js: never touch them. Files you both edit: game/index.html (script lines), game/lib/house-map.js (your the-wall slot only), game/tools/checks.mjs (add your own prompt-21 section only). Re-read each shared file right before every edit, make small edits (nothing over about 150 lines per edit), save as you go, never reformat or rewrite a whole shared file, never undo lines you did not write.
+Hooks in game/lib/boss.js: additive only, listed in the summary. Follow game/lib/bosses/spider-queen.js as the pattern.
+Rules and traps already paid for:
+- The ledge to mantel jumps (rise 110, gap about 80) and every rubble step proved with the real hero physics: walk and jump through input, as play does. A check that sets hero.x/y proves nothing about reach.
+- paintShape inner shadows and rims are blur filters the GPU pays for on the first frames: use innerShadow: 0, rim: 0 on large flat shapes. No per-frame blur. perf.mjs: no frame above 16 ms in any phase; measure with perf.mjs (it awaits requestAnimationFrame), never a synchronous step() loop.
+- Hand-placed QA critters need about 400 px stand-off from the hero. A hover: true string spider needs rig.plantAll() after its y is set.
+- Every QA state (nests, wake, settle, light, leaving, makeover, clean, results) must really stage what it claims; no optional-chained hooks that silently do nothing. Timed HUD pieces (the boss phase note) can expire inside a headless shot: trigger them through the real path and hold the hide timer for the shot.
+- Any headless test that starts a new game uses ?cutscenes=off. Do not pass a positional argument to regress.mjs.
+- Browser test suites one at a time. The other build may be running its own browser tests: if flowtest or perf fails only on timing, run it once more alone and report the exact output both times.
+- Images only through review.mjs or .scratch/21/; empty .scratch/21/ at the end. Write every text file as UTF-8. No git commits.

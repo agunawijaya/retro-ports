@@ -122,6 +122,15 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 110 },
     breakables: [{ x: 1180, y: GROUND, contains: 'flamethrower' }],
+    lore: {
+      id: 'shopping-list',
+      name: "A shopping list in A.'s hand, 1981",
+      x: 455,
+      y: 710,
+      hiddenBy: 'prop',
+      prop: { name: 'counter drawer', x: 420, y: 680, w: 70, h: 40, hits: 0, maxHits: 3 },
+      text: 'A shopping list in A.\'s hand, 1981: "spider spray ×6, new torch bulbs, apples"',
+    },
   };
 
   // ── Colours, mixed from the palette (ART-DIRECTION §3) ────────────────

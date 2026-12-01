@@ -121,6 +121,15 @@
     lookout: { x: 530, y: 250 },
     puddles: PUDDLES,
     breakables: [{ x: 1320, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'plaster-tin',
+      name: 'A sticking plaster tin',
+      x: 360,
+      y: 770,
+      hiddenBy: 'web',
+      webIndex: 0,
+      text: 'A sticking plaster tin with a drawn spider and a cross through it',
+    },
   };
 
   // ── Webs (>= 6) ─────────────────────────────────────────────────────

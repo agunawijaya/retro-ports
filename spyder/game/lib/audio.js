@@ -207,6 +207,20 @@
           this.tone({ type: 'sawtooth', freq: 95, freqEnd: 36, duration: 1.4, gain: 0.35 * v });
           this.tone({ type: 'sine', freq: 75, freqEnd: 28, duration: 1.5, gain: 0.45 * v });
           break;
+        case 'clang': // a boot on the cast-iron boiler door
+          this.tone({ type: 'triangle', freq: 180, freqEnd: 120, duration: 0.35, gain: 0.35 * v });
+          this.noise({ duration: 0.06, filter: 'bandpass', freq: 1400, gain: 0.3 * v });
+          break;
+        case 'click': // a bulb's filament switching
+          this.noise({ duration: 0.03, filter: 'highpass', freq: 3000, gain: 0.3 * v });
+          break;
+        case 'fizzle': // a failing filament
+          this.noise({ duration: 0.4, filter: 'bandpass', freq: 2200, q: 4, gain: 0.12 * v });
+          break;
+        case 'thunk': // a heavy bolt drawn back
+          this.tone({ type: 'sine', freq: 90, freqEnd: 50, duration: 0.25, gain: 0.35 * v });
+          this.noise({ duration: 0.1, filter: 'lowpass', freq: 400, gain: 0.3 * v });
+          break;
       }
     }
 

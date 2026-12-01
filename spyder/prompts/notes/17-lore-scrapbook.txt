@@ -1,0 +1,18 @@
+Prompt 18 (cutscenes) is being built AT THE SAME TIME by another agent (Gemini via Agy). It owns game/cutscenes/ and adds its own <script> lines to game/index.html, a small "seen cutscenes" field in progress, and small trigger hooks (new game, results card -> map). Rules for sharing the tree with it:
+- Stay out of game/cutscenes/ entirely.
+- Shared files (game/index.html, game/lib/progress.js, game/lib/screens.js, game/main.js, the pause/title/results cards): re-read each one right before you edit it, make small additive edits only, never rewrite or reformat a whole shared file, and never undo lines you did not write.
+- Delete nothing you did not create. Put temporary images only in .scratch/17/ (review.mjs scratchDir('17')); when you empty scratch at the end, remove only .scratch/17/ - the other agent works in .scratch/18/.
+- Write every text file (summary.md included) as UTF-8.
+
+Where things go:
+- Draw all twelve lore items from ONE new shared file, game/lib/lore.js (reveal rules, glint, pickup, and a draw function per item). Do not edit any room's art.js; each room only gets layout.lore. Every drawing function is a blockout marked // ART: blockout - <item>.
+- The scrapbook's look (cloth cover, cream pages, photo corners, the page curl) is [ART]: build it as a plain blockout with the same marker, but make the structure and the text real DOM (L2).
+- [TEXT]: copy every item text and story-object text from STORY.md verbatim. If you need any extra line (a caption, an empty-page hint, the cover label), put a draft in, mark it // TEXT: draft, and list it under "Extra text (draft)" in the summary. Claude Code rewrites those in A.'s voice.
+- Memories strip: end the scrapbook with a "Memories" page that lists window.Spyder.cutscenes.memories() (returns [{ id, title, seen }]) and replays one with Spyder.cutscenes.play(id, onDone). Prompt 18 is writing that API now; if Spyder.cutscenes does not exist yet, hide the page. Do not build cutscene playback yourself.
+- In the summary's hiding table, give each room's item, its hiddenBy kind and where exactly it is, so the choice can be reviewed.
+
+Traps already paid for:
+- Do not pass a positional argument to regress.mjs (it becomes the output folder).
+- An element shown and hidden with the hidden attribute needs a [hidden] { display: none } rule if its class sets display.
+- Never use a negative z-index on HUD pieces.
+- The machine is shared with the other agent's headless browser and other projects. If flowtest fails only on "runs in real time", run it once more on its own; if it still fails, report the exact output - do not change game code to make it pass.

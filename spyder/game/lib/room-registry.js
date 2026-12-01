@@ -136,9 +136,28 @@
   function statusOf(id, progress) {
     const plan = HOUSE.find((h) => h.id === id);
     if (!plan) return 'coming-soon';
-    if (plan.secret && !progress.isFound(id)) return 'secret';
+    if (progress && progress.isCleared(id)) return 'cleared';
+    if (id === 'basement') {
+      if (!progress || (!progress.hasKey?.('cellar') && !progress.data?.keys?.cellar && !progress.isFound?.('basement'))) {
+        return 'secret';
+      }
+      return 'open';
+    }
+    if (id === 'greenhouse') {
+      if (!progress || (!progress.hasKey?.('garden') && !progress.data?.keys?.garden && !progress.isFound?.('greenhouse'))) {
+        return 'secret';
+      }
+      return 'open';
+    }
+    if (id === 'the-wall') {
+      const bothCleared = progress && progress.isCleared('basement') && progress.isCleared('greenhouse');
+      if (!bothCleared && (!progress || !progress.data?.found?.includes('the-wall'))) {
+        return 'secret';
+      }
+      return 'open';
+    }
+    if (plan.secret && (!progress || !progress.isFound(id))) return 'secret';
     if (!registry.has(id)) return 'coming-soon';
-    if (progress.isCleared(id)) return 'cleared';
     for (const room of built()) {
       if (room.id === id) return 'open';
       const earlier = HOUSE.find((h) => h.id === room.id);
@@ -151,19 +170,25 @@
   // The first built, uncleared, non-secret room in house order.
   function nextRoom(progress) {
     for (const room of built()) {
+      const plan = HOUSE.find((h) => h.id === room.id);
+      if (plan?.secret) continue;
       if (statusOf(room.id, progress) === 'open') return room;
     }
     return null;
   }
 
   // The room after this one in house order, built or not (for "Next room").
-  // A secret room is only a candidate once it has been found — otherwise
-  // naming it on the results card would give it away (same check as
-  // statusOf's 'secret' case, above).
+  // A secret room is only a candidate once it has been found / opened — otherwise
+  // naming it on the results card would give it away.
   function after(id, progress) {
     const i = HOUSE.findIndex((h) => h.id === id);
     if (i < 0) return null;
-    return HOUSE.slice(i + 1).find((h) => !h.secret || (progress && progress.isFound(h.id))) || null;
+    return HOUSE.slice(i + 1).find((h) => {
+      if (!h.secret) return true;
+      if (!progress) return false;
+      if (progress.isCleared(h.id)) return false;
+      return statusOf(h.id, progress) !== 'secret';
+    }) || null;
   }
 
   const rooms = S.rooms || {};

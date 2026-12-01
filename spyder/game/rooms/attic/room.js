@@ -96,6 +96,15 @@
       { x: 340, y: 830, contains: 'flamethrower' }, // On lower trunk
       { x: 700, y: 430, contains: 'sonic' },        // On collar beam
     ],
+    lore: {
+      id: 'hand-drawn-map',
+      name: 'A hand-drawn map of the house',
+      x: 700,
+      y: 880,
+      hiddenBy: 'web',
+      webIndex: 0,
+      text: 'A hand-drawn map of the house with every room crossed out but one: Tommy\'s',
+    },
   };
 
   // ── Rules (L2) ──────────────────────────────────────────────────────

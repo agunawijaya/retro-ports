@@ -134,6 +134,15 @@
     window: SKYLIGHT,
     lookout: { x: SKYLIGHT.x + SKYLIGHT.w / 2, y: SKYLIGHT.y + SKYLIGHT.h / 2 },
     breakables: [{ x: 1570, y: CUPBOARD.shelfY, contains: 'sonic' }],
+    lore: {
+      id: 'hairbrush',
+      name: 'A hairbrush with grey hair',
+      x: 1570,
+      y: 730,
+      hiddenBy: 'breakable',
+      boxIndex: 0,
+      text: 'A hairbrush with grey hair, and a note: "Getting slower. They\'re getting bolder."',
+    },
     ceilingYAt,
   };
 

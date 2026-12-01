@@ -101,6 +101,15 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 130 },
     breakables: [{ x: 1300, y: GROUND, contains: 'coins' }],
+    lore: {
+      id: 'cassette',
+      name: 'A cassette: "Tommy, 7 — singing"',
+      x: 1300,
+      y: 915,
+      hiddenBy: 'breakable',
+      boxIndex: 0,
+      text: 'A cassette: "Tommy, 7 — singing"',
+    },
   };
 
   // ── Palette and Surface Tones ──────────────────────────────────────────

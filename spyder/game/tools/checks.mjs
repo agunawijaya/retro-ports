@@ -20,7 +20,7 @@ function check(label, ok, detail = '') {
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
 const page = await context.newPage();
 const errors = watchErrors(page, 'checks');
-await openQa(page, gameUrl());
+await openQa(page, gameUrl('qa=1&room=living-room&cutscenes=off'));
 const screen = () => page.evaluate(() => window.__spyder.screen);
 const focusedText = () => page.evaluate(() => (document.activeElement?.textContent || '').trim());
 const pause = (ms = 600) => page.waitForTimeout(ms);
@@ -103,18 +103,18 @@ check(`map: Enter on the open room (${first}) goes in`, (await page.evaluate(() 
 // ── Running out of nerve ──────────────────────────────────────────────
 
 console.log('── fleeing ──');
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 10; i++) {
   await page.evaluate(() => window.__spyder.hurt(15));
-  await pause(1150); // the hero is briefly invulnerable after each hit
+  await pause(1250); // the hero is briefly invulnerable after each hit
 }
 check('no nerve left: "You fled the room"', (await page.evaluate(() => window.__spyder.state)) === 'fled' && (await screen()) === 'fled');
 check('fled: the first button has the focus', /Try again/.test(await focusedText()), await focusedText());
 await page.keyboard.press('KeyR');
 await pause(750);
 check('R tries again with full nerve', (await page.evaluate(() => window.__spyder.state)) === 'playing' && (await screen()) === null);
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 10; i++) {
   await page.evaluate(() => window.__spyder.hurt(15));
-  await pause(1150);
+  await pause(1250);
 }
 await page.click('[data-card="fled"] [data-action="map"]');
 await pause(900);
@@ -145,7 +145,7 @@ const unlocks = await page.evaluate(() => {
     });
   };
   const same = (cleared) => statusList(fake(cleared)).join() === expected(cleared).join();
-  const order = main.filter((id) => built.includes(id));
+  const order = S.rooms.HOUSE.map((h) => h.id).filter((id) => built.includes(id));
   const inHouseOrder = built.join() === order.join();
   const firstTwo = built.slice(0, 2);
   return {
@@ -225,6 +225,8 @@ const polish = await page.evaluate(async () => {
   S.progress.recordClear('front-porch', { score: 0, bestCombo: 1, untouched: true, time: 40 });
   S.progress.recordClear('living-room', { score: 18740, bestCombo: 5, untouched: false, time: 150 });
   S.progress.recordClear('kitchen', { score: 22100, bestCombo: 4, untouched: true, time: 160 });
+  S.progress.recordClear('greenhouse', { score: 22450, bestCombo: 6, untouched: false, time: 200 });
+  S.progress.recordClear('the-wall', { score: 31800, bestCombo: 7, untouched: false, time: 240 });
   await window.__spyder.setup('map');
 
   const porchBestText = document.querySelector('.room-label[data-room="front-porch"] .best')?.textContent.trim();
@@ -254,9 +256,27 @@ const polish = await page.evaluate(async () => {
       }
     }
   }
+  // Every label element (name, score, stamp, key number) lies inside its own room's outline.
+  const labelOutside = [];
+  const labelRoomsSeen = [];
+  for (const roomEl of document.querySelectorAll('.room-label[data-room]')) {
+    const id = roomEl.dataset.room;
+    const rb = document.querySelector(`.map-room[data-room="${id}"]`)?.getBoundingClientRect();
+    if (!rb) continue;
+    labelRoomsSeen.push(id);
+    for (const el of roomEl.querySelectorAll('.room-name, .room-name-pencil, .best, .stamp, .key-number')) {
+      const b = el.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) continue;
+      if (b.left < rb.left - 4 || b.right > rb.right + 4 || b.top < rb.top - 4 || b.bottom > rb.bottom + 4) {
+        labelOutside.push(`${id}(${(el.textContent || el.getAttribute('class') || '').trim().slice(0, 12)})`);
+      }
+    }
+  }
   S.progress.reset();
 
   return {
+    labelOutside,
+    labelRoomsSeen,
     cssAttached,
     porchBestText,
     livingBestText,
@@ -271,6 +291,7 @@ const polish = await page.evaluate(async () => {
 check('room CSS attached via <link data-room-css>', polish.cssAttached);
 check('map: cleared room with score 0 shows "cleared", not "best 0"', /^cleared\b/.test(polish.porchBestText || '') && !polish.hasBestZero, `${polish.porchBestText} / ${polish.livingBestText}`);
 check('map: no CLEAN stamp overlaps a room name or score line', polish.stampOverlaps.length === 0, polish.stampOverlaps.join(', ') || 'none overlap');
+check('map: every room\'s label (name, score, stamp) stays inside its own room', polish.labelOutside.length === 0 && polish.labelRoomsSeen.includes('greenhouse') && polish.labelRoomsSeen.includes('the-wall'), polish.labelOutside.join(', ') || `all inside (${polish.labelRoomsSeen.length} rooms)`);
 check('map: every room text bounding box lies inside its room box', polish.textOverflows.length === 0, polish.textOverflows.join(', ') || 'all inside');
 check('world.spawn() assigns a unique seed on every call', polish.uniqueSeeds);
 check('world.spawnEgg() and world.hatch() accept { hatchAt, count, speed }', polish.hatchOptsOk);
@@ -283,12 +304,14 @@ check('far-layer parallax shift passed as 7th argument to room.glow()', polish.g
 console.log('── two-file rooms & blockout (Prompt 07 L1) ──');
 const standInOk = await page.evaluate(async () => {
   const S = window.Spyder;
+  const blockoutId = 'family-room';
+  const originalRoom = S.rooms.get(blockoutId);
   // Register stand-in two-file room without its art
   S.rooms.register({
-    id: 'basement',
-    number: 13,
-    act: 4,
-    name: 'Basement',
+    id: blockoutId,
+    number: 3,
+    act: 1,
+    name: 'Family Room',
     art: true,
     layout: {
       CEILING: 100,
@@ -318,10 +341,11 @@ const standInOk = await page.evaluate(async () => {
     storyObject: 'Found in the mirror: a name written in the steam.',
   });
 
-  await window.__spyder.enterRoom('basement');
+  await window.__spyder.enterRoom(blockoutId);
   window.__spyder.step(0.5);
   const isPlaying = window.__spyder.world !== undefined;
   const isBlockout = window.__spyder.isBlockout;
+  S.rooms.register(originalRoom);
   return isPlaying && isBlockout;
 });
 check('stand-in two-file room registered without art plays on blockout', standInOk);
@@ -1138,16 +1162,40 @@ try {
     JSON.stringify(noSecretCard),
   );
 
-  await atticPage.evaluate(() => { window.__spyder.progress.data.found = ['basement']; });
+  const atticKeyLine = await atticPage.evaluate(() => {
+    const keyEl = document.querySelector('[data-result="key"]');
+    return keyEl && !keyEl.hidden ? keyEl.textContent : '';
+  });
+  check('attic: results card shows "Found: the cellar key"', atticKeyLine.includes('the cellar key'), atticKeyLine);
+
+  await atticPage.evaluate(() => {
+    delete window.__spyder.progress.data.cleared['basement'];
+    window.__spyder.progress.data.keys.cellar = true;
+    window.__spyder.progress.data.found = ['basement'];
+  });
   await atticPage.evaluate(() => window.__spyder.setup('results'));
   await pause(300);
   const basementFoundCard = await cardText();
   check(
-    'attic: with the Basement found, results say "next on the plan: the Basement — not built yet"',
-    basementFoundCard.next === null && basementFoundCard.soon === 'next on the plan: the Basement — not built yet',
-    basementFoundCard.soon,
+    'attic: with the Basement found/built, results offer Next room to the Basement',
+    basementFoundCard.next === 'basement' && basementFoundCard.soon === null,
+    JSON.stringify(basementFoundCard),
   );
 
+  await atticPage.evaluate(() => {
+    window.__spyder.progress.data.cleared['basement'] = { best: 1, bestCombo: 1, untouched: false, time: 1 };
+    window.__spyder.progress.data.keys.garden = true;
+    delete window.__spyder.progress.data.cleared['greenhouse'];
+    window.__spyder.progress.data.found = ['greenhouse'];
+  });
+  await atticPage.evaluate(() => window.__spyder.setup('results'));
+  await pause(300);
+  const greenhouseFoundCard = await cardText();
+  check(
+    'attic: with Greenhouse found and built, results offer Next room to Greenhouse',
+    greenhouseFoundCard.next === 'greenhouse' && greenhouseFoundCard.soon === null,
+    JSON.stringify(greenhouseFoundCard),
+  );
   // Restore progress so later checks in this run are not affected.
   await atticPage.evaluate((found) => { window.__spyder.progress.data.found = found; }, savedFound);
   await atticPage.evaluate((cleared) => { window.__spyder.progress.data.cleared = cleared; }, savedCleared);
@@ -1156,6 +1204,1360 @@ try {
 } finally {
   check('no console errors (attic page)', atticErrors.length === 0, atticErrors.join(' | '));
   await atticPage.close();
+}
+
+// ── Prompt 17: Lore Items & Scrapbook ─────────────────────────────────
+
+console.log('── prompt 17: lore & scrapbook ──');
+const lorePage = await context.newPage();
+const loreErrors = watchErrors(lorePage, 'lore');
+try {
+  await openQa(lorePage, gameUrl());
+
+  // 1. All 12 rooms have layout.lore
+  const loreData = await lorePage.evaluate(() => {
+    const rooms = window.Spyder.rooms.HOUSE.filter((h) => !h.secret);
+    return rooms.map((h) => {
+      const room = window.Spyder.rooms.get(h.id);
+      return {
+        id: h.id,
+        name: h.name,
+        lore: room?.layout?.lore || null,
+        platforms: room?.layout?.platforms || [],
+        ground: room?.layout?.GROUND,
+      };
+    });
+  });
+
+  check('all 12 rooms have layout.lore defined', loreData.every((r) => r.lore && r.lore.id && r.lore.text && r.lore.hiddenBy));
+
+  const kindCounts = {};
+  for (const r of loreData) {
+    if (r.lore) {
+      kindCounts[r.lore.hiddenBy] = (kindCounts[r.lore.hiddenBy] || 0) + 1;
+    }
+  }
+  const allKindsUsedTwice = ['web', 'breakable', 'prop', 'makeover'].every((k) => (kindCounts[k] || 0) >= 2);
+  check('hiddenBy uses each of web, breakable, prop, makeover at least twice', allKindsUsedTwice, JSON.stringify(kindCounts));
+
+  // 2. Items hidden by a web, a breakable or a prop fall, on reveal, to the
+  // highest platform top (or the floor) that spans their x — the same rule
+  // LoreItem.restSurface() uses — and only then can the hero collect them.
+  // This replaces a check that teleported the hero onto the item's hiding
+  // spot, which never proved the hero could actually reach it.
+  const expectedRestSurface = (lore, platforms, ground) => {
+    let best = null;
+    for (const p of platforms) {
+      if (lore.x < p.x0 || lore.x > p.x1) continue;
+      if (p.y < lore.y) continue; // above the hiding place: not a landing surface
+      if (!best || p.y < best.y) best = p;
+    }
+    return best ? { y: best.y, name: best.name } : { y: ground, name: 'floor' };
+  };
+
+  let allRestPass = true;
+  let allCollectPass = true;
+  const restFailures = [];
+  const collectFailures = [];
+
+  for (const r of loreData.filter((x) => x.lore.hiddenBy !== 'makeover')) {
+    await lorePage.evaluate(async (roomId) => {
+      await window.__spyder.enterRoom(roomId);
+    }, r.id);
+    await pause(400);
+
+    const expected = expectedRestSurface(r.lore, r.platforms, r.ground);
+
+    const revealResult = await lorePage.evaluate(() => {
+      const lore = window.__spyder.revealLore();
+      window.__spyder.step(1.5);
+      return lore ? { x: lore.x, y: lore.y, settled: lore.settled } : null;
+    });
+
+    if (!revealResult || !revealResult.settled || Math.abs(revealResult.y - expected.y) > 2) {
+      allRestPass = false;
+      restFailures.push(`${r.id}: expected to rest on "${expected.name}" at y=${expected.y}, got y=${revealResult ? revealResult.y : 'not revealed'}`);
+      continue;
+    }
+
+    // Stand the hero on that same surface, at the item's (unchanged) x.
+    const collectedResult = await lorePage.evaluate((pos) => {
+      const world = window.__spyder.liveWorld;
+      world.hero.x = pos.x;
+      world.hero.y = pos.y;
+      window.__spyder.step(0.05);
+      return {
+        collected: world.lore ? world.lore.collected : false,
+        isSaved: window.__spyder.progress.isLoreFound(world.room.id),
+      };
+    }, { x: revealResult.x, y: expected.y });
+
+    if (!collectedResult.collected || !collectedResult.isSaved) {
+      allCollectPass = false;
+      collectFailures.push(r.id);
+    }
+  }
+  check('revealed web/breakable/prop items fall and rest on a platform top (or the floor) spanning their x, within 2px', allRestPass, restFailures.join(' | '));
+  check('standing the hero on that surface at the item\'s x collects it and saves it to progress', allCollectPass, collectFailures.join(', '));
+
+  // 2c. A lore pickup is a flat +200 regardless of combo, and its popup
+  // reads "+200" once — not "+200 +600" from the combo multiplier.
+  await lorePage.evaluate(async () => {
+    await window.__spyder.enterRoom('front-porch');
+  });
+  await pause(400);
+  const flatAward = await lorePage.evaluate(() => {
+    const world = window.__spyder.liveWorld;
+    const lore = window.__spyder.revealLore();
+    window.__spyder.step(1.5); // let it fall and settle
+    world.stats.combo = 3;
+    const scoreBefore = world.stats.score;
+    world.hero.x = lore.x;
+    world.hero.y = lore.y;
+    window.__spyder.step(0.05);
+    const popup = world.popups[world.popups.length - 1];
+    return {
+      scoreDelta: world.stats.score - scoreBefore,
+      popupText: popup ? popup.text : null,
+    };
+  });
+  check('lore pickup scores a flat +200 at combo x3, and the newest popup reads "+200" once', flatAward.scoreDelta === 200 && flatAward.popupText === '+200', JSON.stringify(flatAward));
+
+  // 3. The two makeover-hidden items (Kid's Bedroom, Upstairs Hallway) are
+  // revealed by the cleaning sweep and collect themselves a beat later,
+  // with no hero movement — walking into them is impossible during the
+  // makeover, since the hero gets no input then.
+  let allMakeoverPass = true;
+  const makeoverFailures = [];
+  for (const r of loreData.filter((x) => x.lore.hiddenBy === 'makeover')) {
+    await lorePage.evaluate(async (roomId) => {
+      window.__spyder.progress.reset();
+      await window.__spyder.enterRoom(roomId);
+    }, r.id);
+    await pause(400);
+    await lorePage.evaluate(() => {
+      window.__spyder.clearRoom();
+      window.__spyder.step(5.5);
+    });
+    await pause(300);
+    const result = await lorePage.evaluate(() => {
+      const world = window.__spyder.liveWorld;
+      const el = document.querySelector('[data-result="lore"]');
+      return {
+        collected: world.lore ? world.lore.collected : false,
+        isSaved: window.__spyder.progress.isLoreFound(world.room.id),
+        resultsHidden: el ? el.hidden : true,
+        resultsText: el ? el.textContent.trim() : '',
+      };
+    });
+    if (!result.collected || !result.isSaved || result.resultsHidden || !result.resultsText.startsWith('Found:')) {
+      allMakeoverPass = false;
+      makeoverFailures.push(`${r.id}: ${JSON.stringify(result)}`);
+    }
+  }
+  check('makeover-hidden lore items collect themselves during the makeover (no hero movement) and the results card shows "Found: …"', allMakeoverPass, makeoverFailures.join(' | '));
+
+  // 3. Results card shows "Found: <item>" when found in that run, not on replay
+  await lorePage.evaluate(async () => {
+    window.__spyder.progress.reset();
+    await window.__spyder.enterRoom('living-room');
+  });
+  await pause(600);
+  await lorePage.evaluate(() => {
+    window.__spyder.revealLore();
+    const world = window.__spyder.liveWorld;
+    world.hero.x = world.lore.x;
+    world.hero.y = world.lore.y + 45;
+  });
+  await lorePage.evaluate(() => {
+    window.__spyder.step(0.1);
+    window.__spyder.clearRoom();
+    window.__spyder.step(5.5);
+  });
+  await pause(400);
+  const resultsCardLore = await lorePage.evaluate(() => {
+    const el = document.querySelector('[data-result="lore"]');
+    return {
+      hidden: el ? el.hidden : true,
+      text: el ? el.textContent.trim() : '',
+    };
+  });
+  check('results card shows "Found: <item>" under story object when found in that run', !resultsCardLore.hidden && resultsCardLore.text.startsWith('Found:'), JSON.stringify(resultsCardLore));
+
+  // 4. House map shows tiny ink star next to room name when lore item is found
+  await lorePage.evaluate(async () => {
+    await window.__spyder.setup('map');
+  });
+  await pause(400);
+  const mapStars = await lorePage.evaluate(() => {
+    return document.querySelectorAll('.map-lore-star').length;
+  });
+  check('house map shows tiny ink star for rooms with found lore item', mapStars >= 1, `found ${mapStars} star(s)`);
+
+  // 5. Scrapbook screen reached from Title, Map, and Pause
+  // From Map:
+  await lorePage.click('[data-card="map"] [data-action="scrapbook"]');
+  await pause(300);
+  check('Scrapbook reached from House map ("Scrapbook" link)', (await lorePage.evaluate(() => window.__spyder.screen)) === 'scrapbook');
+  // Cover shows "For Tommy" and counter "Found X of 12"
+  const coverInfo = await lorePage.evaluate(() => {
+    const title = document.querySelector('.scrapbook-cover__title')?.textContent || '';
+    const counter = document.querySelector('.scrapbook-cover__counter')?.textContent || '';
+    return { title, counter };
+  });
+  check('Scrapbook cover shows "For Tommy" and "Found X of 12" counter', coverInfo.title === 'For Tommy' && /Found \d+ of 12/.test(coverInfo.counter), JSON.stringify(coverInfo));
+
+  // Page turning: ArrowRight or D opens page 1 (Front Porch)
+  await lorePage.keyboard.press('ArrowRight');
+  await pause(300);
+  const page1Info = await lorePage.evaluate(() => {
+    const roomName = document.querySelector('.scrapbook-page__room-name')?.textContent || '';
+    const num = document.querySelector('.scrapbook-page__num')?.textContent || '';
+    return { roomName, num };
+  });
+  check('Scrapbook turns page on ArrowRight: shows Front Porch', page1Info.roomName === 'Front Porch' && page1Info.num === '1', JSON.stringify(page1Info));
+
+  // Esc closes scrapbook
+  await lorePage.keyboard.press('Escape');
+  await pause(300);
+  check('Esc closes scrapbook and returns to previous screen', (await lorePage.evaluate(() => window.__spyder.screen)) === 'map');
+
+  // Reached from Title:
+  await lorePage.evaluate(async () => {
+    await window.__spyder.setup('title');
+  });
+  await pause(300);
+  await lorePage.click('[data-card="title"] [data-action="scrapbook"]');
+  await pause(300);
+  check('Scrapbook reached from Title card', (await lorePage.evaluate(() => window.__spyder.screen)) === 'scrapbook');
+  await lorePage.keyboard.press('Escape');
+  await pause(300);
+
+  // Reached from Pause:
+  await lorePage.evaluate(async () => {
+    await window.__spyder.enterRoom('living-room');
+    await window.__spyder.setup('pause');
+  });
+  await pause(300);
+  await lorePage.click('[data-card="pause"] [data-action="scrapbook"]');
+  await pause(300);
+  check('Scrapbook reached from Pause card', (await lorePage.evaluate(() => window.__spyder.screen)) === 'scrapbook');
+  await lorePage.keyboard.press('Escape');
+  await pause(300);
+
+  // Prompt 17 fix 1: no fallback Memories strip left in the pause or
+  // how-to-play cards (that was prompt 18's stand-in until this prompt
+  // landed); the scrapbook's own Memories page is the place for it now.
+  const pauseHasStrip = await lorePage.evaluate(() => Boolean(document.querySelector('[data-card="pause"] [data-cutscene-memories]')));
+  check('pause card has no fallback Memories strip', !pauseHasStrip);
+
+  await lorePage.evaluate(async () => {
+    await window.__spyder.setup('howto');
+  });
+  await pause(300);
+  const howtoHasStrip = await lorePage.evaluate(() => Boolean(document.querySelector('[data-card="howto"] [data-cutscene-memories]')));
+  check('how-to-play card has no fallback Memories strip', !howtoHasStrip);
+
+  // The scrapbook's Memories page reads Spyder.cutscenes.memories() fresh
+  // every time it opens, so a cutscene seen a minute ago shows up there.
+  const memoriesFreshness = await lorePage.evaluate(() => {
+    const S = window.Spyder;
+    window.__spyder.progress.markCutsceneSeen('prologue');
+    const root = document.createElement('div');
+    root.innerHTML = '<div data-scrapbook-sheet></div>';
+    const scr = S.createScrapbook(root, { progress: S.progress, onClose: () => {} });
+    scr.open();
+    scr.pageIndex = 13;
+    scr.render();
+    const seen = scr.sheetEl.querySelector('.scrapbook-memories-item.is-seen');
+    return { hasSeenItem: Boolean(seen), text: seen ? seen.textContent.trim() : '' };
+  });
+  check('after markCutsceneSeen("prologue"), the scrapbook\'s Memories page lists it as seen', memoriesFreshness.hasSeenItem, JSON.stringify(memoriesFreshness));
+
+  // Never cut a quote in half: the Master Bedroom letter's firstSentence
+  // must run to the end of its quote, so it has a closing quotation mark
+  // for every opening one.
+  const masterBedroomSentence = await lorePage.evaluate(() => {
+    const room = window.Spyder.rooms.get('master-bedroom');
+    const lore = window.Spyder.lore.create(room.layout.lore, room, { hero: null, layout: room.layout });
+    return lore.firstSentence;
+  });
+  const quoteCount = (masterBedroomSentence.match(/"/g) || []).length;
+  check('Master Bedroom\'s firstSentence has an even number of " characters (no quote cut in half)', quoteCount % 2 === 0, masterBedroomSentence);
+
+  // Memories page check
+  const memoriesCheck = await lorePage.evaluate(() => {
+    const S = window.Spyder;
+    // Without Spyder.cutscenes: no memories page
+    const totalWithout = document.querySelectorAll('.scrapbook-double-page--memories').length;
+    // With mock Spyder.cutscenes:
+    let totalWith = 0;
+    S.cutscenes = {
+      memories: () => [{ id: 'prologue', title: 'Prologue: The Letter', seen: true }],
+      play: () => {},
+    };
+    const root = document.createElement('div');
+    root.innerHTML = '<div data-scrapbook-sheet></div>';
+    const scr = S.createScrapbook(root, { progress: S.progress, onClose: () => {} });
+    scr.open();
+    scr.pageIndex = 13;
+    scr.render();
+    totalWith = scr.sheetEl.querySelectorAll('.scrapbook-double-page--memories').length;
+    delete S.cutscenes;
+    return { totalWithout, totalWith };
+  });
+  check('Memories page is hidden when Spyder.cutscenes missing, and renders when API exists', memoriesCheck.totalWithout === 0 && memoriesCheck.totalWith === 1);
+
+} catch (err) {
+  check('prompt 17 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (lore page)', loreErrors.length === 0, loreErrors.join(' | '));
+  await lorePage.close();
+}
+
+// ── Prompt 19: Secret rooms & Basement ────────────────────────────────
+console.log('── prompt 19: secret rooms & basement ──');
+const basementPage = await context.newPage();
+const basementErrors = watchErrors(basementPage, 'basement');
+try {
+  await openQa(basementPage, gameUrl());
+
+  // 1. __spyder.grantKeys() sets both keys
+  const grantKeysTest = await basementPage.evaluate(() => {
+    window.__spyder.grantKeys();
+    return {
+      cellar: window.__spyder.progress.hasKey('cellar'),
+      garden: window.__spyder.progress.hasKey('garden'),
+    };
+  });
+  check('__spyder.grantKeys() sets both cellar and garden keys', grantKeysTest.cellar && grantKeysTest.garden);
+
+  // 2. Secret room status rules
+  const statusTest = await basementPage.evaluate(() => {
+    const p = window.Spyder.progress;
+    const rooms = window.Spyder.rooms;
+
+    p.reset();
+    const b0 = rooms.statusOf('basement', p);
+    const g0 = rooms.statusOf('greenhouse', p);
+    const w0 = rooms.statusOf('the-wall', p);
+
+    p.setKey('cellar', true);
+    const b1 = rooms.statusOf('basement', p);
+    const g1 = rooms.statusOf('greenhouse', p);
+
+    p.setKey('garden', true);
+    const g2 = rooms.statusOf('greenhouse', p);
+    const w1 = rooms.statusOf('the-wall', p);
+
+    p.recordClear('basement', { score: 100, bestCombo: 1, untouched: false, time: 10 });
+    p.recordClear('greenhouse', { score: 100, bestCombo: 1, untouched: false, time: 10 });
+    const w2 = rooms.statusOf('the-wall', p);
+
+    return { b0, g0, w0, b1, g1, g2, w1, w2 };
+  });
+  check(
+    'secret rooms status rules: basement open on cellar key, greenhouse on garden key, the-wall when both cleared',
+    statusTest.b0 === 'secret' && statusTest.b1 === 'open' &&
+    statusTest.g0 === 'secret' && statusTest.g1 === 'secret' && statusTest.g2 === 'open' &&
+    statusTest.w0 === 'secret' && statusTest.w1 === 'secret' && statusTest.w2 === 'open',
+    JSON.stringify(statusTest),
+  );
+
+  // 3. Save migration: existing saves with attic cleared get cellar key on load
+  const migrationTest = await basementPage.evaluate(() => {
+    const raw = {
+      cleared: { attic: { best: 1000, bestCombo: 3, untouched: false, time: 20 } },
+      found: [],
+    };
+    const p = window.Spyder.progress.sanitise(raw);
+    return {
+      hasCellar: p.keys?.cellar === true,
+      hasGarden: p.keys?.garden === true,
+      keys: p.keys,
+    };
+  });
+  check('save migration: existing saves with attic cleared get keys.cellar', migrationTest.hasCellar && !migrationTest.hasGarden, JSON.stringify(migrationTest));
+
+  // 3b. secretNotes (the map's "There's more house than you think." line,
+  // shown once per newly opened room) survives a save → sanitise round trip.
+  const secretNotesRoundTrip = await basementPage.evaluate(() => {
+    const p = window.Spyder.progress;
+    p.reset();
+    p.markSecretNote('basement');
+    const before = p.secretNoteSeen('basement');
+    const after = window.Spyder.progress.sanitise(JSON.parse(JSON.stringify(p.data)));
+    return { before, afterHasIt: after.secretNotes.includes('basement'), afterOther: after.secretNotes.includes('greenhouse') };
+  });
+  check(
+    'progress: secretNotes survives a save → sanitise round trip',
+    secretNotesRoundTrip.before === true && secretNotesRoundTrip.afterHasIt === true && secretNotesRoundTrip.afterOther === false,
+    JSON.stringify(secretNotesRoundTrip),
+  );
+
+  // 4. Room 13 Basement registration and layout
+  const basementRoomTest = await basementPage.evaluate(() => {
+    const r = window.Spyder.rooms.get('basement');
+    if (!r) return null;
+    const plats = r.layout.platforms;
+    const webs = r.makeWebs ? r.makeWebs() : [];
+    const hasKickGoal = r.rules?.extraGoals?.some((g) => g.id === 'kick-boiler');
+    return {
+      number: r.number,
+      act: r.act,
+      secret: r.secret,
+      platformCount: plats.length,
+      webCount: webs.length,
+      hasKickGoal,
+      headLampLength: r.headLamp?.length,
+    };
+  });
+  check(
+    'basement: room 13 registered (act 4, secret, 10 platforms, 7 webs, extraGoal kick-boiler)',
+    basementRoomTest &&
+      basementRoomTest.number === 13 &&
+      basementRoomTest.act === 4 &&
+      basementRoomTest.secret === true &&
+      basementRoomTest.platformCount === 10 &&
+      basementRoomTest.webCount === 7 &&
+      basementRoomTest.hasKickGoal &&
+      basementRoomTest.headLampLength === 560,
+    JSON.stringify(basementRoomTest),
+  );
+
+  // 5. Crate to shelf jump proven with real hero physics
+  const jumpProof = await basementPage.evaluate(() => {
+    const r = window.Spyder.rooms.get('basement');
+    const hero = new window.Spyder.Hero(780, 700);
+    hero.onGround = true;
+    hero.standingOn = r.layout.platforms.find((p) => p.name === 'crate-top');
+
+    let jumped = false;
+    let landedOnShelf = false;
+    let landX = 0, landY = 0;
+
+    for (let frame = 0; frame < 90; frame++) {
+      const dt = 1 / 60;
+      const shouldJump = !jumped && hero.x >= 840 && hero.onGround;
+      if (shouldJump) jumped = true;
+      const input = {
+        right: true,
+        left: false,
+        jumpPressed: shouldJump,
+        jumpHeld: true,
+        aim: 0,
+      };
+      hero.update(dt, input, r.layout);
+      if (hero.onGround && hero.standingOn?.name === 'jar-shelf') {
+        landedOnShelf = true;
+        landX = hero.x;
+        landY = hero.y;
+        break;
+      }
+    }
+    return { landedOnShelf, landX, landY };
+  });
+  check(
+    'crate to shelf jump (rise 110, gap 200): proven with real hero physics (walk and jump)',
+    jumpProof.landedOnShelf && jumpProof.landY === 590 && jumpProof.landX >= 1060 && jumpProof.landX <= 1320,
+    JSON.stringify(jumpProof),
+  );
+
+  // 6. Shadow Spider registration & behavior
+  const shadowSpiderTest = await basementPage.evaluate(() => {
+    const S = window.Spyder;
+    const shadow = S.spiders.ShadowSpider
+      ? new S.spiders.ShadowSpider({ x: 960, y: 935 })
+      : null;
+    if (!shadow) return null;
+
+    const mockDarkWorld = {
+      light: { brightnessAt: () => 0.02 },
+      hero: { x: 700, y: 935 },
+      time: 1,
+    };
+    shadow.update(0.1, mockDarkWorld);
+    const darkOpacity = shadow.opacity;
+
+    const mockLitWorld = {
+      light: { brightnessAt: () => 0.8 },
+      hero: { x: 700, y: 935 },
+      time: 1.1,
+    };
+    shadow.update(0.1, mockLitWorld);
+    const litOpacity = shadow.opacity;
+    const freezeTimer = shadow.freezeTimer;
+
+    return {
+      scale: shadow.rig.scale,
+      health: shadow.health,
+      darkOpacity,
+      litOpacity,
+      freezeTimer,
+    };
+  });
+  check(
+    'shadow spider: registered, 3 HP, scale 1.05, opacity follows light (<=0.08 in dark, full in light), freezes in light',
+    shadowSpiderTest &&
+      shadowSpiderTest.health === 3 &&
+      shadowSpiderTest.scale === 1.05 &&
+      shadowSpiderTest.darkOpacity <= 0.08 &&
+      shadowSpiderTest.litOpacity > 0.5 &&
+      shadowSpiderTest.freezeTimer > 0,
+    JSON.stringify(shadowSpiderTest),
+  );
+
+  // 7. Staged QA states check for Basement
+  await openQa(basementPage, gameUrl('qa=1&room=basement'));
+
+  for (const state of ['dirty', 'action', 'blackout', 'makeover', 'clean', 'results']) {
+    await basementPage.evaluate((s) => window.__spyder.setup(s), state);
+    await pause(250);
+    const stateOk = await basementPage.evaluate(() => window.__spyder.world !== null);
+    check(`basement QA state ${state} stages without errors`, stateOk);
+  }
+
+  // 8. Results card lines for Basement
+  const basementResultsCard = await basementPage.evaluate(() => {
+    const keyEl = document.querySelector('[data-result="key"]');
+    return keyEl && !keyEl.hidden ? keyEl.textContent : '';
+  });
+  check(
+    'basement results card: shows "Found: the garden door"',
+    basementResultsCard.includes('garden door'),
+    basementResultsCard,
+  );
+
+  // ── Prompt 19 fix: boiler kick, bulb cycle, blackout (driven through play) ──
+
+  // 9. Kick-boiler, room not clear, hero at the boiler door, press Down twice
+  const kickNotClear = await basementPage.evaluate(async () => {
+    const S = window.Spyder;
+    const room = S.rooms.get('basement');
+    const press = (code) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+    };
+    let result = {};
+    room.qa.states._kickNotClear = (api) => {
+      api.setState('playing');
+      api.holdDirector();
+      api.placeHero(1530, 'floor');
+      press('ArrowDown');
+      api.step(1 / 60);
+      press('ArrowDown');
+      api.step(1 / 60);
+      result = {
+        kickComplete: api.world.isGoalComplete('kick-boiler'),
+        state: api.world.state,
+      };
+    };
+    await window.__spyder.setup('_kickNotClear');
+    return result;
+  });
+  check(
+    'basement kick-boiler: room not clear, Down x2 through play → kick-boiler not complete, no makeover',
+    kickNotClear.kickComplete === false && kickNotClear.state === 'playing',
+    JSON.stringify(kickNotClear),
+  );
+
+  // 10. Kick-boiler, room staged clear (kills = quota, webs torn, critters cleared),
+  // press Down twice → kick-boiler complete and the makeover starts
+  const kickClear = await basementPage.evaluate(async () => {
+    const S = window.Spyder;
+    const room = S.rooms.get('basement');
+    const press = (code) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+    };
+    let result = {};
+    room.qa.states._kickClear = (api) => {
+      api.setState('playing');
+      api.holdDirector();
+      api.placeHero(1530, 'floor');
+      api.setScore({ kills: api.world.rules.quota });
+      for (const w of api.world.webs) for (const seg of w.segments) seg.alive = false;
+      api.world.critters.length = 0; // the room's own egg sacs otherwise keep it "not clear"
+      press('ArrowDown');
+      api.step(1 / 60);
+      press('ArrowDown');
+      api.step(1 / 60);
+      result = {
+        kickComplete: api.world.isGoalComplete('kick-boiler'),
+        state: api.world.state,
+      };
+    };
+    await window.__spyder.setup('_kickClear');
+    return result;
+  });
+  check(
+    'basement kick-boiler: room staged clear, Down x2 through play → kick-boiler complete, makeover starts',
+    kickClear.kickComplete === true && kickClear.state === 'makeover',
+    JSON.stringify(kickClear),
+  );
+
+  // 11. Bulb cycle timing over 40 s of simulated game time: cuts every
+  // 11–14 s on-stretch + 2.6 s (0.4 s warn + 2.2 s cut), each cut lasting 2.2 s,
+  // each cut preceded by 0.4 s of bulbWarn.
+  const bulbCycle = await basementPage.evaluate(async () => {
+    const S = window.Spyder;
+    const room = S.rooms.get('basement');
+    let result = {};
+    room.qa.states._bulbCycle = (api) => {
+      api.setState('playing');
+      api.holdDirector();
+      const cutStarts = [];
+      const cutEnds = [];
+      const warnStarts = [];
+      let prevCut = false;
+      let prevWarn = false;
+      for (let i = 0; i < 40 * 60; i++) {
+        api.step(1 / 60);
+        const live = api.world.live;
+        const t = api.world.time;
+        if (live.bulbCut && !prevCut) cutStarts.push(t);
+        if (!live.bulbCut && prevCut) cutEnds.push(t);
+        if (live.bulbWarn && !prevWarn) warnStarts.push(t);
+        prevCut = live.bulbCut;
+        prevWarn = live.bulbWarn;
+      }
+      result = { cutStarts, cutEnds, warnStarts };
+    };
+    await window.__spyder.setup('_bulbCycle');
+    return result;
+  });
+  const FRAME = 1 / 60;
+  const cutGaps = [];
+  for (let i = 1; i < bulbCycle.cutStarts.length; i++) {
+    cutGaps.push(bulbCycle.cutStarts[i] - bulbCycle.cutStarts[i - 1]);
+  }
+  const cutDurations = bulbCycle.cutStarts
+    .map((s, i) => (bulbCycle.cutEnds[i] !== undefined ? bulbCycle.cutEnds[i] - s : null))
+    .filter((d) => d !== null);
+  const warnLeads = bulbCycle.cutStarts
+    .map((s, i) => (bulbCycle.warnStarts[i] !== undefined ? s - bulbCycle.warnStarts[i] : null))
+    .filter((d) => d !== null);
+  check(
+    'basement bulb cycle: at least 2 cuts observed in 40 s of game time',
+    bulbCycle.cutStarts.length >= 2,
+    JSON.stringify(bulbCycle.cutStarts),
+  );
+  check(
+    'basement bulb cycle: gap between cut starts is 11.0-14.0 s on-stretch + 2.6 s (±1 frame)',
+    cutGaps.length > 0 && cutGaps.every((g) => g >= 13.6 - FRAME - 1e-6 && g <= 16.6 + FRAME + 1e-6),
+    JSON.stringify(cutGaps),
+  );
+  check(
+    'basement bulb cycle: every cut lasts 2.2 s (±1 frame)',
+    cutDurations.length > 0 && cutDurations.every((d) => Math.abs(d - 2.2) <= FRAME + 1e-6),
+    JSON.stringify(cutDurations),
+  );
+  check(
+    'basement bulb cycle: bulbWarn precedes each cut by 0.4 s (±1 frame)',
+    warnLeads.length > 0 && warnLeads.every((d) => Math.abs(d - 0.4) <= FRAME + 1e-6),
+    JSON.stringify(warnLeads),
+  );
+
+  // 12. `blackout` QA state: the bulb is forced off
+  const blackoutBulb = await basementPage.evaluate(async () => {
+    const S = window.Spyder;
+    const room = S.rooms.get('basement');
+    const original = room.qa.states.blackout;
+    let result = {};
+    room.qa.states.blackout = (api) => {
+      original(api);
+      result = { bulbCut: api.world.live.bulbCut, bulbLevel: api.world.live.bulbLevel };
+    };
+    await window.__spyder.setup('blackout');
+    room.qa.states.blackout = original;
+    return result;
+  });
+  check(
+    'basement `blackout` QA state: live.bulbCut === true, live.bulbLevel === 0',
+    blackoutBulb.bulbCut === true && blackoutBulb.bulbLevel === 0,
+    JSON.stringify(blackoutBulb),
+  );
+
+  // 13. `blackout` QA state: exactly one alive shadow, half-lit, bulb cut.
+  const blackoutShadow = await basementPage.evaluate(async () => {
+    const S = window.Spyder;
+    const room = S.rooms.get('basement');
+    const original = room.qa.states.blackout;
+    let result = {};
+    room.qa.states.blackout = (api) => {
+      original(api);
+      const shadows = api.world.critters.filter((c) => c.alive && c.kind === 'shadow');
+      result = {
+        count: shadows.length,
+        opacities: shadows.map((s) => s.opacity),
+        bulbCut: api.world.live.bulbCut,
+      };
+    };
+    await window.__spyder.setup('blackout');
+    room.qa.states.blackout = original;
+    return result;
+  });
+  check(
+    'basement `blackout` QA state: exactly one alive shadow, opacity 0.3-0.7, bulbCut === true',
+    blackoutShadow.count === 1 &&
+      blackoutShadow.opacities.every((o) => o >= 0.3 && o <= 0.7) &&
+      blackoutShadow.bulbCut === true,
+    JSON.stringify(blackoutShadow),
+  );
+
+  // 14. `action` QA state: at least one alive shadow, fully lit.
+  const actionShadow = await basementPage.evaluate(async () => {
+    await window.__spyder.setup('action');
+    const world = window.__spyder.liveWorld;
+    const shadows = world.critters.filter((c) => c.alive && c.kind === 'shadow');
+    return { count: shadows.length, opacities: shadows.map((s) => s.opacity) };
+  });
+  check(
+    'basement `action` QA state: at least one alive shadow, opacity >= 0.9',
+    actionShadow.count >= 1 && actionShadow.opacities.some((o) => o >= 0.9),
+    JSON.stringify(actionShadow),
+  );
+
+} catch (err) {
+  check('prompt 19 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (basement page)', basementErrors.length === 0, basementErrors.join(' | '));
+  await basementPage.close();
+}
+
+// ── Prompt 20: The Greenhouse ─────────────────────────────────────────
+console.log('── prompt 20: the greenhouse ──');
+const greenhousePage = await context.newPage();
+const greenhouseErrors = watchErrors(greenhousePage, 'greenhouse');
+try {
+  await openQa(greenhousePage, gameUrl('qa=1&room=greenhouse'));
+  const greenhouseData = await greenhousePage.evaluate(() => {
+    const S = window.Spyder;
+    const r = S.rooms.get('greenhouse');
+    if (!r) return null;
+    const layout = r.layout;
+    const platform = (name) => layout.platforms.find((p) => p.name === name);
+    const jumps = [
+      ['floor','potting-bench',1], ['floor','right-tier-1',-1], ['potting-bench','left-tier-1',-1],
+      ['left-tier-1','left-tier-2',1], ['left-tier-2','left-tier-3',1],
+      ['right-tier-1','right-tier-2',-1], ['right-tier-2','right-tier-3',-1], ['right-tier-3','right-tier-4',-1],
+      ['left-tier-3','iron-walkway',1], ['right-tier-4','iron-walkway',-1],
+      ['iron-walkway','hanging-planter-a',-1], ['iron-walkway','hanging-planter-b',1],
+      ['hanging-planter-a','upper-gallery-left',-1], ['hanging-planter-b','upper-gallery-right',1],
+      ['upper-gallery-left','trellis-rung-1',1], ['upper-gallery-right','trellis-rung-1',-1],
+      ['trellis-rung-1','trellis-rung-2',0], ['trellis-rung-2','trellis-rung-3',0],
+      ['trellis-rung-3','roof-catwalk',1], ['roof-catwalk','ridge-vent-ledge',1],
+    ];
+    function canReach(fromName, toName, dir) {
+      const from = platform(fromName); const to = platform(toName);
+      if (!from || !to) return false;
+      const lo = Math.max(from.x0 + 16, to.x0 - 180);
+      const hi = Math.min(from.x1 - 16, to.x1 + 180);
+      for (let startX = lo; startX <= hi; startX += 20) {
+        for (let jumpAt = 0; jumpAt <= 20; jumpAt += 4) {
+          const hero = new S.Hero(startX, from.y);
+          hero.onGround = true; hero.standingOn = from; hero.facing = dir;
+          let reached = false;
+          for (let f = 0; f < 130; f++) {
+            const jumpNow = f === jumpAt;
+            hero.update(1 / 60, {
+              right: dir > 0, left: dir < 0, jumpPressed: jumpNow, jumpHeld: true,
+              downPressed: false, aim: 0,
+            }, { platforms: layout.platforms, bounds: layout.bounds });
+            if (hero.onGround && hero.standingOn?.name === toName) { reached = true; break; }
+            if (f > jumpAt + 4 && hero.onGround && hero.standingOn && hero.standingOn.y > to.y) break;
+            if (hero.y > layout.GROUND + 40) break;
+          }
+          if (reached) return true;
+        }
+      }
+      return false;
+    }
+    const jumpResults = jumps.map(([from, to, dir]) => ({ from, to, ok: canReach(from, to, dir) }));
+    const risesOk = jumps.every(([from, to]) => platform(from).y - platform(to).y > 0 && platform(from).y - platform(to).y <= 150);
+    const pattern = r.rules.spawnPattern;
+    const typeCounts = Object.fromEntries(r.rules.types.map((kind) => [kind, pattern.filter((item) => item === kind).length]));
+    return {
+      number: r.number, act: r.act, secret: r.secret, worldHeight: layout.worldHeight,
+      tagText: r.markedTagText,
+      platformCount: layout.platforms.length, risesOk, jumpResults, webCount: r.makeWebs().length,
+      spawnCount: pattern.length, typeCounts, livePotCount: r.createLive().pots.length,
+      markedDrawer: typeof S.rooms.get('greenhouse').drawMarkedSac === 'function',
+    };
+  });
+  check('greenhouse: secret room 14 in act 4, 1920×2160 world', greenhouseData && greenhouseData.number === 14 && greenhouseData.act === 4 && greenhouseData.secret && greenhouseData.worldHeight === 2160, JSON.stringify(greenhouseData && { number: greenhouseData.number, act: greenhouseData.act, secret: greenhouseData.secret, worldHeight: greenhouseData.worldHeight }));
+  check('greenhouse: 19 platforms, ≤150 px rises and 10 webs', greenhouseData && greenhouseData.platformCount === 19 && greenhouseData.risesOk && greenhouseData.webCount === 10, JSON.stringify(greenhouseData && { platforms: greenhouseData.platformCount, risesOk: greenhouseData.risesOk, webs: greenhouseData.webCount }));
+  check('greenhouse: every platform step reachable with real hero physics (walk + jump)', greenhouseData && greenhouseData.jumpResults.every((j) => j.ok), (greenhouseData ? greenhouseData.jumpResults.filter((j) => !j.ok).map((j) => `${j.from}→${j.to}`).join(', ') : '') || 'all reachable');
+  check('greenhouse: 17 spiders in the required type counts', greenhouseData && greenhouseData.spawnCount === 17 && greenhouseData.typeCounts.string === 6 && greenhouseData.typeCounts.jumper === 5 && greenhouseData.typeCounts.crawler === 4 && greenhouseData.typeCounts.webWeaver === 2, JSON.stringify(greenhouseData && greenhouseData.typeCounts));
+  check('greenhouse marked-sac tags carry the exact A. note', greenhouseData && greenhouseData.tagText === 'Sleeping. Leave them be? — A.');
+  check('greenhouse: six live pots and a blockout marked-sac drawer', greenhouseData && greenhouseData.livePotCount === 6 && greenhouseData.markedDrawer);
+
+  await greenhousePage.evaluate(() => window.__spyder.setup('upperGallery'));
+  const gallery = await greenhousePage.evaluate(() => ({
+    sacs: window.__spyder.sacs(), marked: window.__spyder.liveWorld.live.markedSacs.length,
+    ordinary: window.__spyder.liveWorld.critters.filter((c) => c.kind === 'egg' && !c.marked).length,
+  }));
+  check('greenhouse QA upperGallery stages 3 marked and 5 ordinary sacs; choice starts null', gallery.sacs && gallery.sacs.spared === null && gallery.sacs.intact === 3 && gallery.marked === 3 && gallery.ordinary === 5, JSON.stringify(gallery));
+  await greenhousePage.evaluate(() => window.__spyder.setup('action'));
+  const potAction = await greenhousePage.evaluate(() => {
+    const p = window.__spyder.liveWorld.live.pots[5];
+    return { state: p.state, y: p.y, timer: p.timer };
+  });
+  check('greenhouse QA action stages a pot wobbling and falling', potAction.state === 'falling' && potAction.y > 1118, JSON.stringify(potAction));
+
+  await greenhousePage.evaluate(() => window.__spyder.setup('upperGallery'));
+  const dartTriggered = await greenhousePage.evaluate(() => {
+    const w = window.__spyder.liveWorld; const p = w.live.pots[5];
+    return w.emit('dart', { dart: { px: p.x - 60, py: p.y, x: p.x + 60, y: p.y } });
+  });
+  await greenhousePage.evaluate(() => window.__spyder.step(0.7));
+  const dartPot = await greenhousePage.evaluate(() => window.__spyder.liveWorld.live.pots[5]);
+  check('greenhouse a dart hit starts the pot wobble and fall', dartTriggered && dartPot.state === 'falling' && dartPot.y > 1118);
+  await greenhousePage.evaluate(() => window.__spyder.setup('potImpact'));
+  const potImpact = await greenhousePage.evaluate(() => ({ nerve: window.__spyder.liveWorld.hero.nerve, pot: window.__spyder.liveWorld.live.pots[5].state }));
+  check('greenhouse falling pot breaks and hurts like a jumper bite (12 nerve)', potImpact.pot === 'broken' && potImpact.nerve === 88, JSON.stringify(potImpact));  await greenhousePage.evaluate(() => window.__spyder.setup('clean'));
+  const cleanStage = await greenhousePage.evaluate(() => ({
+    state: window.__spyder.state, cameraY: window.__spyder.liveWorld.cameraY,
+    aliveMarked: window.__spyder.liveWorld.live.markedSacs.filter((s) => s.alive).length,
+    aliveOrdinary: window.__spyder.liveWorld.critters.filter((c) => c.alive && c.kind === 'egg' && !c.marked).length,
+  }));
+  check('greenhouse QA clean keeps all marked sacs and removes ordinary sacs at mid height', cleanStage.state === 'restored' && cleanStage.aliveMarked === 3 && cleanStage.aliveOrdinary === 0 && cleanStage.cameraY > 0 && cleanStage.cameraY < 1080, JSON.stringify(cleanStage));
+  await greenhousePage.evaluate(() => window.__spyder.setup('cameraTop'));
+  const cameraTop = await greenhousePage.evaluate(() => window.__spyder.liveWorld.cameraY);
+  await greenhousePage.evaluate(() => window.__spyder.setup('cameraBottom'));
+  const cameraBottom = await greenhousePage.evaluate(() => ({ y: window.__spyder.liveWorld.cameraY, max: window.__spyder.liveWorld.room.layout.worldHeight - 1080 }));
+  check('greenhouse camera follows and clamps at top and bottom', cameraTop >= 0 && cameraTop < 2 && cameraBottom.y === cameraBottom.max && cameraBottom.y === 1080, `top ${cameraTop}, bottom ${cameraBottom.y}/${cameraBottom.max}`);
+
+  async function clearGreenhouseAfterSetup(popOne) {
+    await greenhousePage.evaluate((pop) => {
+      const w = window.__spyder.liveWorld;
+      if (pop) w.live.markedSacs[0].kill(w);
+      window.__spyder.clearRoom();
+      window.__spyder.play();
+    }, popOne);
+    await greenhousePage.waitForTimeout(250);
+    return greenhousePage.evaluate(() => ({
+      state: window.__spyder.state, ...window.__spyder.sacs(),
+    }));
+  }
+  await greenhousePage.evaluate(() => window.Spyder.progress.reset());
+  await greenhousePage.evaluate(() => window.__spyder.setup('upperGallery'));
+  const intactClear = await clearGreenhouseAfterSetup(false);
+  check('greenhouse first clear with intact marked sacs saves sparedSacs=true; they do not block clear', intactClear.spared === true && intactClear.intact === 3 && intactClear.state === 'makeover', JSON.stringify(intactClear));
+  await greenhousePage.evaluate(() => window.__spyder.setup('upperGallery'));
+  const replayClear = await clearGreenhouseAfterSetup(true);
+  check('greenhouse replay can pop a marked sac without changing the first-clear save', replayClear.spared === true && replayClear.intact === 2, JSON.stringify(replayClear));
+  await greenhousePage.evaluate(() => window.Spyder.progress.reset());
+  await greenhousePage.evaluate(() => window.__spyder.setup('upperGallery'));
+  const poppedClear = await clearGreenhouseAfterSetup(true);
+  check('greenhouse first clear after popping a marked sac saves sparedSacs=false', poppedClear.spared === false && poppedClear.intact === 2, JSON.stringify(poppedClear));
+  await greenhousePage.evaluate(() => { window.Spyder.progress.reset(); window.Spyder.progress.setSparedSacs(true); });
+  await greenhousePage.evaluate(() => window.__spyder.setup('results'));
+  const thanks = await greenhousePage.evaluate(() => {
+    const line = document.querySelector('[data-result="greenhouse-thanks"]');
+    return { text: line?.textContent.trim(), visible: Boolean(line && !line.hidden) };
+  });
+  check('greenhouse results card shows the approved “Thank you.” line when spared', thanks.visible && thanks.text === 'Thank you.');
+  await greenhousePage.evaluate(() => { window.Spyder.progress.reset(); window.Spyder.progress.setSparedSacs(false); });
+  await greenhousePage.evaluate(() => window.__spyder.setup('results'));
+  const noThanks = await greenhousePage.evaluate(() => document.querySelector('[data-result="greenhouse-thanks"]')?.hidden);
+  check('greenhouse results card hides “Thank you.” when a marked sac was popped', noThanks === true);
+} catch (err) {
+  check('prompt 20 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (greenhouse page)', greenhouseErrors.length === 0, greenhouseErrors.join(' | '));
+  await greenhousePage.close();
+}
+// ── Prompt 21: The Wall & Old Grey ────────────────────────────────────
+console.log('── prompt 21: the wall & old grey ──');
+const wallPage = await context.newPage();
+const wallErrors = watchErrors(wallPage, 'the-wall');
+try {
+  await openQa(wallPage, gameUrl('qa=1&room=the-wall'));
+
+  // 1. Room 15 registration, webs, boss, platform rises, and jump reach —
+  // every step proven with the real Hero class: walk and jump through input.
+  const wallData = await wallPage.evaluate(() => {
+    const S = window.Spyder;
+    const r = S.rooms.get('the-wall');
+    if (!r) return null;
+    const L = r.layout;
+    const plat = (n) => L.platforms.find((p) => p.name === n);
+    const JUMPS = [
+      ['floor', 'rubble-l1', 1], ['rubble-l1', 'rubble-l2', 1], ['rubble-l2', 'rubble-l3', -1],
+      ['rubble-l3', 'ledge-l', 1], ['ledge-l', 'mantel', 1],
+      ['floor', 'rubble-r1', -1], ['rubble-r1', 'rubble-r2', -1], ['rubble-r2', 'rubble-r3', 1],
+      ['rubble-r3', 'ledge-r', -1], ['ledge-r', 'mantel', -1],
+    ];
+    function canReach(fromName, toName, dir) {
+      const from = plat(fromName);
+      const to = plat(toName);
+      if (!from || !to) return false;
+      const lo = from.name === 'floor' ? to.x0 - 60 : from.x0 + 1;
+      const hi = from.name === 'floor' ? to.x1 + 60 : from.x1 - 1;
+      for (let startX = lo; startX <= hi; startX += 5) {
+        if (startX < from.x0 || startX > from.x1) continue;
+        for (let jumpAt = 0; jumpAt <= 24; jumpAt += 2) {
+          const hero = new S.Hero(startX, from.y);
+          hero.onGround = true;
+          hero.standingOn = from;
+          hero.facing = dir;
+          let ok = false;
+          for (let f = 0; f < 150; f++) {
+            const dt = 1 / 60;
+            const jumpNow = f === jumpAt;
+            hero.update(dt, {
+              right: dir > 0, left: dir < 0, jumpPressed: jumpNow, jumpHeld: true, downPressed: false, aim: 0,
+            }, { platforms: L.platforms, bounds: L.bounds });
+            if (hero.onGround && hero.standingOn && hero.standingOn.name === toName) { ok = true; break; }
+            if (f > jumpAt + 3 && hero.onGround && hero.standingOn && hero.standingOn.y > to.y) break;
+            if (!hero.onGround && hero.y > L.GROUND + 40) break;
+          }
+          if (ok) return true;
+        }
+      }
+      return false;
+    }
+    const jumps = JUMPS.map(([a, b, d]) => ({ jump: `${a}\u2192${b}`, ok: canReach(a, b, d) }));
+    const risesOk = JUMPS.every(([a, b]) => { const f = plat(a); const t = plat(b); return f.y > t.y && f.y - t.y <= 150; });
+    const webs = r.makeWebs ? r.makeWebs() : [];
+    const boss = S.bosses.get('old-grey');
+    return {
+      registered: Boolean(r), number: r.number, act: r.act, secret: r.secret, webCount: webs.length,
+      bossRegistered: S.bosses.has('old-grey'),
+      bossDef: boss ? { health: boss.health, phases: boss.phases.map((p) => p.id) } : null,
+      risesOk, jumps,
+      mantelRise: plat('ledge-l').y - plat('mantel').y,
+      mantelGapLeft: plat('mantel').x0 - plat('ledge-l').x1,
+      mantelGapRight: plat('ledge-r').x0 - plat('mantel').x1,
+    };
+  });
+
+  check('the-wall: room 15 registered (act 4, secret)', wallData && wallData.registered && wallData.number === 15 && wallData.act === 4 && wallData.secret === true);
+  check('the-wall: 8 thick webs', wallData && wallData.webCount >= 8, String(wallData && wallData.webCount));
+  check('the-wall: old-grey registered (health 90, nests/wake/light)', wallData && wallData.bossRegistered && wallData.bossDef && wallData.bossDef.health === 90 && wallData.bossDef.phases.join(',') === 'nests,wake,light', JSON.stringify(wallData && wallData.bossDef));
+  check('the-wall: every platform rise \u2264 150 px', wallData && wallData.risesOk);
+  check('the-wall: mantel reached from either ledge (rise 110, gap \u2248 80)', wallData && wallData.mantelRise === 110 && wallData.mantelGapLeft === 80 && wallData.mantelGapRight === 80, `rise ${wallData && wallData.mantelRise}, gap L ${wallData && wallData.mantelGapLeft}, gap R ${wallData && wallData.mantelGapRight}`);
+  check('the-wall: every step reachable with real hero physics (walk + jump)', wallData && wallData.jumps.every((j) => j.ok), (wallData ? wallData.jumps.filter((j) => !j.ok).map((j) => j.jump).join(', ') : '') || 'all reachable');
+
+  // 2. Boss mechanics, driven through the real hit path.
+  await wallPage.evaluate(() => window.__spyder.setup('dirty'));
+  const bossTest = await wallPage.evaluate(() => {
+    const w = window.__spyder.liveWorld;
+    const b = window.__spyder.boss;
+    if (!b) return null;
+
+    const hp0 = b.health;
+    const bodyHit = b.hit(w, 5, 'vacuum'); // phase 1 body: not hittable
+    const hpBody = b.health;
+
+    const pod0 = b.pods[0];
+    for (let i = 0; i < 8; i++) w.hitBody(pod0.x - 50, pod0.y, pod0.x + 50, pod0.y, 1, 'vacuum');
+    const pod0Dead = !pod0.alive;
+    const hpAfterPod = b.health; // 90 - 5
+    const killsAfterPod = w.stats.kills;
+
+    for (const pod of b.pods.slice(1)) {
+      for (let i = 0; i < 8; i++) w.hitBody(pod.x - 50, pod.y, pod.x + 50, pod.y, 1, 'vacuum');
+    }
+    const hpAfterAll = b.health; // 60
+    const killsAfterAll = w.stats.kills; // 6
+    const phaseAfterAll = b.phase; // 'wake'
+
+    b.settling = false;
+    const hpBeforeWake = b.health;
+    w.hitBoss(1, 'vacuum');
+    const wakeQuarter = Math.abs((hpBeforeWake - b.health) - 0.25) < 0.001;
+
+    b.settling = true;
+    const hpBeforeSettle = b.health;
+    w.hitBoss(1, 'vacuum');
+    const settleDouble = Math.abs((hpBeforeSettle - b.health) - 2) < 0.001;
+
+    window.__spyder.bossPhase('light');
+    b.settling = false;
+    const phase3 = b.phase;
+    const hpBeforeLight = b.health;
+    w.hitBoss(1, 'vacuum');
+    const lightSingle = Math.abs((hpBeforeLight - b.health) - 1) < 0.001;
+
+    w.hitBoss(9999, 'vacuum');
+    const defeatedImmediate = { alive: b.alive, dying: b.dying, done: b.done, health: b.health };
+    b.update(3.0, w); // the 2.5 s climb completes
+    const doneAfter = b.done;
+
+    return {
+      bodyNotHittable: !bodyHit && hp0 === 90 && hpBody === 90,
+      pod0Dead, hpAfterPod, killsAfterPod, hpAfterAll, killsAfterAll, phaseAfterAll,
+      wakeQuarter, settleDouble, phase3, lightSingle, defeatedImmediate, doneAfter,
+    };
+  });
+
+  check('old-grey: phase 1 body is not hittable (health stays 90)', bossTest && bossTest.bodyNotHittable);
+  check('old-grey: destroying a pod (8 hits) takes 5 health and counts a kill', bossTest && bossTest.pod0Dead && bossTest.hpAfterPod === 85 && bossTest.killsAfterPod === 1, JSON.stringify(bossTest && { hpAfterPod: bossTest.hpAfterPod, killsAfterPod: bossTest.killsAfterPod }));
+  check('old-grey: six pods gone \u2192 health 60 and phase "wake"', bossTest && bossTest.hpAfterAll === 60 && bossTest.killsAfterAll === 6 && bossTest.phaseAfterAll === 'wake', JSON.stringify(bossTest && { hpAfterAll: bossTest.hpAfterAll, killsAfterAll: bossTest.killsAfterAll, phaseAfterAll: bossTest.phaseAfterAll }));
+  check('old-grey: phase 2 body takes \u00d70.25 (not settling)', bossTest && bossTest.wakeQuarter);
+  check('old-grey: phase 2 settle exposes \u00d72 damage', bossTest && bossTest.settleDouble);
+  check('old-grey: phase 3 body takes \u00d71', bossTest && bossTest.phase3 === 'light' && bossTest.lightSingle);
+  check('old-grey: defeat is not death \u2014 done only after the 2.5 s climb', bossTest && bossTest.defeatedImmediate && !bossTest.defeatedImmediate.alive && bossTest.defeatedImmediate.dying && !bossTest.defeatedImmediate.done && bossTest.doneAfter, JSON.stringify(bossTest && { immediate: bossTest.defeatedImmediate, doneAfter: bossTest.doneAfter }));
+
+  // 3. QA states stage what they claim.
+  const qaStates = {};
+  for (const state of ['nests', 'wake', 'settle', 'light', 'leaving']) {
+    await wallPage.evaluate((s) => window.__spyder.setup(s), state);
+    await wallPage.waitForTimeout(250);
+    qaStates[state] = await wallPage.evaluate(() => {
+      const b = window.__spyder.boss;
+      return b ? {
+        phase: b.phase, alive: b.alive, dying: b.dying, done: b.done,
+        pods: (b.pods || []).filter((p) => p.alive).length,
+        settling: b.settling, sweep: Boolean(b.sweep), bricks: (b.bricks || []).length,
+      } : null;
+    });
+  }
+  check('the-wall QA "nests": phase 1, three pods left', qaStates.nests && qaStates.nests.phase === 'nests' && qaStates.nests.pods === 3, JSON.stringify(qaStates.nests));
+  check('the-wall QA "wake": phase 2 with a sweep telegraph', qaStates.wake && qaStates.wake.phase === 'wake' && qaStates.wake.sweep, JSON.stringify(qaStates.wake));
+  check('the-wall QA "settle": phase 2, glow exposed', qaStates.settle && qaStates.settle.phase === 'wake' && qaStates.settle.settling, JSON.stringify(qaStates.settle));
+  check('the-wall QA "light": phase 3 with a falling brick', qaStates.light && qaStates.light.phase === 'light' && qaStates.light.bricks >= 1, JSON.stringify(qaStates.light));
+  check('the-wall QA "leaving": the defeat stream', qaStates.leaving && qaStates.leaving.dying && !qaStates.leaving.done, JSON.stringify(qaStates.leaving));
+
+  // 4. The work order reads "The nests" and "Silk" for this room.
+  await wallPage.evaluate(() => window.__spyder.setup('dirty'));
+  const labels = await wallPage.evaluate(() => ({
+    spiders: document.querySelector('[data-spiders]')?.previousElementSibling?.textContent,
+    webs: document.querySelector('[data-webs]')?.previousElementSibling?.textContent,
+  }));
+  check('the-wall: work order reads "The nests" and "Silk"', labels.spiders === 'The nests' && labels.webs === 'Silk', JSON.stringify(labels));
+} catch (err) {
+  check('prompt 21 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (the-wall page)', wallErrors.length === 0, wallErrors.join(' | '));
+  await wallPage.close();
+}
+
+// ── Prompt 22: Endings, Credits & Epilogue ────────────────────────────
+console.log('── prompt 22: endings & credits ──');
+const endingsPage = await context.newPage();
+const endingsErrors = watchErrors(endingsPage, 'endings');
+try {
+  await openQa(endingsPage, gameUrl('qa=1&room=living-room'));
+  const endingsScreen = () => endingsPage.evaluate(() => window.__spyder.screen);
+  const endingsPause = (ms = 600) => endingsPage.waitForTimeout(ms);
+
+  // 1. QA staging hooks and panel freezes.
+  const staged = await endingsPage.evaluate(() => window.__spyder.setStory({ lore: 12, spared: true, wall: true }));
+  check('endings QA setStory stages 12 lore, spared true, and wall ready', staged.lore === 12 && staged.sparedSacs === true && staged.wallReady === true, JSON.stringify(staged));
+
+  await endingsPage.evaluate(() => window.__spyder.endingPanel('ending-clean', 1, 'A'));
+  await endingsPause(200);
+  const cleanAState = await endingsPage.evaluate(() => {
+    const e = window.__spyder.ending;
+    const caption = document.querySelector('.cutscene') ? (document.querySelector('[data-cutscene] p') || document.querySelector('.cutscene p'))?.textContent : '';
+    return { ...e, caption };
+  });
+  check('endingPanel clean A panel 1: frozen on "Every room. Every corner."', cleanAState.id === 'ending-clean' && cleanAState.variant === 'A' && cleanAState.panel === 1 && cleanAState.frozen && cleanAState.caption.includes('Every room. Every corner.'), JSON.stringify(cleanAState));
+
+  await endingsPage.evaluate(() => window.__spyder.endingPanel('ending-clean', 4, 'B'));
+  await endingsPause(200);
+  const cleanBState = await endingsPage.evaluate(() => {
+    const e = window.__spyder.ending;
+    const caption = (document.querySelector('[data-cutscene] p') || document.querySelector('.cutscene p'))?.textContent || '';
+    return { ...e, caption };
+  });
+  check('endingPanel clean B panel 4: frozen on "Some of it is coming back."', cleanBState.id === 'ending-clean' && cleanBState.sceneId === 'ending-clean-b' && cleanBState.variant === 'B' && cleanBState.panel === 4 && cleanBState.frozen && cleanBState.caption.includes('Some of it is coming back.'), JSON.stringify(cleanBState));
+
+  await endingsPage.evaluate(() => window.__spyder.endingPanel('ending-helper', 2));
+  await endingsPause(200);
+  const helperState = await endingsPage.evaluate(() => {
+    const e = window.__spyder.ending;
+    const caption = (document.querySelector('[data-cutscene] p') || document.querySelector('.cutscene p'))?.textContent || '';
+    return { ...e, caption };
+  });
+  check('endingPanel helper panel 2: frozen on "Thomas Ashworth. The Helper."', helperState.id === 'ending-helper' && helperState.panel === 2 && helperState.frozen && helperState.caption.includes('Thomas Ashworth. The Helper.'), JSON.stringify(helperState));
+
+  await endingsPage.evaluate(() => window.__spyder.endingPanel('ending-live', 4));
+  await endingsPause(200);
+  const liveState = await endingsPage.evaluate(() => {
+    const e = window.__spyder.ending;
+    const caption = (document.querySelector('[data-cutscene] p') || document.querySelector('.cutscene p'))?.textContent || '';
+    return { ...e, caption };
+  });
+  check('endingPanel live panel 4: frozen on Agatha\'s hand note', liveState.id === 'ending-live' && liveState.panel === 4 && liveState.frozen && liveState.caption.includes('They only wanted somewhere warm. So did I.'), JSON.stringify(liveState));
+
+  await endingsPage.evaluate(() => window.__spyder.creditsAt(10));
+  await endingsPause(200);
+  const creditsState = await endingsPage.evaluate(() => {
+    const c = window.__spyder.credits;
+    const root = document.querySelector('.credits');
+    const scroll = document.querySelector('.credits__scroll')?.textContent || '';
+    const dedication = document.querySelector('.credits__dedication')?.textContent || '';
+    return {
+      time: c?.time,
+      duration: c?.duration,
+      frozen: c?.frozen,
+      visible: root && !root.hidden,
+      hasTitle: scroll.includes('SPYDER') && scroll.includes('after the 1983 PC game by Mirror Images Software'),
+      hasCrew: scroll.includes('Claude Opus') && scroll.includes('Claude Sonnet') && scroll.includes('Claude Haiku') && scroll.includes('Gemini (Antigravity)') && scroll.includes('DeepSeek (OpenCode)'),
+      hasDirector: scroll.includes('Directed by') && scroll.includes('Ardhivipala'),
+      hasDedication: dedication.includes('For Agatha, who stayed.'),
+    };
+  });
+  check('credits QA creditsAt(10): frozen at 10 s with exact binding text', creditsState.visible && creditsState.time === 10 && creditsState.duration === 68 && creditsState.hasTitle && creditsState.hasCrew && creditsState.hasDirector && creditsState.hasDedication, JSON.stringify(creditsState));
+
+  // Dismiss QA cutscenes and credits before real-path testing.
+  await endingsPage.evaluate(() => {
+    window.Spyder.cutscenes?.dismiss?.();
+    window.__spyder.dismissCredits?.();
+    window.Spyder.progress.reset();
+  });
+  await endingsPause(300);
+
+  // 2. Real path: Attic first clear → After Act 3 cutscene → Lock up card (both buttons) & map ribbon.
+  // Branch 1: "Lock up" button plays The house is clean (version A), then reveals front door ribbon on map.
+  await endingsPage.evaluate(async () => {
+    window.__spyder.progress.reset();
+    await window.__spyder.enterRoom('attic');
+    window.__spyder.clearRoom();
+    window.__spyder.step(6);
+  });
+  await endingsPause(600);
+  check('attic clear: results card shown', (await endingsScreen()) === 'results');
+
+  await endingsPage.click('[data-card="results"] [data-action="map"]');
+  await endingsPause(500);
+  const afterAct3Active = await endingsPage.evaluate(() => window.__spyder.ending?.id === 'after-act-3');
+  check('after attic results: after-act-3 cutscene plays', afterAct3Active);
+
+  await endingsPage.keyboard.press('Escape'); // skip after-act-3
+  await endingsPause(600);
+  check('after after-act-3: lock-up card is presented', (await endingsScreen()) === 'lock-up');
+
+  await endingsPage.click('[data-card="lock-up"] [data-action="lock-up"]');
+  await endingsPause(500);
+  const cleanPlaying = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('"Lock up" button: plays The house is clean (version A)', cleanPlaying && cleanPlaying.id === 'ending-clean' && cleanPlaying.variant === 'A', JSON.stringify(cleanPlaying));
+
+  await endingsPage.keyboard.press('Escape'); // skip ending-clean
+  await endingsPause(800);
+  const mapStateAfterClean = await endingsPage.evaluate(() => ({
+    screen: window.__spyder.screen,
+    hasRibbon: Boolean(document.querySelector('.map-lock-ribbon')),
+    seenClean: window.__spyder.progress.hasSeenEnding('ending-clean'),
+    cellarKey: window.__spyder.progress.hasKey('cellar'),
+  }));
+  check('after clean ending: arrives at house map with ribbon on front door and cellar key', mapStateAfterClean.screen === 'map' && mapStateAfterClean.hasRibbon && mapStateAfterClean.seenClean && mapStateAfterClean.cellarKey, JSON.stringify(mapStateAfterClean));
+
+  // Branch 2: "Not yet" button skips the ending, goes directly to map, ribbon still visible.
+  await endingsPage.evaluate(async () => {
+    window.__spyder.progress.reset();
+    await window.__spyder.enterRoom('attic');
+    window.__spyder.clearRoom();
+    window.__spyder.step(6);
+  });
+  await endingsPause(600);
+  await endingsPage.click('[data-card="results"] [data-action="map"]');
+  await endingsPause(500);
+  await endingsPage.keyboard.press('Escape'); // skip after-act-3
+  await endingsPause(600);
+  check('branch 2: lock-up card reached', (await endingsScreen()) === 'lock-up');
+  await endingsPage.click('[data-card="lock-up"] [data-action="not-yet"]');
+  await endingsPause(800);
+  const mapStateAfterNotYet = await endingsPage.evaluate(() => ({
+    screen: window.__spyder.screen,
+    hasRibbon: Boolean(document.querySelector('.map-lock-ribbon')),
+    seenClean: window.__spyder.progress.hasSeenEnding('ending-clean'),
+  }));
+  check('"Not yet" button: goes to map without playing ending, ribbon visible', mapStateAfterNotYet.screen === 'map' && mapStateAfterNotYet.hasRibbon && !mapStateAfterNotYet.seenClean, JSON.stringify(mapStateAfterNotYet));
+
+  // Branch 3: Clicking the map ribbon replays The house is clean (version A).
+  await endingsPage.click('.map-lock-ribbon');
+  await endingsPause(500);
+  const ribbonCleanPlaying = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('front door ribbon: replays The house is clean (version A)', ribbonCleanPlaying && ribbonCleanPlaying.id === 'ending-clean' && ribbonCleanPlaying.variant === 'A', JSON.stringify(ribbonCleanPlaying));
+  await endingsPage.keyboard.press('Escape'); // skip replay
+  await endingsPause(800);
+  check('after ribbon replay: returns to map, ending is now marked seen', (await endingsScreen()) === 'map' && (await endingsPage.evaluate(() => window.__spyder.progress.hasSeenEnding('ending-clean'))));
+
+  // 3. Real path: After The Wall finale branches.
+  // Branch 4: 12 lore + sparedSacs: true → The Helper remembers → Let them live → Credits → Title.
+  await endingsPage.evaluate(async () => {
+    window.__spyder.setStory({ lore: 12, spared: true, wall: true });
+    await window.__spyder.enterRoom('the-wall');
+    window.__spyder.clearRoom();
+    window.__spyder.step(6);
+  });
+  await endingsPause(600);
+  check('the-wall clear (12 lore, spared): results card shown', (await endingsScreen()) === 'results');
+
+  await endingsPage.click('[data-card="results"] [data-action="map"]');
+  await endingsPause(500);
+  const helperEnding = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('after The Wall (12 lore): The Helper remembers plays first', helperEnding && helperEnding.id === 'ending-helper', JSON.stringify(helperEnding));
+
+  await endingsPage.keyboard.press('Escape'); // finish Helper
+  await endingsPause(500);
+  const liveEnding = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('sparedSacs === true: Let them live plays as epilogue straight after', liveEnding && liveEnding.id === 'ending-live', JSON.stringify(liveEnding));
+
+  await endingsPage.keyboard.press('Escape'); // finish Let them live
+  await endingsPause(800);
+  const creditsRunning = await endingsPage.evaluate(() => {
+    const root = document.querySelector('.credits');
+    const c = window.__spyder.credits;
+    return root && !root.hidden && c && !c.frozen;
+  });
+  check('after epilogue: credits scroll over clean house map', creditsRunning);
+
+  await endingsPage.keyboard.press('Escape'); // skip credits
+  await endingsPause(800);
+  check('skipping credits reaches title screen', (await endingsScreen()) === 'title');
+  const seenAfterFinale = await endingsPage.evaluate(() => ({
+    helper: window.__spyder.progress.hasSeenEnding('ending-helper'),
+    live: window.__spyder.progress.hasSeenEnding('ending-live'),
+  }));
+  check('seenEndings stores ending-helper and ending-live', seenAfterFinale.helper && seenAfterFinale.live, JSON.stringify(seenAfterFinale));
+
+  // Branch 5: 11 lore (< 12) + sparedSacs: false → The house is clean (version B) → Credits (no epilogue) → Title.
+  await endingsPage.evaluate(async () => {
+    window.__spyder.setStory({ lore: 11, spared: false, wall: true });
+    await window.__spyder.enterRoom('the-wall');
+    window.__spyder.clearRoom();
+    window.__spyder.step(6);
+  });
+  await endingsPause(600);
+  await endingsPage.click('[data-card="results"] [data-action="map"]');
+  await endingsPause(500);
+  const cleanBEnding = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('after The Wall (11 lore): The house is clean version B plays', cleanBEnding && cleanBEnding.id === 'ending-clean' && cleanBEnding.sceneId === 'ending-clean-b' && cleanBEnding.variant === 'B', JSON.stringify(cleanBEnding));
+
+  await endingsPage.keyboard.press('Escape'); // finish clean B
+  await endingsPause(800);
+  const creditsAfterCleanB = await endingsPage.evaluate(() => {
+    const root = document.querySelector('.credits');
+    const ending = window.__spyder.ending;
+    return { creditsVisible: root && !root.hidden, endingActive: Boolean(ending) };
+  });
+  check('sparedSacs === false: skips Let them live and proceeds straight to credits', creditsAfterCleanB.creditsVisible && !creditsAfterCleanB.endingActive, JSON.stringify(creditsAfterCleanB));
+  await endingsPage.keyboard.press('Escape'); // skip credits
+  await endingsPause(800);
+  check('after clean B credits: returns to title', (await endingsScreen()) === 'title');
+
+  // Branch 6: 12 lore + sparedSacs: null → The Helper remembers → Credits (no epilogue).
+  await endingsPage.evaluate(async () => {
+    window.__spyder.setStory({ lore: 12, spared: null, wall: true });
+    await window.__spyder.enterRoom('the-wall');
+    window.__spyder.clearRoom();
+    window.__spyder.step(6);
+  });
+  await endingsPause(600);
+  await endingsPage.click('[data-card="results"] [data-action="map"]');
+  await endingsPause(500);
+  const helperNullEnding = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('after The Wall (12 lore, spared null): The Helper remembers plays', helperNullEnding && helperNullEnding.id === 'ending-helper');
+
+  await endingsPage.keyboard.press('Escape'); // finish Helper
+  await endingsPause(800);
+  const creditsAfterNullSpared = await endingsPage.evaluate(() => {
+    const root = document.querySelector('.credits');
+    const ending = window.__spyder.ending;
+    return { creditsVisible: root && !root.hidden, endingActive: Boolean(ending) };
+  });
+  check('sparedSacs === null: skips Let them live and goes directly to credits', creditsAfterNullSpared.creditsVisible && !creditsAfterNullSpared.endingActive, JSON.stringify(creditsAfterNullSpared));
+  await endingsPage.keyboard.press('Escape'); // skip credits
+  await endingsPause(800);
+
+  // 4. L2: Scrapbook 13th double page ("The Helper") and star.
+  await endingsPage.evaluate(() => {
+    window.__spyder.setStory({ lore: 12 });
+    window.__spyder.progress.markEndingSeen('ending-helper');
+    window.__spyder.progress.markEndingSeen('ending-clean');
+    window.__spyder.progress.markEndingSeen('ending-live');
+    window.__spyder.setup('scrapbook');
+  });
+  await endingsPause(400);
+
+  const coverState = await endingsPage.evaluate(() => {
+    const counter = document.querySelector('.scrapbook-cover__counter')?.textContent.trim();
+    const star = document.querySelector('.scrapbook-cover__star')?.textContent.trim();
+    return { counter, star };
+  });
+  check('scrapbook cover: shows "Found 12 of 12" with star ★ when Helper seen', coverState.counter === 'Found 12 of 12' && coverState.star === '★', JSON.stringify(coverState));
+
+  // Turn to page 13: "The Helper" double page.
+  await endingsPage.evaluate(() => {
+    const sb = window.__spyder.scrapbook;
+    if (sb) sb.goToPage(13);
+  });
+  await endingsPause(300);
+  const helperPageData = await endingsPage.evaluate(() => {
+    const spread = document.querySelector('[data-helper-page]');
+    const num = spread?.querySelector('.scrapbook-page__num')?.textContent.trim();
+    const title = spread?.querySelector('.scrapbook-page__room-name')?.textContent.trim();
+    const sub = spread?.querySelector('.scrapbook-page__sub')?.textContent.trim();
+    const descs = [...(spread?.querySelectorAll('.scrapbook-desc') || [])].map((d) => d.textContent.trim());
+    const mounts = spread ? spread.querySelectorAll('canvas.scrapbook-mount').length : 0;
+    return { num, title, sub, descs, mounts };
+  });
+  check('scrapbook page 13 is "The Helper": crayon drawing left, portrait right, exact captions', helperPageData.num === '13' && helperPageData.title === 'The Helper' && helperPageData.sub === 'Thomas Ashworth' && helperPageData.descs.includes('The last page was empty.') && helperPageData.descs.includes('Thomas Ashworth. The Helper.') && helperPageData.mounts === 2, JSON.stringify(helperPageData));
+
+  // Turn to page 14: Memories page following The Helper.
+  await endingsPage.evaluate(() => {
+    const sb = window.__spyder.scrapbook;
+    if (sb) sb.turnPage(1);
+  });
+  await endingsPause(300);
+  const memoriesData = await endingsPage.evaluate(() => {
+    const mem = document.querySelector('[aria-label="Memories cutscene strip"]');
+    const items = [...(mem?.querySelectorAll('.scrapbook-memories-item') || [])].map((li) => ({
+      title: li.querySelector('.scrapbook-memory__title')?.textContent.trim(),
+      seen: li.classList.contains('is-seen'),
+      replay: Boolean(li.querySelector('button[data-play-memory]')),
+    }));
+    return { visible: Boolean(mem), items };
+  });
+  const endingsInMemories = memoriesData.items.filter((i) => ['The house is clean', 'The Helper remembers', 'Let them live'].includes(i.title));
+  check('scrapbook memories: shows all 3 endings as seen and replayable', memoriesData.visible && endingsInMemories.length === 3 && endingsInMemories.every((e) => e.seen && e.replay), JSON.stringify(endingsInMemories));
+
+  // Replay from memories button: triggers cutscene player.
+  await endingsPage.click('[data-play-memory="ending-clean"]');
+  await endingsPause(400);
+  const memoryReplaying = await endingsPage.evaluate(() => window.__spyder.ending);
+  check('memories replay button: plays ending-clean', memoryReplaying && memoryReplaying.id === 'ending-clean', JSON.stringify(memoryReplaying));
+  await endingsPage.keyboard.press('Escape'); // dismiss replay
+  await endingsPause(400);
+
+  // Before Helper is seen: cover has no star and total pages is 14 (page 13 is memories).
+  const preHelperScrapbook = await endingsPage.evaluate(() => {
+    window.__spyder.progress.data.seenEndings = [];
+    window.__spyder.setup('scrapbook');
+    const sb = window.__spyder.scrapbook;
+    const star = document.querySelector('.scrapbook-cover__star');
+    return {
+      hasStar: Boolean(star),
+      hasHelperPage: sb?.hasHelperPage(),
+      memoriesIndex: sb?.memoriesPageIndex(),
+      totalPages: sb?.totalPages(),
+    };
+  });
+  check('before Helper ending is seen: scrapbook has no cover star and memories sits at page 13', !preHelperScrapbook.hasStar && !preHelperScrapbook.hasHelperPage && preHelperScrapbook.memoriesIndex === 13 && preHelperScrapbook.totalPages === 14, JSON.stringify(preHelperScrapbook));
+
+  // 5. Progress migration & defaults for seenEndings.
+  const progressSanitise = await endingsPage.evaluate(() => {
+    const P = window.Spyder.progress;
+    const fresh = P.sanitise({});
+    const migrated = P.sanitise({ seenEndings: ['ending-clean', 'ending-helper', 42, null] });
+    return {
+      freshSeenEndings: fresh.seenEndings,
+      migratedSeenEndings: migrated.seenEndings,
+    };
+  });
+  check('progress.sanitise() defaults seenEndings to [] and filters strings', Array.isArray(progressSanitise.freshSeenEndings) && progressSanitise.freshSeenEndings.length === 0 && JSON.stringify(progressSanitise.migratedSeenEndings) === JSON.stringify(['ending-clean', 'ending-helper']), JSON.stringify(progressSanitise));
+
+} catch (err) {
+  check('prompt 22 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (endings page)', endingsErrors.length === 0, endingsErrors.join(' | '));
+  await endingsPage.close();
 }
 
 check('no console errors', errors.length === 0, errors.join(' | '));

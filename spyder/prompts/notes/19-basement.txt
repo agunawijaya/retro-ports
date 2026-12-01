@@ -1,0 +1,12 @@
+You run alone; nothing else is building in the tree. Rules and traps already paid for:
+- Large shared files (room-runtime.js 97 KB, checks.mjs 67 KB, house-map.js 46 KB, scrapbook.js 43 KB, screens.js 29 KB): re-read before each edit, make small edits (nothing over about 150 lines per edit) and save as you go. A large one-shot edit to a large file has killed two runs on a 5 minute stream idle timeout.
+- Never rewrite or reformat a whole shared file, and never undo lines you did not write.
+- The crate to shelf jump (rise 110, gap 200): prove it with the real hero physics - walk and jump, as play does. A check that sets hero.x/y proves nothing about reach.
+- The head lamp light: no per-frame blur; stacked cones only. paintShape inner shadows and rims are blur filters the GPU pays for on the first frames: use innerShadow: 0, rim: 0 on large flat shapes (walls, floor, boiler body, stairs) and draw lit edges as lines.
+- Hand-placed QA critters need the same stand-off distance as their default spawn (about 400 px or more), or they bite the hero during staging and the red hurt pulse covers the frame. A hover: true string spider needs rig.plantAll() after its y is set.
+- Any headless test that starts a new game uses ?cutscenes=off.
+- Do not pass a positional argument to regress.mjs (it becomes the output folder).
+- An element shown and hidden with the hidden attribute needs a [hidden] { display: none } rule if its class sets display. Never a negative z-index on HUD or overlay pieces.
+- Headless shots: add page.addStyleTag with *{transition:none!important} and take a 10x10 warm-up shot first, or the HUD and cards are caught at opacity 0.
+- Run checks, flowtest, regress and perf one at a time, never two browser jobs at once. If flowtest fails only on real time after your H1 change, run it once more alone and report the exact output.
+- Images only through review.mjs or .scratch/19/; empty .scratch/19/ at the end. Write every text file (summary.md included) as UTF-8. No git commits.

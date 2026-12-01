@@ -87,6 +87,15 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 120 },
     breakables: [{ x: 380, y: GROUND, contains: 'flamethrower' }],
+    lore: {
+      id: 'thin-letter',
+      name: 'A thin letter, 1984',
+      x: 1250,
+      y: 800,
+      hiddenBy: 'web',
+      webIndex: 1,
+      text: 'A thin letter, 1984: "We can\'t come this year either. I\'m so sorry, Aggie."',
+    },
   };
 
   // ── Webs (>= 6) ─────────────────────────────────────────────────────
@@ -335,6 +344,17 @@
     } catch (_) {}
     radioAudio = null;
   }
+
+  S.radioWaltz = {
+    start(audio, { quiet = false } = {}) {
+      stopRadioAudio();
+      initRadioAudio(audio);
+      if (!radioAudio) return;
+      radioAudio.radioMaster.gain.setValueAtTime(quiet ? 0.2 : 0.7, radioAudio.ctx.currentTime);
+      playRadioSong(audio);
+    },
+    stop: stopRadioAudio,
+  };
 
   // ── Makeover ────────────────────────────────────────────────────────
 

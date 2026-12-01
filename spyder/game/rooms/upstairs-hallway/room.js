@@ -105,6 +105,14 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 120 },
     breakables: [{ x: 1000, y: GROUND, contains: 'sonic' }],
+    lore: {
+      id: 'key-on-ribbon',
+      name: 'A key on a ribbon',
+      x: 960,
+      y: 915,
+      hiddenBy: 'makeover',
+      text: 'A key on a ribbon: "Tommy\'s room — keep it as it is"',
+    },
   };
 
   // ── Webs (>= 6) ─────────────────────────────────────────────────────

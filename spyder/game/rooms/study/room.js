@@ -80,6 +80,15 @@
     window: WINDOW,
     lookout: { x: WINDOW.x + WINDOW.w / 2, y: WINDOW.y + 120 },
     breakables: [{ x: 600, y: 560, contains: 'coins' }],
+    lore: {
+      id: 'folded-will',
+      name: 'A will, folded small',
+      x: 600,
+      y: 540,
+      hiddenBy: 'breakable',
+      boxIndex: 0,
+      text: 'A will, folded small: "To the Helper."',
+    },
   };
 
   // ── Webs (>= 7 webs) ────────────────────────────────────────────────

@@ -1,0 +1,11 @@
+Prompt 21 (The Wall) runs at the same time, built by DeepSeek in this same tree. Its files are game/rooms/the-wall/, game/lib/bosses/old-grey.js and additive hooks in game/lib/boss.js: never touch them. Files you both edit: game/index.html (script lines), game/lib/house-map.js (your greenhouse slot only), game/tools/checks.mjs (add your own prompt-20 section only). Re-read each shared file right before every edit, make small edits (nothing over about 150 lines per edit), save as you go, never reformat or rewrite a whole shared file, never undo lines you did not write.
+You alone may change game/lib/room-runtime.js (the vertical camera). Every other room must ignore it: world height defaults to 1080, no scroll; regress.mjs must stay identical.
+Rules and traps already paid for:
+- Every jump (left tier 3 to walkway, right tier 4 to walkway, trellis rungs, catwalk, ridge) proved with the real hero physics: walk and jump through input, as play does. A check that sets hero.x/y proves nothing about reach.
+- paintShape inner shadows and rims are blur filters the GPU pays for on the first frames: use innerShadow: 0, rim: 0 on large flat shapes. A 2160 px tall room makes this worse.
+- Hand-placed QA critters need about 400 px stand-off from the hero. A hover: true string spider needs rig.plantAll() after its y is set.
+- Every QA state must really stage what it claims; no optional-chained hooks that silently do nothing.
+- Any headless test that starts a new game uses ?cutscenes=off. Do not pass a positional argument to regress.mjs.
+- Browser test suites one at a time. The other build may be running its own browser tests: if flowtest fails only on its real-time check, run it once more alone and report the exact output both times.
+- If headless Chrome cannot start inside your sandbox, say so in the summary and stop there; Claude Code will run the checks.
+- Images only through review.mjs or .scratch/20/; empty .scratch/20/ at the end. Write every text file as UTF-8. No git commits.
