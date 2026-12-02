@@ -1,0 +1,196 @@
+{
+  "cleared": {
+    "front-porch": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "living-room": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "family-room": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "kitchen": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "dining-room": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "downstairs-bathroom": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "upstairs-hallway": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "master-bedroom": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "kids-bedroom": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "study": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "upstairs-bathroom": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "attic": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    },
+    "basement": {
+      "best": 1000,
+      "bestCombo": 5,
+      "untouched": false,
+      "time": 60
+    }
+  },
+  "freePlay": {},
+  "found": [
+    "basement"
+  ],
+  "keys": {
+    "cellar": true,
+    "garden": true
+  },
+  "sparedSacs": null,
+  "unlocked": [
+    "vacuum",
+    "web-cutter",
+    "foam-spray"
+  ],
+  "coins": 0,
+  "lore": {
+    "front-porch": true,
+    "living-room": true,
+    "family-room": true,
+    "kitchen": true,
+    "dining-room": true,
+    "downstairs-bathroom": true,
+    "upstairs-hallway": true,
+    "master-bedroom": true,
+    "kids-bedroom": true,
+    "study": true,
+    "upstairs-bathroom": true,
+    "attic": true
+  },
+  "seenCutscenes": [
+    "prologue",
+    "after-act-1",
+    "after-act-2",
+    "after-act-3"
+  ],
+  "seenEndings": [],
+  "secretNotes": [
+    "basement"
+  ],
+  "settings": {
+    "character": "exterminator",
+    "difficulty": "normal",
+    "customDifficulty": 4,
+    "gameSpeed": 100,
+    "volume": {
+      "master": 0.8,
+      "music": 0.55,
+      "sfx": 0.9
+    },
+    "shake": true,
+    "particles": "normal",
+    "grain": true,
+    "crt": false,
+    "glow": 1,
+    "reduceFlashing": false,
+    "highContrast": false,
+    "captions": false,
+    "autoFire": false,
+    "aimAssist": 1,
+    "keymap": {
+      "left": [
+        "ArrowLeft",
+        "KeyA"
+      ],
+      "right": [
+        "ArrowRight",
+        "KeyD"
+      ],
+      "jump": [
+        "ArrowUp",
+        "KeyW"
+      ],
+      "down": [
+        "ArrowDown",
+        "KeyS"
+      ],
+      "fire": [
+        "Space",
+        "KeyJ",
+        "KeyK"
+      ],
+      "swap": [
+        "KeyQ",
+        "KeyE"
+      ],
+      "pause": [
+        "Escape",
+        "KeyP"
+      ]
+    }
+  },
+  "lastRoom": "basement",
+  "tokens": 200,
+  "stamps": {},
+  "upgrades": {
+    "pump": 0,
+    "tank": 0,
+    "hands": 0
+  },
+  "finishes": {
+    "vacuum": "factory",
+    "web-cutter": "factory",
+    "foam-spray": "factory"
+  },
+  "outfits": {},
+  "daily": {
+    "jobs": 0,
+    "history": []
+  },
+  "totals": {
+    "websTorn": 0,
+    "snips": 0,
+    "stomps": 0
+  }
+}

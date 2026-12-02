@@ -64,6 +64,9 @@
     // Check critters crossed by the expanding ring
     for (const c of world.critters) {
       if (!c.alive || p.hitCritters.has(c)) continue;
+      // Prompt 28: a marked (sleeping) sac is spared by the pulse; only an
+      // aimed shot may pop it.
+      if (c.marked) continue;
       const cx = c.rig ? c.rig.hitCenter().x : c.x;
       const cy = c.rig ? c.rig.hitCenter().y : c.y;
       const dist = Math.hypot(cx - p.x, cy - p.y);

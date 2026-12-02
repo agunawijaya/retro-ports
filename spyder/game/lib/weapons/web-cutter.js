@@ -85,7 +85,10 @@
         consumed = world.hitBody(b.px, b.py, b.x, b.y, DAMAGE);
       }
 
-      const off = b.x < -60 || b.x > 1980 || b.y < -80 || b.y > 1140 || b.age > LIFE;
+      // Cull only past the room's own world bottom (1080 + 60 in a normal
+      // room, so the bound stays 1140 there; the 2160-tall Greenhouse keeps
+      // its blades alive down to 2220) — prompt 27 fix 1.
+      const off = b.x < -60 || b.x > 1980 || b.y < -80 || b.y > (world.worldHeight + 60) || b.age > LIFE;
       if (consumed || off) {
         if (!consumed && !b.tore) world.breakCombo();
         blades.splice(i, 1);

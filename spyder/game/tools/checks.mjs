@@ -3242,6 +3242,182 @@ try {
   await blockedContext.close();
 }
 
+// ── Prompt 27 fix 1: the dart cull bound is the room's world height ────
+console.log('── prompt 27 fix 1: dart cull ──');
+const dartCullPage = await context.newPage();
+const dartCullErrors = watchErrors(dartCullPage, 'fix-1-dart-cull');
+try {
+  await openQa(dartCullPage, gameUrl('qa=1&room=greenhouse&cutscenes=off'));
+  await dartCullPage.evaluate(() => window.__spyder.setup('dirty'));
+  const dartHit = await dartCullPage.evaluate(() => {
+    const S = window.Spyder;
+    const w = window.__spyder.liveWorld;
+    const hero = w.hero;
+    const floor = w.layout.platforms.find((p) => p.name === 'floor');
+    // An ordinary (unmarked) egg sac at floor level — the lower part of this
+    // 2160-tall world, well below the old hard-coded 1130 cull line.
+    const sac = w.critters.find((c) => c.kind === 'egg' && !c.marked && c.alive && c.y > 1500);
+    if (!sac) return { error: 'no floor-level ordinary sac' };
+    // Stand on the floor a real distance from the sac, so the dart must fly
+    // (~950 px) rather than hit on the same step it is spawned.
+    hero.x = 400;
+    hero.y = floor.y;
+    hero.vy = 0;
+    hero.onGround = true;
+    hero.standingOn = floor;
+    hero.facing = 1;
+    const sh = hero.shoulder();
+    hero.aim = Math.atan2(sac.y - sh.y, sac.x - sh.x);
+    const before = sac.alive;
+    // Fire the real weapon (the runtime's own path is room-runtime.js
+    // `fireWeapon` → `weapon.fire(world, hero, hero.aim)`).
+    S.weapons.get('vacuum').fire(w, hero, hero.aim);
+    // Fly the dart: 1700 px/s, life 1.2 s; ~950 px needs ~0.56 s.
+    window.__spyder.step(0.7);
+    return {
+      before,
+      after: sac.alive,
+      sac: { x: Math.round(sac.x), y: Math.round(sac.y) },
+      worldHeight: w.layout.worldHeight,
+    };
+  });
+  check('prompt 27 fix 1: a floor-fired dart reaches and pops a floor-level ordinary sac (not culled)', dartHit.before === true && dartHit.after === false && dartHit.sac && dartHit.sac.y > 1130, JSON.stringify(dartHit));
+} catch (err) {
+  check('prompt 27 fix 1 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (fix-1 page)', dartCullErrors.length === 0, dartCullErrors.join(' | '));
+  await dartCullPage.close();
+}
+
+// ── Prompt 27 fix 2: the Greenhouse director keeps spawning ───────────
+console.log('── prompt 27 fix 2: greenhouse spawns ──');
+const ghSpawnPage = await context.newPage();
+const ghSpawnErrors = watchErrors(ghSpawnPage, 'fix-2-greenhouse-spawns');
+try {
+  // Drive the director the way play does: step frames, kill what spawned
+  // (the same bookkeeping a pot kill does), count what the director spawned.
+  const drive = async (difficulty, escapeFirstString) => {
+    await openQa(ghSpawnPage, gameUrl('qa=1&room=greenhouse&cutscenes=off'));
+    await ghSpawnPage.evaluate((d) => { window.Spyder.progress.settings.difficulty = d; return window.__spyder.setup('dirty'); }, difficulty);
+    return ghSpawnPage.evaluate(({ escapeFirstString }) => {
+      const S = window.Spyder; const api = window.__spyder; const w = api.liveWorld;
+      const out = { quota: w.rules.quota, spawned: 0, escaped: 0, kills: 0 };
+      const seen = new Set();
+      for (let i = 0; i < 4000 && w.stats.kills < w.rules.quota; i++) {
+        w.hero.nerve = 100; // a bystander hero: the check is about the director, not the fight
+        api.step(0.25);
+        for (const c of w.critters) {
+          if (!S.countsForQuota(c) || seen.has(c)) continue;
+          seen.add(c); out.spawned++;
+        }
+        for (const c of w.critters) {
+          if (!c.alive || !S.countsForQuota(c)) continue;
+          if (escapeFirstString && out.escaped === 0 && c.kind === 'string' && c.state !== 'ascending') { c.state = 'ascending'; out.escaped = 1; out.escapedSpider = c; continue; }
+          if (c === out.escapedSpider) continue;
+          c.kill(w, 'dart'); w.stats.kills++;
+        }
+      }
+      const esc = out.escapedSpider; delete out.escapedSpider;
+      out.escapedDone = esc ? !!esc.done : null; out.escapedAlive = esc ? !!esc.alive : null;
+      out.kills = w.stats.kills; out.spawnIndex = w.live.spawnIndex;
+      return out;
+    }, { escapeFirstString });
+  };
+  const esc = await drive('normal', true);
+  check('prompt 27 fix 2: Greenhouse, an escaped String Spider is replaced and kills reach the quota', esc.escaped === 1 && esc.escapedDone === true && esc.escapedAlive === true && esc.kills >= esc.quota && esc.spawned > esc.quota, JSON.stringify(esc));
+  const hard = await drive('hard', false);
+  check('prompt 27 fix 2: Greenhouse on Hard spawns until the quota (more than 17) is reachable', hard.quota > 17 && hard.spawned > 17 && hard.kills >= hard.quota, JSON.stringify(hard));
+} catch (err) {
+  check('prompt 27 fix 2 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (fix-2 page)', ghSpawnErrors.length === 0, ghSpawnErrors.join(' | '));
+  await ghSpawnPage.close();
+}
+
+// ── Prompt 28: only the player's aimed shot pops a marked sleeping sac ──
+console.log('── prompt 28: spare the sacs ──');
+const sparePage = await context.newPage();
+const spareWatch = watchErrors(sparePage, 'prompt-28');
+try {
+  await openQa(sparePage, gameUrl('qa=1&room=greenhouse&cutscenes=off'));
+  // Each case restages the room, stands the hero left of marked sac 1 and runs
+  // `body` (source of a function of (S, api, w, hero, sac, sh)) in the page.
+  const stage = async (body) => {
+    await sparePage.evaluate(() => window.__spyder.setup('upperGallery'));
+    return sparePage.evaluate((src) => {
+      const S = window.Spyder; const api = window.__spyder; const w = api.liveWorld; const hero = w.hero;
+      w.critters.forEach((c) => { if (!c.marked) { c.alive = false; c.done = true; } });
+      const sac = w.live.markedSacs[1];
+      hero.x = sac.x - 320; hero.y = sac.y + 90; hero.vy = 0; hero.nerve = 100; hero.facing = 1;
+      const out = new Function('S', 'api', 'w', 'hero', 'sac', 'sh', `return (${src})(S, api, w, hero, sac, sh);`)(S, api, w, hero, sac, hero.shoulder());
+      out.alive = sac.alive; out.intact = w.live.markedSacs.filter((x) => x.alive).length;
+      return out;
+    }, body);
+  };
+  // The weapons run through their own fire() and update(), as the runtime does;
+  // hero.aim is held, since the runtime's auto-aim would otherwise move it.
+  const shoot = (weapon, offset, frames) => `(S, api, w, hero, sac, sh) => {
+    const aim = Math.atan2(sac.y - sh.y, sac.x - sh.x) + ${offset};
+    const wp = S.weapons.get('${weapon}');
+    if ('${weapon}' === 'flamethrower') wp.startTimer(6);
+    for (let k = 0; k < ${frames}; k++) { hero.aim = aim; wp.fire(w, hero, aim); wp.update(w, 0.05); }
+    return { aim: Math.round(aim * 100) / 100 };
+  }`;
+  const cases = [
+    ['a vacuum dart aimed at the sac pops it', 'vacuum', 0, 30, false],
+    ['a vacuum dart fired 0.30 rad off the sac leaves it', 'vacuum', 0.30, 30, true],
+    ['a web-cutter blade aimed at the sac pops it', 'web-cutter', 0, 30, false],
+    ['foam spray aimed at the sac pops it', 'foam-spray', 0, 20, false],
+    ['foam spray aimed 0.20 rad beside the sac (sac inside the cone) leaves it', 'foam-spray', 0.20, 40, true],
+    ['the flamethrower aimed at the sac pops it', 'flamethrower', 0, 20, false],
+    ['the flamethrower aimed 0.20 rad beside the sac (sac inside the cone) leaves it', 'flamethrower', 0.20, 40, true],
+  ];
+  for (const [label, weapon, off, frames, expectAlive] of cases) {
+    const r = await stage(shoot(weapon, off, frames));
+    check(`prompt 28: ${label}`, r.alive === expectAlive && r.intact === (expectAlive ? 3 : 2), JSON.stringify(r));
+  }
+  // The Sonic Pulse crosses the marked sac and an ordinary egg 120 px beside it.
+  const pulse = await stage(`(S, api, w, hero, sac) => {
+    const egg = w.spawnEgg(sac.x + 120, sac.y, 'wall', { seed: 5, hatchAt: 100000000 });
+    const wp = S.weapons.get('sonic-pulse'); wp.addCharge(1);
+    wp.fire(w, hero);
+    for (let k = 0; k < 40; k++) wp.update(w, 0.05);
+    return { ordinaryEggPopped: !egg.alive };
+  }`);
+  check('prompt 28: the Sonic Pulse pops the ordinary egg beside a marked sac but never the sac', pulse.ordinaryEggPopped === true && pulse.alive === true && pulse.intact === 3, JSON.stringify(pulse));
+  // A pot that wobbles, falls and lands through the sac's column.
+  const pot = await stage(`(S, api, w, hero, sac) => {
+    const p = w.live.pots[1]; p.x = sac.x; p.y = sac.y - 260; p.state = 'wobble'; p.timer = 0.6; p.ticked = false;
+    for (let k = 0; k < 80; k++) { hero.nerve = 100; hero.x = 40; api.advance(0.05); if (p.state === 'broken') break; }
+    return { potState: p.state, potY: Math.round(p.y) };
+  }`);
+  check('prompt 28: a pot that falls through a marked sac breaks and leaves it', pot.potState === 'broken' && pot.alive === true && pot.intact === 3, JSON.stringify(pot));
+  // Each moving spider kind, put on the sac and run for four seconds.
+  for (const kind of ['hatchling', 'jumper', 'crawler', 'webWeaver']) {
+    const t = await stage(`(S, api, w, hero, sac) => {
+      const c = w.spawn(${JSON.stringify(kind)}, { x: sac.x, y: sac.y });
+      if (c.rig) { c.rig.x = sac.x; c.rig.y = sac.y; }
+      c.x = sac.x; c.y = sac.y;
+      for (let k = 0; k < 80; k++) { hero.nerve = 100; hero.x = 40; api.advance(0.05); }
+      return { spawned: !!c };
+    }`);
+    check(`prompt 28: a ${kind} put on a marked sac for four seconds leaves it`, t.spawned && t.alive === true && t.intact === 3, JSON.stringify(t));
+  }
+  const web = await stage(`(S, api, w, hero, sac) => ({ tore: w.tearSilk(sac.x - 120, sac.y, sac.x + 120, sac.y, 90) })`);
+  check('prompt 28: a web torn across a marked sac leaves it', web.alive === true && web.intact === 3, JSON.stringify(web));
+  const sweep = await stage(`(S, api) => {
+    api.clearRoom(); api.play();
+    for (let k = 0; k < 140; k++) api.advance(0.1);
+    return { state: api.state };
+  }`);
+  check('prompt 28: the clear and the makeover sweep keep all three marked sacs', sweep.intact === 3 && sweep.alive === true, JSON.stringify(sweep));
+} catch (err) {
+  check('prompt 28 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (prompt 28 page)', spareWatch.length === 0, spareWatch.join(' | '));
+  await sparePage.close();
+}
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 await browser.close();

@@ -44,6 +44,15 @@
     return diff <= SPREAD / 2 + 0.08;
   }
 
+  // Is the point on the aim line itself (within a sac's radius), rather than
+  // only somewhere in the 40-degree cone? Prompt 28.
+  function aimedAt(x, y, mx, my, aim) {
+    const dx = x - mx;
+    const dy = y - my;
+    const along = dx * Math.cos(aim) + dy * Math.sin(aim);
+    return along > 0 && Math.abs(-dx * Math.sin(aim) + dy * Math.cos(aim)) <= 34;
+  }
+
   function update(world, dt) {
     boxHitCooldown = Math.max(0, boxHitCooldown - dt);
     const hero = world.hero;
@@ -99,6 +108,9 @@
         const cy = c.rig ? c.rig.hitCenter().y : c.y;
 
         if (inCone(cx, cy, m.x, m.y, aim)) {
+          // Prompt 28: a marked (sleeping) sac pops only when the spray is
+          // aimed at it, not when it merely stands inside the cone.
+          if (c.marked && !aimedAt(cx, cy, m.x, m.y, aim)) continue;
           // Eggs and hatchlings pop immediately in the cone
           if (c.kind === 'egg' || c.kind === 'hatchling') {
             world.splat(cx, cy, 0.4);

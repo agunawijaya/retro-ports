@@ -86,7 +86,10 @@
       // Bodies: the closest point of this frame's travel.
       if (!consumed) consumed = world.hitBody(d.px, d.py, d.x, d.y, DAMAGE);
 
-      const off = d.x < -50 || d.x > 1970 || d.y < -50 || d.y > 1130 || d.age > LIFE;
+      // Cull only past the room's own world bottom (1080 + 50 in a normal
+      // room, so the bound stays 1130 there; the 2160-tall Greenhouse keeps
+      // its darts alive down to 2210) — prompt 27 fix 1.
+      const off = d.x < -50 || d.x > 1970 || d.y < -50 || d.y > (world.worldHeight + 50) || d.age > LIFE;
       if (consumed || off) {
         // A dart that touched nothing at all breaks the combo.
         if (!consumed && !d.tore) world.breakCombo();

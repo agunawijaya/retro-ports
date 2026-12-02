@@ -1,7 +1,8 @@
 // Shared helpers for the QA tools: find a browser, open a page in QA mode,
 // and make a render reproducible.
 
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -12,8 +13,23 @@ export const spyderRoot = resolve(gameRoot, '..');
 export const gameUrl = (query = 'qa=1&room=living-room') => `${pathToFileURL(join(gameRoot, 'index.html')).href}?${query}`;
 export const referenceUrl = () => `${pathToFileURL(join(spyderRoot, 'reference', 'living-room.html')).href}?qa=1`;
 
-// Use the Edge or Chrome already installed (no browser download needed).
+// Opt-in browser choice (prompt 27 fix 1 / R4): set SPYDER_BROWSER=firefox to
+// drive the Playwright-patched Firefox, default stays the installed Chromium.
+const BROWSER = process.env.SPYDER_BROWSER || 'chromium';
+
+function firefoxExecutable() {
+  const override = process.env.SPYDER_FIREFOX_EXECUTABLE;
+  if (override) return override;
+  const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
+  return join(local, 'ms-playwright', 'firefox-1572', 'firefox', 'firefox.exe');
+}
+
+// Use the Edge or Chrome already installed (no browser download needed), or
+// Firefox when SPYDER_BROWSER=firefox.
 export async function launch(args = []) {
+  if (BROWSER === 'firefox') {
+    return firefox.launch({ executablePath: firefoxExecutable(), args });
+  }
   for (const channel of ['msedge', 'chrome']) {
     try {
       return await chromium.launch({ channel, args });

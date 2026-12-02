@@ -552,6 +552,12 @@
       get layout() {
         return L;
       },
+      // The room's world height (2160 for the Greenhouse, 1080 elsewhere).
+      // Weapons read this to cull their projectiles at the world's bottom edge
+      // instead of the hard-coded 1080 stage (prompt 27 fix 1).
+      get worldHeight() {
+        return L?.worldHeight ?? S.STAGE.height;
+      },
       get rules() {
         return rules;
       },
@@ -846,7 +852,7 @@
       // runs the usual kill bookkeeping (quota, eggs, combo, award, sound,
       // shake, the 'kill' event); one that doesn't just flashes the rig.
       // Returns true if something was hit either way.
-      hitBody(ax, ay, bx, by, damage = 1, weaponId = currentWeaponId) {
+      hitBody(ax, ay, bx, by, damage = 1, weaponId = currentWeaponId, includeMarked = false) {
         // The Exterminator's Free Play passive: +20% damage. `passive` is null
         // in story mode, so the damage there is unchanged (prompt 23, L2).
         damage = damage * (passive && passive.damage ? passive.damage : 1);
@@ -866,6 +872,9 @@
         }
         for (const c of critters) {
           if (c === boss || !c.alive) continue;
+          // Prompt 28: area weapons (foam, flame) never pop a marked sleeping
+          // sac by proximity; they pass includeMarked when aimed straight at it.
+          if (c.marked && !includeMarked && (weaponId === 'foam-spray' || weaponId === 'flamethrower')) continue;
           const cx = c.rig ? c.rig.hitCenter().x : c.x;
           const cy = c.rig ? c.rig.hitCenter().y : c.y;
           const r = c.rig ? (c.kind === 'hatchling' ? 26 : c.rig.hitRadius()) : 26;

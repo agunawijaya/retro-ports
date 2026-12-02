@@ -51,6 +51,15 @@
     firing = true;
   }
 
+  // Is the point on the aim line itself (within a sac's radius), rather than
+  // only somewhere in the cone? Prompt 28.
+  function aimedAt(x, y, mx, my, aim) {
+    const dx = x - mx;
+    const dy = y - my;
+    const along = dx * Math.cos(aim) + dy * Math.sin(aim);
+    return along > 0 && Math.abs(-dx * Math.sin(aim) + dy * Math.cos(aim)) <= 34;
+  }
+
   function update(world, dt) {
     if (world.hero) heroRef = world.hero;
     if (!active) return;
@@ -78,7 +87,10 @@
         const cy = c.rig ? c.rig.hitCenter().y : c.y;
 
         if (inCone(cx, cy, m.x, m.y, aim)) {
-          world.hitBody(cx - 5, cy, cx + 5, cy, 6 * dt + 0.5);
+          // Prompt 28: a marked (sleeping) sac burns only when the flame is
+          // aimed at it; otherwise it is skipped, here and inside hitBody.
+          if (c.marked && !aimedAt(cx, cy, m.x, m.y, aim)) continue;
+          world.hitBody(cx - 5, cy, cx + 5, cy, 6 * dt + 0.5, undefined, !!c.marked);
         }
       }
 

@@ -1,0 +1,205 @@
+Spyder playthrough — damage multiplier: 1000x (QA), silk tear radius ×6 (QA), boss leg-hits count as body hits (QA; the Queen's legs block her head from the floor), cutscenes: on (skipped with Escape)
+
+── R3 route 1: fixture -> Greenhouse (spare) -> The Wall -> Helper -> Let them live -> credits -> title ──
+pass  [3.4s] fixture loaded: 13 cleared, 12 lore, garden door open -> map  (12/12 lore)
+pass  [3.9s] enter Greenhouse  (playing)
+    [greenhouse] cleared 4/5 ordinary eggs before climbing; 1 remain
+pass  [11.7s] Greenhouse held jump to potting bench  (hero=387,1890)
+    [greenhouse] fought potting bench: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [12.5s] Greenhouse held jump to left tier 1  (hero=387,1760)
+    [greenhouse] fought left tier 1: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [13.4s] Greenhouse held jump to left tier 2  (hero=387,1630)
+    [greenhouse] fought left tier 2: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [14.2s] Greenhouse held jump to left tier 3  (hero=387,1500)
+    [greenhouse] fought left tier 3: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [15.1s] Greenhouse held jump across to iron walkway  (hero=621,1400)
+    [greenhouse] fought iron walkway: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [15.9s] Greenhouse held jump to hanging planter A  (hero=621,1270)
+    [greenhouse] fought hanging planter A: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [17.7s] Greenhouse held jump to upper gallery left  (hero=621,1140)
+    [greenhouse] fought upper gallery left: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=
+pass  [19.9s] Greenhouse held jump onto trellis rung 1  (hero=993,1010)
+    [greenhouse] fought trellis rung 1: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=
+pass  [21.2s] Greenhouse held jump to trellis rung 2  (hero=993,880)
+    [greenhouse] fought trellis rung 2: 1 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=crawler@938,524
+pass  [22.6s] Greenhouse held jump to trellis rung 3  (hero=993,750)
+    [greenhouse] fought trellis rung 3: 1 spider shot(s), 1 kill(s), 0 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=crawler@1007,545
+pass  [23.9s] Greenhouse held jump to roof catwalk  (hero=993,620)
+    [greenhouse] 20s kills=1/17 critters=3 eggs=0 webs=70,14,100,11,0,8,10,6,100,0 hero=993,620 platform=roof-catwalk nerve=100 camY=167 targets=crawler@1235,433 jumper@615,1873 jumper@611,1873
+pass  [26.2s] Greenhouse drop through roof-catwalk  (hero=620->1400)
+    [greenhouse] 32s kills=7/17 critters=1 eggs=0 webs=70,14,100,11,0,8,10,0,0,0 hero=87,1630 platform=left-tier-2 nerve=73 camY=960 targets=string@1305,310
+pass  [38.1s] Greenhouse drop through left-tier-2  (hero=1630->1760)
+pass  [38.9s] Greenhouse drop through left-tier-1  (hero=1760->2015)
+pass  [45.0s] Greenhouse held jump from floor onto potting bench  (hero=590,1890 platform=potting-bench)
+    [greenhouse] 44s kills=8/17 critters=3 eggs=0 webs=16,14,100,5,0,8,10,0,0,0,100,49 hero=590,1890 platform=potting-bench nerve=73 camY=1080 targets=crawler@256,828 string@939,486 webWeaver@1140,500
+pass  [53.7s] Greenhouse drop through potting-bench  (hero=1890->2015)
+    [greenhouse] 57s kills=13/17 critters=2 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1566,2015 platform=floor nerve=61 camY=1080 targets=jumper@520,1873 string@611,240
+pass  [66.6s] Greenhouse held jump from floor onto potting bench  (hero=622,1890 platform=potting-bench)
+pass  [70.9s] Greenhouse drop through potting-bench  (hero=1890->2015)
+    [greenhouse] 69s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=926,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 81s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=522,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 93s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=846,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 105s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1158,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 117s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1401,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 130s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=878,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 142s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=673,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 154s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1045,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 166s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1174,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 178s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=867,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 190s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=554,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 202s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=765,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 214s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1072,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 226s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1007,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 239s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=681,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 251s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=894,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 263s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1311,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 275s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=621,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 287s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=828,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 299s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1233,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 311s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1251,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 323s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=984,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 335s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=609,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 348s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=1123,2015 platform=floor nerve=49 camY=1080 targets=
+    [greenhouse] 360s kills=17/17 critters=0 eggs=0 webs=16,14,0,5,0,8,10,0,0,0,2,100,0 hero=891,2015 platform=floor nerve=49 camY=1080 targets=
+FAIL  [373.1s] Greenhouse cleared, all sacs spared  (timeout; {"spared":null,"intact":1})
+FAIL  [374.7s] enter The Wall  (idle)
+    [the-wall] 0s kills=17/17 critters=0[] webs=16,14,0,5,0,8,10,0,0,0,2,100,0 state=idle hero=1124,2015
+    [the-wall] 12s kills=1/17 critters=2[crawler,string] webs=14,8,54,42,68,8,6,0,100,0 state=playing hero=1117,2015
+    [the-wall] 24s kills=3/17 critters=4[jumper,egg,string,crawler] webs=14,3,0,42,0,3,6,0,100,0 state=playing hero=918,2015
+    [the-wall] 36s kills=7/17 critters=5[hatchling,hatchling,hatchling,hatchling,webWeaver] webs=14,3,0,42,0,3,6,0,100,0,23 state=playing hero=1128,2015
+    [the-wall] 49s kills=10/17 critters=3[jumper,egg,crawler] webs=8,3,0,0,0,3,6,0,0,0,2 state=playing hero=1142,2015
+    [the-wall] 61s kills=13/17 critters=9[jumper,hatchling,hatchling,hatchling,hatchling,hatchling,crawler,crawler,egg] webs=8,3,0,0,0,3,6,0,0,0,2 state=playing hero=1370,2015
+pass  [446.4s] The Wall cleared  (cleared; results)
+FAIL  [448.0s] The Helper remembers + Let them live + credits -> title  (map; [])
+
+── R3 route 2: fixture (11 lore) -> Greenhouse (pop sac) -> The Wall -> clean (B) -> 12th lore -> The Wall -> Helper (replay) ──
+pass  [3.1s] fixture loaded: 11 lore -> map  (11/12 lore)
+pass  [3.6s] enter Greenhouse  (playing)
+    [greenhouse] cleared 4/5 ordinary eggs before climbing; 1 remain
+pass  [10.8s] Greenhouse held jump to potting bench  (hero=385,1890)
+    [greenhouse] fought potting bench: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [11.6s] Greenhouse held jump to left tier 1  (hero=385,1760)
+    [greenhouse] fought left tier 1: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [12.5s] Greenhouse held jump to left tier 2  (hero=385,1630)
+    [greenhouse] fought left tier 2: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [13.3s] Greenhouse held jump to left tier 3  (hero=385,1500)
+    [greenhouse] fought left tier 3: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [14.2s] Greenhouse held jump across to iron walkway  (hero=626,1400)
+    [greenhouse] fought iron walkway: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [15.1s] Greenhouse held jump to hanging planter A  (hero=626,1270)
+    [greenhouse] fought hanging planter A: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [16.8s] Greenhouse held jump to upper gallery left  (hero=626,1140)
+    [greenhouse] fought upper gallery left: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=
+pass  [18.9s] Greenhouse held jump onto trellis rung 1  (hero=982,1010)
+    [greenhouse] fought trellis rung 1: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=
+pass  [20.3s] Greenhouse held jump to trellis rung 2  (hero=982,880)
+    [greenhouse] fought trellis rung 2: 1 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=crawler@937,524
+pass  [21.7s] Greenhouse held jump to trellis rung 3  (hero=982,750)
+    [greenhouse] fought trellis rung 3: 1 spider shot(s), 1 kill(s), 0 ordinary egg shot(s), 0 ordinary egg(s) remain; targets=crawler@1010,546
+pass  [23.0s] Greenhouse held jump to roof catwalk  (hero=982,620)
+    [greenhouse] 22s kills=1/17 critters=5 eggs=1 webs=41,14,100,13,3,8,6,6,100,0 hero=982,620 platform=roof-catwalk nerve=100 camY=167 targets=egg@1070,478 string@1076,422 crawler@1468,353 jumper@615,1873
+pass  [33.0s] Greenhouse drop through roof-catwalk  (hero=620->1140)
+pass  [34.6s] Greenhouse drop through upper-gallery-right  (hero=1140->1270)
+pass  [35.9s] Greenhouse drop through hanging-planter-b  (hero=1270->1400)
+    [greenhouse] 34s kills=4/17 critters=8 eggs=1 webs=32,0,3,13,3,8,6,0,100,0 hero=1507,1610 platform=right-tier-3 nerve=94 camY=937 targets=jumper@1512,1662 jumper@1322,2004 jumper@1263,2004 hatchling@1486,1133
+pass  [45.3s] Greenhouse drop through right-tier-3  (hero=1610->1740)
+pass  [46.1s] Greenhouse drop through right-tier-2  (hero=1740->1870)
+    [greenhouse] 46s kills=5/17 critters=4 eggs=0 webs=32,0,3,13,3,8,6,0,100,0 hero=1817,1870 platform=right-tier-1 nerve=58 camY=1080 targets=jumper@1818,1824 jumper@1829,1723 hatchling@1818,1128 hatchling@1817,1128
+    [greenhouse] 58s kills=5/17 critters=2 eggs=0 webs=32,0,0,13,0,8,6,0,100,0 hero=1817,1870 platform=right-tier-1 nerve=10 camY=1080 targets=jumper@1832,1860 jumper@1805,1727
+    [greenhouse] fled, retry 1
+    [greenhouse] cleared 4/5 ordinary eggs before climbing; 1 remain
+pass  [71.1s] Greenhouse held jump to potting bench  (hero=370,1890)
+    [greenhouse] fought potting bench: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [72.0s] Greenhouse held jump to left tier 1  (hero=370,1760)
+    [greenhouse] fought left tier 1: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [72.8s] Greenhouse held jump to left tier 2  (hero=370,1630)
+    [greenhouse] fought left tier 2: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [73.7s] Greenhouse held jump to left tier 3  (hero=370,1500)
+    [greenhouse] fought left tier 3: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [74.5s] Greenhouse held jump across to iron walkway  (hero=606,1400)
+    [greenhouse] fought iron walkway: 0 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [75.7s] Greenhouse held jump to hanging planter A  (hero=606,1270)
+    [greenhouse] fought hanging planter A: 0 spider shot(s), 1 kill(s), 1 ordinary egg shot(s), 1 ordinary egg(s) remain; targets=
+pass  [77.4s] Greenhouse held jump to upper gallery left  (hero=606,1140)
+    [greenhouse] fought upper gallery left: 0 spider shot(s), 1 kill(s), 2 ordinary egg shot(s), 2 ordinary egg(s) remain; targets=
+pass  [79.8s] Greenhouse held jump onto trellis rung 1  (hero=998,1010)
+    [greenhouse] fought trellis rung 1: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 2 ordinary egg(s) remain; targets=
+pass  [81.2s] Greenhouse held jump to trellis rung 2  (hero=998,880)
+    [greenhouse] fought trellis rung 2: 1 spider shot(s), 1 kill(s), 0 ordinary egg shot(s), 2 ordinary egg(s) remain; targets=crawler@1024,554
+pass  [82.6s] Greenhouse held jump to trellis rung 3  (hero=998,750)
+    [greenhouse] fought trellis rung 3: 1 spider shot(s), 1 kill(s), 0 ordinary egg shot(s), 2 ordinary egg(s) remain; targets=string@1065,431
+pass  [84.3s] Greenhouse held jump to roof catwalk  (hero=998,620)
+    [greenhouse] 81s kills=5/17 critters=3 eggs=2 webs=0,0,100,0,34,19,19,6,100,0 hero=998,620 platform=roof-catwalk nerve=100 camY=167 targets=egg@844,567 egg@980,860 jumper@615,1873
+pass  [85.0s] Greenhouse drop through roof-catwalk  (hero=620->750)
+pass  [85.8s] Greenhouse drop through trellis-rung-3  (hero=750->880)
+pass  [86.6s] Greenhouse drop through trellis-rung-2  (hero=880->1010)
+pass  [88.0s] Greenhouse held jump off trellis to a lower walkway  (hero=1335,1140 platform=upper-gallery-right)
+pass  [88.8s] Greenhouse drop through upper-gallery-right  (hero=1140->1270)
+pass  [90.2s] Greenhouse drop through hanging-planter-b  (hero=1270->1400)
+    [greenhouse] 93s kills=6/17 critters=8 eggs=0 webs=0,0,16,0,13,19,19,0,100,0 hero=1836,1610 platform=right-tier-3 nerve=88 camY=940 targets=jumper@1523,1599 hatchling@1649,1132 hatchling@1636,1132 hatchling@1203,1393
+pass  [99.1s] Greenhouse drop through right-tier-3  (hero=1610->1740)
+pass  [99.9s] Greenhouse drop through right-tier-2  (hero=1740->1870)
+    [greenhouse] 106s kills=7/17 critters=5 eggs=0 webs=0,0,5,0,0,19,19,0,100,0 hero=1516,1870 platform=right-tier-1 nerve=88 camY=1080 targets=hatchling@1516,2003 hatchling@1517,2003 hatchling@1515,2004 hatchling@1517,2004
+pass  [110.5s] Greenhouse drop through right-tier-1  (hero=1870->1948)
+    [greenhouse] 118s kills=9/17 critters=4 eggs=0 webs=0,0,5,0,0,11,0,0,6,0,100,0 hero=679,2015 platform=floor nerve=82 camY=1080 targets=jumper@373,1873 crawler@216,801 string@975,497 webWeaver@1175,500
+    [greenhouse] 130s kills=11/17 critters=9 eggs=1 webs=0,0,5,0,0,11,0,0,6,0,100,0 hero=679,2015 platform=floor nerve=34 camY=1080 targets=jumper@682,2004 jumper@597,1873 hatchling@118,981 hatchling@188,938
+pass  [145.0s] Greenhouse held jump from floor onto potting bench  (hero=564,1890 platform=potting-bench)
+    [greenhouse] 142s kills=15/17 critters=9 eggs=2 webs=0,0,5,0,0,0,0,0,6,0,0,0 hero=310,1890 platform=potting-bench nerve=22 camY=1080 targets=jumper@447,1770 hatchling@434,1133 hatchling@434,1132 hatchling@440,1133
+pass  [147.1s] Greenhouse drop through potting-bench  (hero=1890->2015)
+pass  [148.3s] Greenhouse held jump from floor onto potting bench  (hero=362,1890 platform=potting-bench)
+    [greenhouse] 154s kills=17/17 critters=13 eggs=1 webs=0,0,5,0,0,0,0,0,6,0,0,0 hero=1277,2015 platform=floor nerve=4 camY=1080 targets=hatchling@1044,2008 hatchling@1026,2007 hatchling@1025,2009 hatchling@1022,2007
+    [greenhouse] fled, retry 2
+    [greenhouse] cleared 1/5 ordinary eggs before climbing; 4 remain
+pass  [176.4s] Greenhouse held jump to potting bench  (hero=384,1890)
+    [greenhouse] fought potting bench: 1 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 5 ordinary egg(s) remain; targets=jumper@225,1743
+pass  [178.1s] Greenhouse held jump to left tier 1  (hero=384,1760)
+    [greenhouse] fought left tier 1: 0 spider shot(s), 0 kill(s), 2 ordinary egg shot(s), 5 ordinary egg(s) remain; targets=
+pass  [180.1s] Greenhouse held jump to left tier 2  (hero=384,1630)
+    [greenhouse] fought left tier 2: 0 spider shot(s), 0 kill(s), 2 ordinary egg shot(s), 5 ordinary egg(s) remain; targets=
+pass  [182.0s] Greenhouse held jump to left tier 3  (hero=384,1500)
+    [greenhouse] fought left tier 3: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 5 ordinary egg(s) remain; targets=
+pass  [183.9s] Greenhouse held jump across to iron walkway  (hero=623,1400)
+    [greenhouse] fought iron walkway: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 6 ordinary egg(s) remain; targets=
+pass  [185.6s] Greenhouse held jump to hanging planter A  (hero=623,1270)
+    [greenhouse] fought hanging planter A: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 4 ordinary egg(s) remain; targets=
+pass  [187.5s] Greenhouse held jump to upper gallery left  (hero=623,1140)
+    [greenhouse] fought upper gallery left: 2 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 4 ordinary egg(s) remain; targets=crawler@1463,847 crawler@1463,847
+pass  [189.9s] Greenhouse held jump onto trellis rung 1  (hero=989,1010)
+    [greenhouse] fought trellis rung 1: 1 spider shot(s), 0 kill(s), 0 ordinary egg shot(s), 4 ordinary egg(s) remain; targets=crawler@1450,986
+pass  [191.3s] Greenhouse held jump to trellis rung 2  (hero=989,880)
+    [greenhouse] fought trellis rung 2: 1 spider shot(s), 1 kill(s), 0 ordinary egg shot(s), 4 ordinary egg(s) remain; targets=crawler@1276,697
+pass  [192.8s] Greenhouse held jump to trellis rung 3  (hero=989,750)
+    [greenhouse] fought trellis rung 3: 0 spider shot(s), 0 kill(s), 1 ordinary egg shot(s), 2 ordinary egg(s) remain; targets=
+pass  [194.3s] Greenhouse held jump to roof catwalk  (hero=989,563)
+    [greenhouse] 191s kills=2/17 critters=26 eggs=1 webs=5,3,100,5,16,38,0,3,22,0 hero=989,561 platform=null nerve=58 camY=136 targets=hatchling@987,608 hatchling@989,609 hatchling@984,850 hatchling@991,851
+pass  [203.7s] Greenhouse drop through roof-catwalk  (hero=620->1140)
+pass  [205.9s] Greenhouse drop through upper-gallery-left  (hero=1140->1270)
+    [greenhouse] 203s kills=5/17 critters=30 eggs=1 webs=5,3,100,5,16,38,0,3,22,0 hero=588,1270 platform=hanging-planter-a nerve=58 camY=600 targets=hatchling@587,1388 hatchling@589,1388 hatchling@588,1388 hatchling@589,1388
+pass  [208.5s] Greenhouse drop through hanging-planter-a  (hero=1270->1332)
+pass  [213.9s] Greenhouse drop through left-tier-2  (hero=1630->1760)
+pass  [214.7s] Greenhouse drop through left-tier-1  (hero=1760->1890)
+    [greenhouse] 215s kills=6/17 critters=17 eggs=0 webs=5,3,100,5,16,38,0,0,22,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@383,2003 hatchling@383,2003 hatchling@384,2003 hatchling@383,2003
+    [greenhouse] 228s kills=6/17 critters=17 eggs=0 webs=5,3,5,5,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@381,2003 hatchling@382,2003 hatchling@382,2003
+    [greenhouse] 240s kills=6/17 critters=17 eggs=0 webs=5,3,5,5,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@383,2003 hatchling@382,2003 hatchling@382,2003 hatchling@382,2003
+    [greenhouse] 252s kills=6/17 critters=17 eggs=0 webs=5,3,5,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@383,2003 hatchling@383,2003 hatchling@384,2003
+    [greenhouse] 265s kills=6/17 critters=17 eggs=0 webs=5,3,5,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@381,2003 hatchling@382,2003 hatchling@383,2003 hatchling@383,2003
+    [greenhouse] 277s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@383,2003 hatchling@382,2003 hatchling@381,2003
+    [greenhouse] 290s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@381,2003 hatchling@381,2003 hatchling@381,2003 hatchling@383,2003
+    [greenhouse] 302s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@381,2003 hatchling@383,2003 hatchling@382,2003 hatchling@382,2003
+    [greenhouse] 314s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@383,2003 hatchling@383,2003 hatchling@381,2003
+    [greenhouse] 327s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@383,2003 hatchling@383,2003 hatchling@382,2003 hatchling@381,2003
+    [greenhouse] 339s kills=6/17 critters=17 eggs=0 webs=5,3,3,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@382,2003 hatchling@381,2003 hatchling@382,2003
+    [greenhouse] 352s kills=6/17 critters=17 eggs=0 webs=5,3,0,0,5,11,0,0,0,0 hero=382,1890 platform=potting-bench nerve=40 camY=1080 targets=hatchling@382,2003 hatchling@382,2003 hatchling@381,2003 hatchling@382,2003
+FAIL  [372.9s] Greenhouse cleared with a marked sac popped  (timeout; {"spared":null,"intact":1})
+FAIL  [374.5s] enter The Wall  (idle)
+    [the-wall] 0s kills=6/17 critters=17[hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,jumper] webs=5,3,0,0,5,11,0,0,0,0 state=idle hero=382,1890
+    [the-wall] 12s kills=3/17 critters=4[jumper,egg,egg,egg] webs=3,5,0,8,8,5,6,16,0,7 state=playing hero=1248,2015
+    [the-wall] 24s kills=5/17 critters=6[jumper,jumper,jumper,egg,egg,egg] webs=3,0,0,8,8,5,6,16,0,7 state=playing hero=1164,2015
+    [the-wall] 36s kills=9/17 critters=9[hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,webWeaver] webs=3,0,0,8,0,5,6,16,0,7,37 state=playing hero=1549,2015
+    [the-wall] 49s kills=10/17 critters=13[hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,hatchling,jumper,webWeaver,string,egg,crawler] webs=3,0,0,8,0,5,6,16,0,7,100,100 state=playing hero=1730,2015
+    [the-wall] 61s kills=0/17 critters=4[egg,egg,jumper,egg] webs=100,0,3,26,5,0,0,100,3,7 state=playing hero=1021,2015
+    [the-wall] 73s kills=1/17 critters=7[jumper,jumper,egg,egg,egg,crawler,egg] webs=0,0,3,3,5,0,0,26,3,0 state=playing hero=545,2015
+    [the-wall] 85s kills=6/17 critters=11[hatchling,hatchling,hatchling,hatchling,hatchling,jumper,egg,hatchling,hatchling,egg,string] webs=0,0,3,0,5,0,0,6,3,0 state=playing hero=520,2015
+    [the-wall] 97s kills=6/17 critters=6[hatchling,hatchling,hatchling,hatchling,hatchling,jumper] webs=0,0,3,0,5,0,0,6,3,0 state=playing hero=746,2015
+    [the-wall] 110s kills=0/17 critters=4[egg,egg,egg,egg] webs=100,100,100,100,100,100,13,100,3,100 state=playing hero=1273,2015
+    [the-wall] 122s kills=0/17 critters=6[jumper,egg,egg,egg,crawler,string] webs=11,3,0,0,0,5,0,16,0,7 state=playing hero=1098,2015

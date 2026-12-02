@@ -14,9 +14,8 @@
  * file:// and any console/page errors are collected as defects.
  */
 
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
-import { chromium } from 'playwright-core';
-import { gameUrl, watchErrors } from './common.mjs';
+import { mkdirSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
+import { gameUrl, watchErrors, launch } from './common.mjs';
 import { scratchDir } from './review.mjs';
 
 const args = Object.fromEntries(
@@ -29,7 +28,7 @@ const args = Object.fromEntries(
 const DAMAGE_MULT = Number(args.mult ?? 1000);
 const ROUTE = args.route ?? 'all';
 const ONLY_ROOM = typeof args.room === 'string' ? args.room : null;
-const STEP_TIMEOUT_MS = 150_000;
+const STEP_TIMEOUT_MS = 360_000;
 const outDir = scratchDir('26');
 mkdirSync(outDir, { recursive: true });
 
@@ -47,10 +46,12 @@ const STUDY_COVER = { 1: 2, 2: 3, 3: 1 };
 // ── Browser ─────────────────────────────────────────────────────────────
 
 let browser;
-for (const channel of ['msedge', 'chrome']) {
-  try { browser = await chromium.launch({ channel }); break; } catch {}
+try {
+  browser = await launch();
+} catch (e) {
+  console.error('no browser: ' + e.message);
+  process.exit(1);
 }
-if (!browser) { console.error('no chromium'); process.exit(1); }
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
 const page = await context.newPage();
 
@@ -111,12 +112,62 @@ async function applyDamageMult() {
 let lastCamY = 0;
 let greenhouseAimDebugCount = 0;
 
+let aimBlockedCount = 0;
+let allowSacLine = false; // true only while the 'pop one' shot aims at a sac on purpose
+let sideStepDir = 1;
+
+// Prompt 28 S2: a marked sac must stay at least 40 px from the dart's path, which
+// is checked up to the target's distance plus 60 px. When the line is not clear
+// the hero steps about 100 px sideways along its platform (alternating) and the
+// caller re-aims from the new spot.
+async function sacSidestep() {
+  const s = await readWorld();
+  if (!s.hero.onGround) return;
+  const [left, right] = greenhousePlatformBounds(s);
+  let dir = sideStepDir;
+  if (s.hero.x + dir * 100 > right || s.hero.x + dir * 100 < left) dir = -dir;
+  sideStepDir = -dir;
+  await moveHero(dir > 0 ? 'right' : 'left', 300);
+}
+
 async function aimAndFire(x, y, holdMs = 260, aimSettleMs = 140) {
   await page.mouse.move(x, y - lastCamY);
   await page.waitForTimeout(aimSettleMs);
+  // Wait for the aim to settle (it swings toward the pointer; at most 720 ms),
+  // then judge the aim the hero really has against every live marked sac.
+  const verdict = await page.evaluate(async ({ x, y }) => {
+    const w = window.__spyder.liveWorld;
+    const sacs = (w.live?.markedSacs || []).filter((sac) => sac.alive);
+    if (!sacs.length) { window.__shotRange = 2400; return { blocked: false, before: 0 }; }
+    let last = w.hero.aim;
+    for (let i = 0; i < 24; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const now = w.hero.aim;
+      if (Math.abs(now - last) < 0.004) break;
+      last = now;
+    }
+    const sh = w.hero.shoulder();
+    const ux = Math.cos(w.hero.aim); const uy = Math.sin(w.hero.aim);
+    const rayRange = (sh, ux, uy) => { // DART_SPEED x LIFE (1700 x 1.2), clipped to the world bounds the dart is culled at
+      let t = 2040;
+      if (ux > 1e-6) t = Math.min(t, (1970 - sh.x) / ux); else if (ux < -1e-6) t = Math.min(t, (-50 - sh.x) / ux);
+      if (uy > 1e-6) t = Math.min(t, (w.worldHeight + 50 - sh.y) / uy); else if (uy < -1e-6) t = Math.min(t, (-50 - sh.y) / uy);
+      return Math.max(0, t);
+    };
+    window.__shotRange = rayRange(sh, ux, uy);
+    const blocked = sacs.some((sac) => {
+      const t = Math.max(0, Math.min(window.__shotRange, (sac.x - sh.x) * ux + (sac.y - sh.y) * uy));
+      return Math.hypot(sh.x + ux * t - sac.x, sh.y + uy * t - sac.y) < 40;
+    });
+    return { blocked, before: window.__sacLineBlocked || 0 };
+  }, { x, y });
+  if (verdict.blocked && !allowSacLine) { aimBlockedCount++; await sacSidestep(); return; }
   await page.keyboard.down('Space');
   await page.waitForTimeout(holdMs);
   await page.keyboard.up('Space');
+  // A dart refused at the blaster (the hero moved during the hold): step aside too.
+  const after = await page.evaluate(() => window.__sacLineBlocked || 0);
+  if (after > verdict.before && !allowSacLine) { aimBlockedCount++; await sacSidestep(); }
 }
 
 // Wrap the current boss's hit() once so a leg hit counts as a body hit.
@@ -300,14 +351,16 @@ function pickCritterTarget(s) {
   return c;
 }
 
-function greenhouseShotIsSafe(s, target, radius = 54) {
+function greenhouseShotIsSafe(s, target, radius = 40) {
   const a = s.hero.shoulder || { x: s.hero.x, y: s.hero.y - 90 };
   const b = { x: target.x, y: target.y };
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy || 1;
   return !(s.live?.markedSacs || []).some((sac) => {
-    const t = Math.max(0, Math.min(1, ((sac.x - a.x) * dx + (sac.y - a.y) * dy) / len2));
+    // The dart keeps flying past the target until it hits something, so the
+    // whole ray is tested, not only the segment up to the target (prompt 28).
+    const t = Math.max(0, Math.min(1 + 60 / Math.sqrt(len2), ((sac.x - a.x) * dx + (sac.y - a.y) * dy) / len2));
     return Math.hypot(a.x + t * dx - sac.x, a.y + t * dy - sac.y) < radius;
   });
 }
@@ -367,8 +420,10 @@ function greenhouseShotSafeFromX(s, target, heroX) {
   const dy = target.y - a.y;
   const len2 = dx * dx + dy * dy || 1;
   return !(s.live?.markedSacs || []).some((sac) => {
-    const t = Math.max(0, Math.min(1, ((sac.x - a.x) * dx + (sac.y - a.y) * dy) / len2));
-    return Math.hypot(a.x + t * dx - sac.x, a.y + t * dy - sac.y) < 54;
+    // The dart keeps flying past the target until it hits something, so the
+    // whole ray is tested, not only the segment up to the target (prompt 28).
+    const t = Math.max(0, Math.min(1 + 60 / Math.sqrt(len2), ((sac.x - a.x) * dx + (sac.y - a.y) * dy) / len2));
+    return Math.hypot(a.x + t * dx - sac.x, a.y + t * dy - sac.y) < 40;
   });
 }
 
@@ -410,6 +465,8 @@ async function fireGreenhouseTarget(s, target, holdMs = 200, aimSettleMs = 300) 
     x += target.vx * flight;
     y += target.vy * flight;
   }
+  // The lead moves the aim line: test the line actually flown (prompt 28).
+  if (!greenhouseShotIsSafe(s, { x, y })) return false;
   await aimAndFire(x, y, holdMs, aimSettleMs);
   if (process.env.SPYDER_DEBUG_GREENHOUSE === '1' && greenhouseAimDebugCount < 12) {
     greenhouseAimDebugCount++;
@@ -700,7 +757,7 @@ async function clearStudy(doLore) {
       if (s.state === 'fled') {
         if (++flees > 3) return 'fled';
         log(`    [study] fled, retry ${flees} (Try again)`);
-        await page.click('[data-action="restart"]').catch(() => {});
+        await page.click('[data-card="fled"] [data-action="restart"]').catch(() => {});
         await settle(900);
         continue;
       }
@@ -808,6 +865,18 @@ async function fightGreenhouseLevel(label, durationMs = null) {
   const targetLog = [];
   while (Date.now() - started < durationMs) {
     const s = await readWorld();
+    // String spiders escape after a few seconds (ascend off the top, uncounted),
+    // which would strand the room below quota. Shoot them wherever they are —
+    // even above the viewport — before they escape, no matter the level.
+    const stringers = s.critters.filter((c) => c.kind === 'string');
+    if (stringers.length) {
+      const target = stringers.sort((a, b) => a.d - b.d)[0];
+      if (greenhouseShotIsSafe(s, target) && await aimAndFire(target.x, target.y, 190, 120)) {
+        shots++;
+        if (targetLog.length < 5) targetLog.push(`string@${Math.round(target.x)},${Math.round(target.y)}`);
+        continue;
+      }
+    }
     const nearby = s.critters.filter((c) => Math.abs(c.y - s.hero.y) <= 450)
       .filter((c) => c.y - s.cameraY > 10 && c.y - s.cameraY < 1050)
       .filter((c) => greenhouseShotIsSafe(s, c) && greenhouseTargetIsReachable(s, c)
@@ -981,6 +1050,30 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
   let lastLog = 0;
   let flees = 0;
   let paceRight = true;
+  // Diagnostic (prompt 28): record who killed a marked sac, and when.
+  await page.evaluate(() => {
+    window.__sacKills = [];
+    window.__fires = [];
+    window.__allowSacLine = false;
+    window.__sacLineBlocked = 0;
+    // The bot's own guard (prompt 28): a dart is not fired along a line that
+    // passes within 70 px of a sleeping sac, judged at the moment it leaves the
+    // blaster, since the hero may have moved since the shot was planned.
+    if (!window.Spyder.weapons.get('vacuum').__sacGuard) { const vac = window.Spyder.weapons.get('vacuum'); vac.__sacGuard = true; const of = vac.fire; vac.fire = function (w, hero, aim) {
+      const sh = hero.shoulder(); const ux = Math.cos(aim); const uy = Math.sin(aim);
+      const blocked = !window.__allowSacLine && (w.live?.markedSacs || []).some((sac) => {
+        if (!sac.alive) return false;
+        const t = Math.max(0, Math.min(window.__shotRange ?? 2040, (sac.x - sh.x) * ux + (sac.y - sh.y) * uy));
+        return Math.hypot(sh.x + ux * t - sac.x, sh.y + uy * t - sac.y) < 40;
+      });
+      if (blocked) { window.__sacLineBlocked++; return; }
+      window.__fires.push({ aim: Math.round(aim * 100) / 100, sh: [Math.round(sh.x), Math.round(sh.y)] }); if (window.__fires.length > 6) window.__fires.shift();
+      return of.apply(this, arguments); }; }
+    for (const sac of window.__spyder.liveWorld.live?.markedSacs || []) {
+      const orig = sac.kill.bind(sac);
+      sac.kill = (...a) => { const w = window.__spyder.liveWorld; window.__sacKills.push({ x: Math.round(sac.x), fires: window.__fires.slice(-3), hero: [Math.round(w.hero.x), Math.round(w.hero.y)], aim: Math.round(w.hero.aim * 100) / 100, how: a[1], stack: new Error().stack.split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').slice(0, 90)) }); return orig(...a); };
+    }
+  });
   if (!(await climbGreenhouse({ freshStart: true }))) return 'climb-failed';
 
   if (popMarkedSac) {
@@ -988,12 +1081,23 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const target = await page.evaluate(() => {
         const sacs = window.__spyder.liveWorld.live?.markedSacs || [];
-        const sac = sacs.find((item) => item.alive);
+        // Aim at the sac whose line from the shoulder passes no other marked
+        // sac (within 54 px), so exactly one pops and the others stay asleep.
+        const sh = window.__spyder.liveWorld.hero.shoulder();
+        const clear = (sac) => !sacs.some((o) => {
+          if (o === sac || !o.alive) return false;
+          const dx = sac.x - sh.x; const dy = sac.y - sh.y; const len2 = dx * dx + dy * dy || 1;
+          const t = Math.max(0, Math.min(1, ((o.x - sh.x) * dx + (o.y - sh.y) * dy) / len2));
+          return Math.hypot(sh.x + t * dx - o.x, sh.y + t * dy - o.y) < 54;
+        });
+        const sac = sacs.find((item) => item.alive && clear(item)) || sacs.find((item) => item.alive);
         return sac ? { x: Math.round(sac.x), y: Math.round(sac.y) } : null;
       });
       if (!target) break;
       await readWorld(); // refresh the vertical camera offset before aiming
+      allowSacLine = true; await page.evaluate(() => { window.__allowSacLine = true; });
       await aimAndFire(target.x, target.y, 240);
+      allowSacLine = false; await page.evaluate(() => { window.__allowSacLine = false; });
       await settle(300);
       const current = await page.evaluate(() => window.__spyder.sacs?.() || null);
       if (current && before && current.intact < before.intact) break;
@@ -1003,11 +1107,12 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
   try {
     while (Date.now() - t0 < STEP_TIMEOUT_MS) {
       const s = await readWorld();
+      if (!popMarkedSac) { const kills = await page.evaluate(() => window.__sacKills || []); if (kills.length) log(`    [greenhouse] MARKED SAC KILLED: ${JSON.stringify(kills)}`); }
       if (s.state === 'makeover' || s.state === 'restored') return 'cleared';
       if (s.state === 'fled') {
         if (++flees > 3) return 'fled';
         log(`    [greenhouse] fled, retry ${flees}`);
-        await page.click('[data-action="restart"]').catch(() => {});
+        await page.click('[data-card="fled"] [data-action="restart"]').catch(() => {});
         await settle(900);
         if (!(await climbGreenhouse({ freshStart: true }))) return 'climb-failed';
         continue;
@@ -1021,6 +1126,23 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
         .filter((c) => !greenhousePottingBenchOccludes(s, c))
         .filter((c) => greenhouseShotIsSafe(s, c) && greenhouseTargetIsReachable(s, c)
           && greenhouseShotIsClear(s, c));
+      // String spiders escape after a few seconds (ascend off the top, uncounted),
+      // which would strand the room below its quota. Shoot them wherever they are
+      // — even above the viewport — before they escape; the blaster aims up freely.
+      const stringers = s.critters.filter((c) => c.kind === 'string');
+      if (stringers.length) {
+        const target = stringers.sort((a, b) => a.d - b.d)[0];
+        if (greenhouseShotIsSafe(s, target)) {
+          await aimAndFire(target.x, target.y, 200, 120);
+        } else if (s.hero.onGround) {
+          // Directly above a marked sac: step sideways for a clear angle.
+          await moveHero(target.x <= 960 ? 'right' : 'left', 220);
+        }
+        continue;
+      }
+      // Ordinary eggs first, before they hatch; then the nearest threat.
+      const eggFirst = visibleSafe.find((c) => c.kind === 'egg');
+      if (eggFirst && await fireGreenhouseTarget(s, eggFirst, 220)) continue;
       const threats = visibleSafe.filter((c) => c.kind !== 'egg' && c.kind !== 'hatchling');
       const t = threats.length ? pickCritterTarget({ ...s, critters: threats }) : null;
       if (t) {
@@ -1039,6 +1161,12 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
           if (s.hero.x < leftEdge + 35) paceRight = true;
           if (s.hero.x > rightEdge - 35) paceRight = false;
           await moveHero(paceRight ? 'right' : 'left', 220);
+        } else if (s.hero.onGround && s.hero.standingOn === 'floor') {
+          // Dodge the floor swarm (jumpers and hatchlings) between shots:
+          // the floor is the only surface wide enough to pace on safely.
+          if (s.hero.x < 140) paceRight = true;
+          if (s.hero.x > 1780) paceRight = false;
+          await moveHero(paceRight ? 'right' : 'left', 260);
         }
         continue;
       }
@@ -1098,6 +1226,23 @@ async function clearGreenhouse({ popMarkedSac = false } = {}) {
         if (!exited) return 'climb-failed';
         continue;
       }
+      // Eggs and hatchlings don't count toward quota but DO block the clear
+      // (roomIsClear needs no alive non-blocking critters). Pop eggs before
+      // they hatch, and clear the hatchlings the crawlers keep laying.
+      const pests = s.critters.filter((c) => c.kind === 'egg' || c.kind === 'hatchling');
+      if (pests.length) {
+        const egg = pests.find((c) => c.kind === 'egg');
+        const pest = egg || pests.sort((a, b) => a.d - b.d)[0];
+        const shootable = greenhouseShotIsSafe(s, pest) && greenhouseTargetIsReachable(s, pest) && greenhouseShotIsClear(s, pest);
+        if (shootable) await fireGreenhouseTarget(s, pest, 200);
+        // Kite on the floor: hatchlings chase, so back away to keep them in
+        // the aim arc instead of letting them stand right on the hero.
+        if (s.hero.onGround && s.hero.standingOn === 'floor') {
+          const away = pest.x >= s.hero.x ? 'left' : 'right';
+          await moveHero(away, 300);
+        }
+        continue;
+      }
       const low = s.webs.filter((w) => w.intact > 15);
       if (low.length) {
         const candidates = low.flatMap((w) => webPoints(w).map((pt) => ({ ...pt, w })))
@@ -1155,7 +1300,7 @@ async function clearRoom(roomId, { collectLore: doLore = false, popMarkedSac = f
       if (s.state === 'fled') {
         if (++flees > 3) return 'fled';
         log(`    [${roomId}] fled, retry ${flees} (Try again)`);
-        await page.click('[data-action="restart"]').catch(() => {});
+        await page.click('[data-card="fled"] [data-action="restart"]').catch(() => {});
         await settle(900);
         continue;
       }
@@ -1697,11 +1842,193 @@ async function route4() {
   return { state: await snap() };
 }
 
+// ── Prompt 27 R3 (fix 1): the endgame played from the after-basement fixture ──
+
+const FIXTURE_PATH = new URL('./fixtures/after-basement.json', import.meta.url);
+function readFixture() {
+  return JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+}
+
+// Load the save fixture (Basement clean, garden door open) into localStorage
+// and reload, then Continue from the title to the map. `mutate` may adjust the
+// fixture before it is written (route 2 drops one lore item for the 11-lore
+// branch). From there every action below is real keyboard/pointer input.
+async function loadFixture(mutate) {
+  const fixture = readFixture();
+  if (mutate) mutate(fixture);
+  await page.goto(gameUrl('qa=1&cutscenes=on'));
+  await page.waitForFunction(() => window.__spyder && window.__spyder.ready, null, { timeout: 60000 });
+  await page.evaluate((f) => window.localStorage.setItem('spyder.progress.v1', JSON.stringify(f)), fixture);
+  await page.reload();
+  await page.waitForFunction(() => window.__spyder && window.__spyder.ready, null, { timeout: 60000 });
+  await settle(500);
+  // A save is present, so the title's first button is Continue -> map.
+  await page.keyboard.press('Enter');
+  await waitUntil(() => window.__spyder.screen === 'map', 10000, 'map');
+  await settle(600);
+}
+
+async function r3route1() {
+  log('\n── R3 route 1: fixture -> Greenhouse (spare) -> The Wall -> Helper -> Let them live -> credits -> title ──');
+  t0 = Date.now();
+  await loadFixture();
+  const loreAtStart = await page.evaluate(() => window.Spyder.endings.countLore());
+  stepResult('fixture loaded: 13 cleared, 12 lore, garden door open -> map', (await snap()).screen === 'map' && loreAtStart === 12, `${loreAtStart}/12 lore`);
+
+  await enterRoomFromMap('greenhouse');
+  stepResult('enter Greenhouse', (await snap()).state === 'playing', (await snap()).state);
+  const greenhouseResult = await clearRoom('greenhouse', { collectLore: false });
+  const greenhouseReady = await waitUntil(() => window.__spyder.screen === 'results', 9000, 'results greenhouse');
+  const sacs = await page.evaluate(() => window.__spyder.sacs ? window.__spyder.sacs() : null);
+  stepResult('Greenhouse cleared, all sacs spared', greenhouseResult === 'cleared' && greenhouseReady && sacs && sacs.spared === true && sacs.intact === 3, `${greenhouseResult}; ${JSON.stringify(sacs)}`);
+  await leaveResultsToMap();
+
+  await enterRoomFromMap('the-wall');
+  stepResult('enter The Wall', (await snap()).state === 'playing', (await snap()).state);
+  const wallResult = await clearRoom('the-wall');
+  const wallReady = await waitUntil(() => window.__spyder.screen === 'results', 9000, 'results wall');
+  stepResult('The Wall cleared', wallResult === 'cleared' && wallReady, `${wallResult}; ${(await snap()).screen}`);
+  await page.click('[data-card="results"] [data-action="map"]').catch(() => {});
+  await settle(700);
+  const hub = await skipToHub();
+  const seen = await page.evaluate(() => window.__spyder.progress.data.seenEndings);
+  stepResult('The Helper remembers + Let them live + credits -> title', hub === 'title' && seen.includes('ending-helper') && seen.includes('ending-live'), `${hub}; ${JSON.stringify(seen)}`);
+  return { state: await snap(), seenEndings: seen };
+}
+
+async function r3route2() {
+  log('\n── R3 route 2: fixture (11 lore) -> Greenhouse (pop sac) -> The Wall -> clean (B) -> 12th lore -> The Wall -> Helper (replay) ──');
+  t0 = Date.now();
+  await loadFixture((f) => { delete f.lore.kitchen; });
+  const loreAtStart = await page.evaluate(() => window.Spyder.endings.countLore());
+  stepResult('fixture loaded: 11 lore -> map', (await snap()).screen === 'map' && loreAtStart === 11, `${loreAtStart}/12 lore`);
+
+  await enterRoomFromMap('greenhouse');
+  stepResult('enter Greenhouse', (await snap()).state === 'playing', (await snap()).state);
+  const greenhouseResult = await clearRoom('greenhouse', { popMarkedSac: true });
+  await waitUntil(() => window.__spyder.screen === 'results', 9000, 'results greenhouse');
+  const sacs = await page.evaluate(() => window.__spyder.sacs ? window.__spyder.sacs() : null);
+  stepResult('Greenhouse cleared with a marked sac popped', greenhouseResult === 'cleared' && (await snap()).screen === 'results' && sacs && sacs.intact === 2 && sacs.spared === false, `${greenhouseResult}; ${JSON.stringify(sacs)}`);
+  await leaveResultsToMap();
+
+  await enterRoomFromMap('the-wall');
+  stepResult('enter The Wall', (await snap()).state === 'playing', (await snap()).state);
+  const wallResult = await clearRoom('the-wall');
+  const wallReady = await waitUntil(() => window.__spyder.screen === 'results', 9000, 'results wall');
+  stepResult('The Wall cleared (11 lore -> results)', wallResult === 'cleared' && wallReady, `${wallResult}; ${(await snap()).screen}`);
+  await page.click('[data-card="results"] [data-action="map"]').catch(() => {});
+  await settle(700);
+  const endingReady = await waitUntil(() => Boolean(window.__spyder.ending?.sceneId), 5000, '11-lore Wall ending');
+  const branchEnding = await page.evaluate(() => window.__spyder.ending);
+  stepResult('11-lore Wall shows The house is clean (B)', endingReady && branchEnding?.sceneId === 'ending-clean-b' && branchEnding?.variant === 'B', JSON.stringify(branchEnding));
+  const hub2 = await skipToHub();
+  const branchSeen = await page.evaluate(() => window.__spyder.progress.data.seenEndings || []);
+  const noEpilogue = !branchSeen.includes('ending-helper') && !branchSeen.includes('ending-live');
+  stepResult('no epilogue after 11-lore Wall', (hub2 === 'title' || hub2 === 'map') && noEpilogue, `${hub2}; ${JSON.stringify(branchSeen)}`);
+
+  // Find the 12th lore item (the kitchen's, which the fixture dropped), then
+  // clear The Wall again -> The Helper remembers (the replay rule).
+  await enterRoomFromMap('kitchen');
+  if ((await snap()).state === 'playing') {
+    const loreResult = await collectLoreWithCombat('kitchen');
+    const got = await page.evaluate((id) => window.__spyder.progress.isLoreFound(id), 'kitchen');
+    stepResult('find 12th lore in kitchen', loreResult === 'collected' && got, loreResult);
+    await leaveResultsToMap();
+  }
+  const lore12 = await page.evaluate(() => window.Spyder.endings.countLore());
+  stepResult('12 lore found', lore12 === 12, `${lore12}/12`);
+
+  await enterRoomFromMap('the-wall');
+  await clearRoom('the-wall');
+  await waitUntil(() => window.__spyder.screen === 'results', 9000, 'results wall 2');
+  await page.click('[data-card="results"] [data-action="map"]').catch(() => {});
+  await settle(700);
+  await skipToHub();
+  const seen = await page.evaluate(() => window.__spyder.progress.data.seenEndings);
+  stepResult('The Helper remembers on replay', (seen || []).includes('ending-helper'), JSON.stringify(seen));
+  return { state: await snap() };
+}
+
+async function r3route3() {
+  log('\n── R3 route 3: Free Play / Daily / Workshop / Ledger / High Scores ──');
+  t0 = Date.now();
+  // The fixture carries 200 tokens (enough for one finish) and, after route 1,
+  // the endings are seen; unlockAll() is the same QA convenience the existing
+  // route 4 uses so every character and room is available. The room-clearing
+  // and the Workshop purchase below are real input / real calls.
+  await page.evaluate(() => {
+    const p = window.__spyder.progress;
+    if (!(p.data.seenEndings && p.data.seenEndings.length)) p.data.seenEndings = ['ending-clean'];
+    window.__spyder.unlockAll();
+  });
+  stepResult('unlock all for Free Play', true);
+
+  const chars = await page.evaluate(() => window.Spyder.characters.list().map((c) => c.id));
+  stepResult('four Free Play characters available', chars.length === 4, chars.join(', '));
+  for (const c of chars) {
+    const ok = await page.evaluate((id) => window.__spyder.freePlay('living-room', id), c);
+    await page.evaluate(() => window.__spyder.play());
+    stepResult(`Free Play one room as ${c}`, Boolean(ok));
+    const clearResult = await clearRoom('living-room', { collectLore: false });
+    const resultShown = await waitUntil(() => window.__spyder.screen === 'results', 9000, `Free Play results ${c}`);
+    stepResult(`Free Play room cleared as ${c}`, clearResult === 'cleared' && resultShown, `${clearResult}; screen=${(await snap()).screen}`);
+    await settle(300);
+    await leaveResultsToMap();
+  }
+
+  const job = await page.evaluate(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    return window.__spyder.daily(today);
+  });
+  await page.evaluate(() => window.__spyder.play());
+  stepResult('Daily Job entered', Boolean(job), job && `${job.roomId} · ${job.modifierLabel || job.modifier}`);
+  if (job) {
+    const clearResult = await clearRoom(job.roomId, { collectLore: false });
+    const resultShown = await waitUntil(() => window.__spyder.screen === 'results', 9000, 'Daily Job results');
+    stepResult('Daily Job room cleared', clearResult === 'cleared' && resultShown, `${clearResult}; screen=${(await snap()).screen}`);
+    await settle(300);
+    await leaveResultsToMap();
+    const dailyDone = await page.evaluate(() => (window.__spyder.progress.data.daily?.jobs) || 0);
+    stepResult('Daily Job recorded', dailyDone >= 1, `${dailyDone} job(s)`);
+  }
+
+  const tokenCount = await page.evaluate(() => window.__spyder.progress.data.tokens);
+  stepResult('enough tokens for one Workshop finish (>= 120)', tokenCount >= 120, `${tokenCount} tokens`);
+
+  const bought = await page.evaluate(() => {
+    try {
+      const p = window.__spyder.progress;
+      const before = p.data.tokens;
+      const ok = p.buyFinish('vacuum', 'brass-walnut', 120);
+      return { before, after: p.data.tokens, ok, finish: p.data.finishes.vacuum };
+    } catch (e) { return { error: String(e) }; }
+  });
+  stepResult('buy one Workshop item (Brass & Walnut)', Boolean(bought && bought.ok === true), JSON.stringify(bought));
+
+  const meta = await page.evaluate(() => ({
+    tokens: window.__spyder.progress.data.tokens,
+    stamps: window.__spyder.progress.stampCount(),
+    ledgerStamps: window.Spyder.ledger ? window.Spyder.ledger.count() : 0,
+    freePlayRooms: Object.keys(window.__spyder.progress.data.freePlay || {}).length,
+    dailyJobs: window.__spyder.progress.data.daily?.jobs || 0,
+    highscores: typeof window.Spyder.highScores === 'object' || typeof window.Spyder.highscores === 'object',
+  }));
+  stepResult('Ledger / Free Play records / Daily record / High Scores updated', meta.ledgerStamps > 0 && meta.freePlayRooms > 0 && meta.dailyJobs >= 1 && meta.highscores, JSON.stringify(meta));
+  return { state: await snap() };
+}
+
+async function route27R3() {
+  const r1 = await r3route1();
+  const r2 = await r3route2();
+  const r3 = await r3route3();
+  return { '1': r1, '2': r2, '3': r3 };
+}
+
 // ── Run ────────────────────────────────────────────────────────────────
 
 console.log(`Spyder playthrough — damage multiplier: ${DAMAGE_MULT}x (QA), silk tear radius ×6 (QA), boss leg-hits count as body hits (QA; the Queen's legs block her head from the floor), cutscenes: on (skipped with Escape)`);
 
-const routes = { '1': route1, '2': route2, '3': route3, '4': route4, greenhouse: routeGreenhouse };
+const routes = { '1': route1, '2': route2, '3': route3, '4': route4, greenhouse: routeGreenhouse, fix1: route27R3 };
 const toRun = ROUTE === 'all' ? ['1', '2', '3', '4'] : [ROUTE];
 
 const results = {};

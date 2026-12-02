@@ -210,7 +210,12 @@ The queue — the secret rooms and the endings:
 The architect approved 20's "TOMMY", 21's two phase notes, 22's "17 Ashworth Lane", "THE HELPER!" and the Helper replay rule (all in `STORY.md`). `STORY.md` now also has **"Story mode and Free Play"**: the story is always the Exterminator (Thomas) with no bonus; the three other characters are hired help for Free Play only.
 **DeepSeek v4 Pro is topped up** (owner, 2026-11-30). See "The crew" for who builds what from 20 on.
 
-After 26 the game is complete; the next step is the owner's decision (commit, publish, or more). Do not invent new rooms or mechanics while waiting.
+| Next | Prompt | How |
+|---|---|---|
+| 7 | `prompts/27-endgame-proof.md` | Done 2026-12-02: two game blockers fixed (dart cull in tall rooms; Greenhouse spawns run out). Routes 1–2 still unproved (the bot pops the marked sacs); owner decides. Was: **Alone.** Closes 26's gap: prove every platform and target is reachable with real physics (all 15 rooms), fix only what that proves, then play the endgame by input from a save fixture (Greenhouse, The Wall, both later endings, the replay rule, Free Play / Daily / Workshop). Crew as the prompt says (DeepSeek if its balance holds, else `engineer`; not Codex). |
+| 8 | `prompts/28-spare-the-sacs.md` | Done 2026-12-02: three marked-sac rule breaks fixed (foam/flame cone, area hits, Sonic Pulse); the bot spares on purpose but still cannot clear the Greenhouse, so the endgame is not bot-played end to end. Owner decides. Was: **Alone. The last prompt.** 27 is done and approved for its two blocker fixes (dart cull in tall rooms, Greenhouse spider director). 28: prove only the player's own shot can pop a marked sac (Sonic Pulse included), make the bot spare/pop on purpose, then play routes 1 and 2 of 27's fixture to the end. `engineer` + `qa-scout`; no external runner. |
+
+After 28 the game is complete; the next step is the owner's decision (commit, publish, or more). Do not invent new rooms or mechanics while waiting.
 
 `STORY.md` is the story bible: every text in the game comes from it. If a prompt needs a line it does not have, write it in A.'s voice and list it in the summary for the architect.
 

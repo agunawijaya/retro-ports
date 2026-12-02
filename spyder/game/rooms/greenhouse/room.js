@@ -149,12 +149,12 @@
   }
   function direct(dt, world) {
     const live = world.live; live.spawnTimer -= dt;
-    if (live.spawnTimer > 0 || live.spawnIndex >= spiderPlan.length) return true;
+    if (live.spawnTimer > 0) return true;
     const active = world.critters.filter((c) => c.alive && S.countsForQuota(c)).length;
     const pending = world.stats.kills + active;
     if (pending >= world.rules.quota) return true;
     if (active >= Math.max(...world.rules.maxAlive)) { live.spawnTimer = 0.2; return true; }
-    const spec = spiderPlan[live.spawnIndex]; const type = S.spiderTypes[spec.kind];
+    const spec = spiderPlan[live.spawnIndex % spiderPlan.length]; const type = S.spiderTypes[spec.kind];
     if (type.canSpawn && !type.canSpawn(world)) { live.spawnTimer = 0.25; return true; }
     const opts = spec.kind === 'jumper' ? { lair: jumperLairs[spec.lair], seed: 21600 + live.spawnIndex }
       : spec.kind === 'crawler' ? { lair: lairs[spec.lair], seed: 21600 + live.spawnIndex }
