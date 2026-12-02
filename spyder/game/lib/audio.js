@@ -18,6 +18,7 @@
       this.ctx = null;
       this.muted = false;
       this.volume = { master: 0.8, sfx: 0.9, ambience: 0.55 };
+      this.onCaption = null;
     }
 
     start() {
@@ -140,6 +141,14 @@
 
     // One entry point for gameplay code: play('pop'), play('squish', 0.5) …
     play(name, amount = 1) {
+      const captions = {
+        fizzle: 'The bulb is about to cut.',
+        click: 'A bulb clicks.',
+        wobble: 'A pot is wobbling.',
+        roar: 'A boss changes phase.',
+        clang: 'The boiler kicks.',
+      };
+      if (captions[name]) this.onCaption?.(captions[name]);
       if (!this.ctx || this.muted) return;
       const v = S.clamp(amount, 0, 1.5);
       const jitter = () => 0.92 + Math.random() * 0.16;
@@ -220,6 +229,11 @@
         case 'thunk': // a heavy bolt drawn back
           this.tone({ type: 'sine', freq: 90, freqEnd: 50, duration: 0.25, gain: 0.35 * v });
           this.noise({ duration: 0.1, filter: 'lowpass', freq: 400, gain: 0.3 * v });
+          break;
+        case 'till': // the Workshop's shop-till bell (prompt 24, L2)
+          this.tone({ type: 'triangle', freq: 2093, freqEnd: 2085, duration: 0.5, gain: 0.28 * v });
+          this.tone({ type: 'sine', freq: 2794, duration: 0.34, gain: 0.16 * v });
+          this.noise({ duration: 0.03, filter: 'highpass', freq: 4200, gain: 0.16 * v });
           break;
       }
     }

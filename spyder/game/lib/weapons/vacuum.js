@@ -26,6 +26,15 @@
   let darts = [];
   let cooldown = 0;
 
+  // The Exterminator's Free Play passive shortens the fire cooldown (prompt
+  // 23, L2). Story mode has no passive, so `cd` is 1 there and nothing changes.
+  // Prompt 24: the "Quicker pump" upgrade shaves 5 % per level (Free Play only).
+  function rateOf(world) {
+    const cd = world.hero && world.hero.passive && world.hero.passive.cooldown ? world.hero.passive.cooldown : 1;
+    const pump = (world && world.upgradeLevel) ? world.upgradeLevel('pump') : 0;
+    return FIRE_RATE * cd * (1 - 0.05 * pump);
+  }
+
   function fire(world, hero, aim) {
     if (cooldown > 0) return;
     const m = hero.muzzle();
@@ -44,14 +53,14 @@
     hero.feel('determined', 0.35);
     world.burst.airPuff(m.x, m.y, aim);
     world.audio.play('pop');
-    cooldown = FIRE_RATE;
+    cooldown = rateOf(world);
     world.emit('fire', { dart });
   }
 
   function update(world, dt) {
     cooldown = Math.max(0, cooldown - dt);
     if (world.hero && world.hero.heroModel === 'vacuum') {
-      world.hero.charge = 1 - cooldown / FIRE_RATE;
+      world.hero.charge = 1 - cooldown / rateOf(world);
     }
 
     for (let i = darts.length - 1; i >= 0; i--) {

@@ -307,6 +307,7 @@
         live.bulbPhase = 'cut';
         live.bulbTimer = 2.2;
         world.sfx?.('click');
+        if (world.emit) world.emit('blackout', {}); // prompt 24: Lights Out
       }
     } else if (live.bulbPhase === 'cut') {
       if (live.bulbTimer <= 0) {

@@ -51,7 +51,9 @@
             <li>Claude Sonnet</li>
             <li>Claude Haiku</li>
             <li>Gemini (Antigravity)</li>
+            <li>OpenAI Codex</li>
             <li>DeepSeek (OpenCode)</li>
+            <li>Kimi (Moonshot AI)</li>
           </ul>
           <p class="credits__heading">Directed by</p>
           <p class="credits__director">Ardhivipala</p>
@@ -98,8 +100,12 @@
     function render() {
       if (!active) return;
       const time = active.time;
-      const travel = 1080 + scroll.offsetHeight + 120;
-      const y = 1080 - S.clamp(time / 56, 0, 1) * travel;
+      // Scroll only until the tail of the list — "Directed by — Ardhivipala" —
+      // sits fully on screen, then hold it there for 4 s (52 s → 56 s) before
+      // the dedication fades in. The extra 120 px is breathing room under the
+      // last line so the director credit never clips into the bottom edge.
+      const travel = scroll.offsetHeight + 120;
+      const y = 1080 - S.clamp(time / 52, 0, 1) * travel;
       scroll.style.transform = `translateX(-50%) translateY(${y}px)`;
       const dedicationAlpha = time < 56 ? 0 : time < 60 ? (time - 56) / 4 : 1;
       dedication.style.opacity = String(S.clamp(dedicationAlpha, 0, 1));

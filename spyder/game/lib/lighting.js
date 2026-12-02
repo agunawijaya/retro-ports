@@ -208,12 +208,13 @@
 
   // Old wiring: mostly steady, with the occasional stutter and dip.
   function flicker(noise, t, nervousness = 1) {
-    const slow = S.fbm(noise, t * 0.7, 2) * 0.06;
-    const fast = noise(t * 23) * 0.04 * nervousness;
-    const dropout = noise(t * 3.1 + 40) > 0.72 ? -0.35 * nervousness : 0;
+    const range = S.light?.reduceFlashing ? 0.18 : 1;
+    const slow = S.fbm(noise, t * 0.7, 2) * 0.06 * range;
+    const fast = noise(t * 23) * 0.04 * nervousness * range;
+    const dropout = noise(t * 3.1 + 40) > 0.72 ? -0.35 * nervousness * range : 0;
     return S.clamp(1 + slow + fast + dropout, 0.35, 1.1);
   }
 
   S.LightMap = LightMap;
-  S.light = { glow, beam, flicker, pointInQuad };
+  S.light = { glow, beam, flicker, pointInQuad, reduceFlashing: false };
 })();

@@ -1,0 +1,11 @@
+Prompt 24 (tokens, Workshop, Ledger, Daily Job, High Scores) runs at the same time, built by DeepSeek in this same tree. It owns game/lib/workshop.js, ledger.js, daily.js, a high-scores module, their cards, tokens and stamps in progress.js: never touch them. You own the Settings card, game/lib/input.js (new; move input code there carefully, story input must behave exactly as before), the touch overlay, gamepad, captions, focus rings, and the title screen. Shared: index.html, screens.js, main.js, progress.js (settings only), hud.css, checks.mjs.
+Large shared files (room-runtime.js ~100 KB, checks.mjs ~100 KB, house-map.js, screens.js, main.js, index.html, hud.css): re-read before every edit, nothing over about 150 lines per edit, save as you go, never reformat a whole file, never undo lines you did not write.
+NEVER use git stash, git checkout or git reset: another build shares this tree and its work would go with yours. To measure a before/after, measure before you change anything.
+The title card contract between 24 and 25: 24 adds title buttons with data-action="daily", "workshop", "ledger", "highscores" (hidden until open). 25 orders the title menu by data-action in this order: continue/new game, freeplay, daily, scrapbook, workshop, ledger, highscores, settings, howto, credits, and hides what is not open; it must not create, remove or rename 24's buttons, and 24 must not reorder the menu.
+checks.mjs: add only your own prompt section, at the end, before the final no-console-errors check; re-read right before each edit.
+Checks drive the real path (dispatched input, real progress). Every QA hook must really stage what it claims.
+[ART] items are blockouts marked // ART: blockout - <item>; Neon paints them afterwards.
+Browser test suites one at a time; the other build may run its own. If a check fails only on timing (the fleeing pair is known flaky), run it once more alone and report both outputs. Do not pass a positional argument to regress.mjs. Headless tests that start a new game use ?cutscenes=off. regress.mjs must stay identical.
+UTF-8 text files. No git commits.
+If headless Chrome cannot start inside your sandbox, say so in the summary and stop there; Claude Code will run the checks.
+Images only through review.mjs or .scratch/25/; empty it at the end.

@@ -9,6 +9,10 @@
 <body class="is-screen">
   <main id="frame" aria-label="Spyder">
     <canvas id="stage" tabindex="0" aria-label="Game view"></canvas>
+    <canvas class="title-exterior" data-title-exterior width="2400" height="1080" aria-hidden="true"></canvas>
+    <canvas class="title-window-light" data-title-windows width="2400" height="1080" aria-hidden="true"></canvas>
+    <div class="caption-slip caption-slip--note" data-storage-slip role="status" hidden>This browser is not keeping anything, so settings and progress last until the page is closed.</div>
+    <div class="gamepad-toast" data-gamepad-toast role="status" hidden>Gamepad connected</div>
 
     <div id="hud" aria-live="off">
       <!-- Pause: a brass push-button -->
@@ -16,6 +20,20 @@
         <span class="brass-button__icon" aria-hidden="true"></span>
         <span class="brass-button__hint">Esc</span>
       </button>
+      <div class="touch-overlay" data-touch-overlay hidden>
+        <button class="touch-pad touch-pad--move" data-touch-control="move" aria-label="Move, push up to jump or down to drop">
+          <span class="touch-pad__arrow touch-pad__arrow--up" aria-hidden="true">↑</span>
+          <span class="touch-pad__arrow touch-pad__arrow--left" aria-hidden="true">←</span>
+          <span class="touch-pad__nub" aria-hidden="true"></span>
+          <span class="touch-pad__arrow touch-pad__arrow--right" aria-hidden="true">→</span>
+          <span class="touch-pad__arrow touch-pad__arrow--down" aria-hidden="true">↓</span>
+        </button>
+        <button class="touch-pad touch-pad--aim" data-touch-control="aim" aria-label="Aim and fire; drag to aim, lift to stop">
+          <span class="touch-pad__reticle" aria-hidden="true">＋</span>
+        </button>
+        <button class="touch-weapon" data-action="touch-weapon" aria-label="Swap weapon">Swap</button>
+      </div>
+      <div class="caption-slip" data-caption role="status" aria-live="polite" hidden></div>
 
       <!-- Score: engraved brass plate, combo hangs below it on a string -->
       <div class="plate" role="status" aria-label="Score">
@@ -29,6 +47,12 @@
         </div>
       </div>
 
+      <!-- Merit stamp earned in play: a small stamped tag under the score plate -->
+      <div class="stamp-tag" data-stamp-tag hidden aria-live="polite">
+        <span class="stamp-tag__stamp" aria-hidden="true"></span>
+        <span class="stamp-tag__name" data-stamp-tag-name></span>
+      </div>
+
       <!-- Progress: a pinned work-order card, filled in by each room -->
       <section class="work-order" aria-label="Room progress">
         <span class="work-order__pin" aria-hidden="true"></span>
@@ -36,6 +60,8 @@
           <span data-order-number>Work order No.&nbsp;00</span>
           <span class="work-order__room" data-room-name>—</span>
         </header>
+        <!-- Prompt 24: the Daily Job's title, written in red ink -->
+        <div class="work-order__daily" data-daily-line hidden>Daily Job — <span data-daily-room>—</span>: <span data-daily-modifier>—</span></div>
         <!-- Added by hand in red ink when the room has a boss -->
         <div class="work-order__boss" data-boss-card hidden>
           <p class="work-order__boss-name">
@@ -140,6 +166,10 @@
       <div class="hud-note" data-hud-note hidden aria-live="polite"></div>
     </div>
 
+    <section class="portrait-card" data-portrait-card aria-label="Turn your phone" hidden>
+      <p>The house is wider than that. Turn your phone.</p>
+    </section>
+
     <!-- ── Screens: title, how to play, settings, the house map ────────── -->
 
     <!-- Title: the letter that came with the keys, over the dirty Living Room -->
@@ -149,6 +179,7 @@
       <div class="letter">
       <p class="card__kicker">Left with the keys</p>
       <h1 class="card__title">Spyder</h1>
+      <canvas class="title-silk" data-title-silk width="460" height="48" aria-hidden="true"></canvas>
       <p class="card__room">Empty for fifteen years.</p>
       <blockquote class="card__note">
         <p>Clean it first.<br>Then you will understand.</p>
@@ -160,6 +191,12 @@
           <span class="card__button-loading">Opening the house…</span>
           <span class="card__button-ready">New game</span>
         </button>
+        <button class="card__button card__button--quiet" data-action="free-play" hidden>Free Play</button>
+        <button class="card__button card__button--quiet" data-action="daily" hidden>Daily Job</button>
+        <button class="card__button card__button--quiet" data-action="workshop" hidden>Workshop</button>
+        <button class="card__button card__button--quiet" data-action="ledger" hidden>Ledger</button>
+        <button class="card__button card__button--quiet" data-action="highscores" hidden>High Scores</button>
+        <button class="card__link" data-action="credits">Credits</button>
         <p class="title-menu__links">
           <button class="card__link" data-action="settings">Settings</button>
           <span aria-hidden="true">·</span>
@@ -218,31 +255,35 @@
       </div>
 
       <div class="panel" role="tabpanel" id="panel-character" aria-labelledby="tab-character">
-        <p class="panel__lede">Who goes in. The others are still on their way to the house.</p>
+        <p class="panel__lede">Who goes in when the house is clean.</p>
         <div class="cast" role="radiogroup" aria-label="Character">
-          <label class="cast__card is-chosen">
+          <label class="cast__card is-chosen" data-cast="exterminator">
             <input type="radio" name="character" value="exterminator" checked>
             <canvas data-portrait="exterminator" width="220" height="260" aria-hidden="true"></canvas>
             <span class="cast__name">The Exterminator</span>
             <span class="cast__perk">Vacuum Blaster · head lamp</span>
             <span class="cast__stamp" aria-hidden="true">Hired</span>
           </label>
-          <div class="cast__card is-sketch" aria-disabled="true">
+          <label class="cast__card" data-cast="kid">
+            <input type="radio" name="character" value="kid">
             <canvas data-portrait="kid" width="220" height="260" aria-hidden="true"></canvas>
             <span class="cast__name">The Curious Kid</span>
-            <span class="cast__soon">coming soon</span>
-          </div>
-          <div class="cast__card is-sketch" aria-disabled="true">
+            <span class="cast__soon" data-cast-condition></span>
+          </label>
+          <label class="cast__card" data-cast="heir">
+            <input type="radio" name="character" value="heir">
             <canvas data-portrait="heir" width="220" height="260" aria-hidden="true"></canvas>
             <span class="cast__name">The Heir</span>
-            <span class="cast__soon">coming soon</span>
-          </div>
-          <div class="cast__card is-sketch" aria-disabled="true">
+            <span class="cast__soon" data-cast-condition></span>
+          </label>
+          <label class="cast__card" data-cast="hunter">
+            <input type="radio" name="character" value="hunter">
             <canvas data-portrait="hunter" width="220" height="260" aria-hidden="true"></canvas>
             <span class="cast__name">The Ghost Hunter</span>
-            <span class="cast__soon">coming soon</span>
-          </div>
+            <span class="cast__soon" data-cast-condition></span>
+          </label>
         </div>
+        <p class="panel__note" data-character-note hidden>In the story it's always him. The others come for Free Play.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-difficulty" aria-labelledby="tab-difficulty" hidden>
@@ -252,6 +293,13 @@
           <label class="checklist__item"><input type="radio" name="difficulty" value="easy"><span class="checklist__box" aria-hidden="true"></span><span class="checklist__label">Easy</span><span class="checklist__note">a quarter fewer spiders, and they take their time</span></label>
           <label class="checklist__item"><input type="radio" name="difficulty" value="normal"><span class="checklist__box" aria-hidden="true"></span><span class="checklist__label">Normal</span><span class="checklist__note">the house as it is</span></label>
           <label class="checklist__item"><input type="radio" name="difficulty" value="hard"><span class="checklist__box" aria-hidden="true"></span><span class="checklist__label">Hard</span><span class="checklist__note">a quarter more, and they come faster</span></label>
+          <label class="checklist__item"><input type="radio" name="difficulty" value="custom"><span class="checklist__box" aria-hidden="true"></span><span class="checklist__label">Custom <output data-custom-difficulty-value>4</output></span><span class="checklist__note">set the house from 1 to 10</span></label>
+        </fieldset>
+        <label class="dial dial--wide"><span class="dial__name">Custom level</span><input type="range" min="1" max="10" step="1" value="4" data-custom-difficulty aria-label="Custom difficulty level"><span class="dial__value" data-custom-difficulty-readout>4</span></label>
+        <fieldset class="switch"><legend>Game speed</legend>
+          <label><input type="radio" name="gameSpeed" value="100"><span>100%</span></label>
+          <label><input type="radio" name="gameSpeed" value="85"><span>85%</span></label>
+          <label><input type="radio" name="gameSpeed" value="70"><span>70%</span></label>
         </fieldset>
         <p class="panel__note">Takes effect the next time you enter a room.</p>
       </div>
@@ -263,6 +311,7 @@
           <label class="dial"><span class="dial__name">Music</span><input type="range" min="0" max="100" step="5" data-volume="music"><span class="dial__value" data-volume-text="music">55</span></label>
           <label class="dial"><span class="dial__name">Effects</span><input type="range" min="0" max="100" step="5" data-volume="sfx"><span class="dial__value" data-volume-text="sfx">90</span></label>
         </div>
+        <label class="switch switch--single"><input type="checkbox" name="captions"><span>Captions for important sounds</span></label>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-visual" aria-labelledby="tab-visual" hidden>
@@ -280,19 +329,43 @@
             <label><input type="radio" name="grain" value="on"><span>On</span></label>
             <label><input type="radio" name="grain" value="off"><span>Off</span></label>
           </fieldset>
+          <fieldset class="switch"><legend>CRT scanlines</legend>
+            <label><input type="radio" name="crt" value="on"><span>On</span></label>
+            <label><input type="radio" name="crt" value="off"><span>Off</span></label>
+          </fieldset>
+          <fieldset class="switch"><legend>Reduce flashing</legend>
+            <label><input type="radio" name="reduceFlashing" value="on"><span>On</span></label>
+            <label><input type="radio" name="reduceFlashing" value="off"><span>Off</span></label>
+          </fieldset>
+          <fieldset class="switch"><legend>High-contrast HUD</legend>
+            <label><input type="radio" name="highContrast" value="on"><span>On</span></label>
+            <label><input type="radio" name="highContrast" value="off"><span>Off</span></label>
+          </fieldset>
+          <label class="dial dial--wide"><span class="dial__name">Glow intensity</span><input type="range" min="0" max="100" step="10" data-setting="glow" aria-label="Glow intensity"><span class="dial__value" data-setting-text="glow">100</span></label>
         </div>
       </div>
 
       <div class="panel" role="tabpanel" id="panel-controls" aria-labelledby="tab-controls" hidden>
         <p class="panel__lede">Keys and controls for your gear.</p>
-        <dl class="card__keys">
-          <div><dt>Move</dt><dd>A · D</dd></div>
-          <div><dt>Jump · Drop</dt><dd>W · S</dd></div>
-          <div><dt>Shoot</dt><dd>Click · Space</dd></div>
-          <div><dt>Weapons</dt><dd>1 2 3 · Q E</dd></div>
-          <div><dt>Sonic Pulse</dt><dd>F</dd></div>
-        </dl>
-        <p class="panel__note">1: Vacuum Blaster · 2: Web-Cutter · 3: Foam Spray · F: Sonic Pulse charge · Mouse wheel cycles</p>
+        <div class="switches">
+          <label class="switch switch--single"><input type="checkbox" name="autoFire"><span>Auto-fire while aiming</span></label>
+          <fieldset class="switch"><legend>Gentle auto-aim</legend>
+            <label><input type="radio" name="aimAssist" value="0"><span>Off</span></label>
+            <label><input type="radio" name="aimAssist" value="1"><span>Gentle</span></label>
+            <label><input type="radio" name="aimAssist" value="2"><span>Strong</span></label>
+          </fieldset>
+        </div>
+        <div class="key-remap" data-key-remap>
+          <div><span>Move left</span><button type="button" data-rebind="left">← / A</button></div>
+          <div><span>Move right</span><button type="button" data-rebind="right">→ / D</button></div>
+          <div><span>Jump</span><button type="button" data-rebind="jump">↑ / W</button></div>
+          <div><span>Drop</span><button type="button" data-rebind="down">↓ / S</button></div>
+          <div><span>Fire</span><button type="button" data-rebind="fire">Space / J / K</button></div>
+          <div><span>Weapon swap</span><button type="button" data-rebind="swap">Q / E</button></div>
+          <div><span>Pause</span><button type="button" data-rebind="pause">Esc / P</button></div>
+        </div>
+        <p class="panel__note" data-rebind-note aria-live="polite">Click a key, then press a new key. Escape always backs out.</p>
+        <button type="button" class="card__link" data-reset-bindings>Reset to default</button>
       </div>
 
       <p class="panel__storage" data-storage-note hidden>This browser is not keeping anything, so settings and progress last until the page is closed.</p>
@@ -303,10 +376,18 @@
     <section class="map" data-card="map" aria-label="The house">
       <div class="map__sheet" data-map-sheet></div>
       <p class="map__hint" data-map-hint aria-live="polite"></p>
+      <button class="map-free-play" data-action="map-free-play" hidden>Free Play</button>
+      <div class="map__cast" data-map-cast hidden></div>
       <nav class="map__nav" aria-label="Map">
         <button class="map__tag" data-action="title"><span aria-hidden="true">←</span> The letter <kbd>Esc</kbd></button>
         <button class="map__tag" data-action="scrapbook">Scrapbook</button>
+        <button class="map__tag" data-action="workshop">Workshop</button>
       </nav>
+      <!-- Prompt 24: the brass token counter on the hall table -->
+      <div class="map__tokens" data-map-tokens role="status" aria-label="Brass tokens">
+        <span class="map__tokens-box" aria-hidden="true"></span>
+        <span class="map__tokens-value" data-map-tokens-value>0</span>
+      </div>
     </section>
 
     <!-- ── In-room cards ───────────────────────────────────────────────── -->
@@ -324,8 +405,10 @@
 
     <section class="card card--paper card--results" data-card="results" aria-label="Room restored">
       <span class="card__stamp">Restored</span>
+      <span class="card__stamp card__stamp--freeplay" data-result="freeplay-stamp" hidden>FREE PLAY</span>
       <p class="card__kicker" data-result="kicker">Work order No. 02 · complete</p>
       <h2 class="card__title card__title--small" data-result="title">The Living Room</h2>
+      <p class="card__assist" data-result="assist" hidden></p>
       <table class="card__tally">
         <tr><th>Score</th><td data-result="score">0</td></tr>
         <tr><th>Time</th><td data-result="time">0:00</td></tr>
@@ -335,6 +418,8 @@
         <tr><th>Untouched</th><td data-result="untouched">No</td></tr>
       </table>
       <p class="card__found" data-result="found">Found on the dresser: a family photo, standing up again.</p>
+      <p class="card__found" data-result="freeplay-best" hidden>Best for this character: <span data-result="freeplay-best-value">0</span></p>
+      <p class="card__found card__found--quip" data-result="quip" hidden></p>
       <p class="card__lore" data-result="lore" hidden>Found: <span data-result="lore-item"></span></p>
       <p class="card__lore" data-result="key" hidden>Found: <span data-result="key-item"></span></p>
       <div class="card__unlock" data-result="unlock" hidden>
@@ -342,6 +427,7 @@
         <canvas class="card__unlock-canvas" data-result="unlock-canvas" width="60" height="32" aria-hidden="true"></canvas>
       </div>
       <p class="card__coins" data-result="coins" hidden>Coins +50</p>
+      <p class="card__coins" data-result="tokens" hidden>Tokens +0</p>
       <div class="card__row">
         <button class="card__button" data-action="next-room" hidden>Next room</button>
         <button class="card__button" data-action="restart">Play again <kbd>R</kbd></button>
@@ -375,8 +461,58 @@
       <nav class="scrapbook__nav" aria-label="Scrapbook navigation">
         <button class="card__button card__button--small" data-action="scrapbook-prev" aria-label="Previous page">←</button>
         <button class="card__button card__button--small" data-action="scrapbook-next" aria-label="Next page">→</button>
+        <button class="card__button card__button--quiet" data-action="ledger">Ledger</button>
         <button class="card__button card__button--quiet scrapbook__close" data-action="scrapbook-close">Close <kbd>Esc</kbd></button>
       </nav>
+    </section>
+
+    <!-- Prompt 24: the Workshop, Ledger, High Scores and the Daily board -->
+
+    <section class="card card--paper card--workshop" data-card="workshop" aria-label="Workshop">
+      <p class="card__kicker">Spend your brass</p>
+      <h2 class="card__title card__title--small">Workshop</h2>
+      <canvas class="workshop__board" data-workshop-board width="1180" height="120" aria-hidden="true"></canvas>
+      <div class="workshop__tokens" role="status" aria-label="Brass tokens">
+        <span class="workshop__tokens-box" aria-hidden="true"></span>
+        <span class="workshop__tokens-value" data-workshop-tokens>0</span>
+      </div>
+      <div class="workshop__shelves" data-workshop-shelves></div>
+      <div class="workshop__confirm" data-workshop-confirm hidden>
+        <p class="card__note-small" data-workshop-confirm-text>Buy for 160?</p>
+        <div class="card__row">
+          <button class="card__button" data-action="workshop-confirm">Buy</button>
+          <button class="card__link" data-action="workshop-cancel">Keep my tokens</button>
+        </div>
+      </div>
+      <div class="card__row">
+        <button class="card__button card__button--quiet" data-action="workshop-reset">Reset upgrades</button>
+        <button class="card__button" data-action="back">Back <kbd>Esc</kbd></button>
+      </div>
+    </section>
+
+    <section class="card card--scrapbook card--book" data-card="ledger" aria-label="Ledger">
+      <div class="ledger-book-holder" data-ledger-sheet></div>
+      <nav class="scrapbook__nav" aria-label="Ledger navigation">
+        <button class="card__button card__button--quiet scrapbook__close" data-action="back">Back <kbd>Esc</kbd></button>
+      </nav>
+    </section>
+
+    <section class="card card--scrapbook card--book" data-card="highscores" aria-label="High scores">
+      <div class="ledger-book-holder" data-highscores-sheet></div>
+      <nav class="scrapbook__nav" aria-label="High scores navigation">
+        <button class="card__button card__button--quiet scrapbook__close" data-action="back">Back <kbd>Esc</kbd></button>
+      </nav>
+    </section>
+
+    <section class="card card--paper card--daily" data-card="daily" aria-label="Daily job board">
+      <p class="card__kicker">The job of the day</p>
+      <h2 class="card__title card__title--small">Daily Job</h2>
+      <p class="card__note-small" data-daily-code></p>
+      <div class="daily-board" data-daily-board></div>
+      <div class="card__row">
+        <button class="card__button" data-action="daily-play">Play today</button>
+        <button class="card__button card__button--quiet" data-action="back">Back <kbd>Esc</kbd></button>
+      </div>
     </section>
 
     <!-- Between the rooms and the map: a short fade through soot -->
@@ -422,9 +558,15 @@
   <!-- The game around the rooms -->
   <script src="lib/room-registry.js"></script>
   <script src="lib/progress.js"></script>
+  <script src="lib/characters.js"></script>
+  <script src="lib/ledger.js"></script>
+  <script src="lib/workshop.js"></script>
+  <script src="lib/daily.js"></script>
+  <script src="lib/highscores.js"></script>
   <script src="lib/lore.js"></script>
   <script src="lib/lore-art.js"></script>
   <script src="lib/scrapbook.js"></script>
+  <script src="lib/input.js"></script>
   <script src="lib/room-runtime.js"></script>
   <script src="lib/house-map.js"></script>
   <script src="lib/screens.js"></script>

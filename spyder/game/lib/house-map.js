@@ -995,7 +995,7 @@
 
   // ── The scene: desk + light + dust + grade, every frame ─────────────
 
-  S.createHouseMap = function createHouseMap({ canvas, sheetEl, hintEl, settings, onEnter, onLockUp }) {
+  S.createHouseMap = function createHouseMap({ canvas, sheetEl, hintEl, castEl, settings, onEnter, onLockUp }) {
     const ctx = canvas.getContext('2d');
     const light = new S.LightMap();
     const grain = S.paint.grainTile(256, 13);
@@ -1005,6 +1005,11 @@
     let web = null;
     let time = 0;
     let buttons = [];
+    // Free Play mode (prompt 23, L1): which mode the plan is in, and which
+    // character the player picked for it. Story mode is the default.
+    let freePlayActive = false;
+    let freePlayCharacter = 'exterminator';
+    let onChooseCharacter = null;
 
     // The desk needs the handwriting fonts before it is painted once.
     function ready() {
@@ -1079,7 +1084,10 @@
     }
 
     // Draw the plan for the current progress and wire up its rooms.
-    function build(progress) {
+    function build(progress, opts = {}) {
+      freePlayActive = Boolean(opts.freePlay);
+      freePlayCharacter = opts.character || 'exterminator';
+      onChooseCharacter = typeof opts.onChooseCharacter === 'function' ? opts.onChooseCharacter : null;
       const statusOf = (id) => S.rooms.statusOf(id, progress);
       const plan = buildPlan(
         statusOf,
@@ -1114,7 +1122,43 @@
         lock.addEventListener('click', onLockUp);
         sheetEl.appendChild(lock);
       }
+      buildCastStrip();
       hint(null);
+    }
+
+    // Map character strip (prompt 23, A1): four portraits along the bottom of
+    // the house map in Free Play mode, drawn from the shared portrait cache
+    // (painted oval + brass plate when unlocked, pencil sketch + condition
+    // when locked).
+    function buildCastStrip() {
+      if (!castEl) return;
+      castEl.replaceChildren();
+      castEl.hidden = !freePlayActive;
+      if (!freePlayActive) return;
+      for (const character of S.characters.list()) {
+        const unlocked = S.characters.isUnlocked(character.id, S.progress);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `map-cast__card${character.id === freePlayCharacter ? ' is-chosen' : ''}${unlocked ? '' : ' is-locked'}`;
+        card.dataset.castCharacter = character.id;
+        card.disabled = !unlocked;
+        card.setAttribute('aria-pressed', String(character.id === freePlayCharacter));
+        const cv = document.createElement('canvas');
+        cv.width = S.portraits ? S.portraits.width : 220;
+        cv.height = S.portraits ? S.portraits.height : 260;
+        if (S.portraits) S.portraits.draw(cv, character.id, unlocked);
+        card.appendChild(cv);
+        const name = document.createElement('span');
+        name.className = 'map-cast__name';
+        name.textContent = character.name;
+        card.appendChild(name);
+        const cond = document.createElement('span');
+        cond.className = 'map-cast__condition';
+        cond.textContent = unlocked ? '' : character.condition || '';
+        card.appendChild(cond);
+        card.addEventListener('click', () => { if (onChooseCharacter) onChooseCharacter(character.id); });
+        castEl.appendChild(card);
+      }
     }
 
     function describe(r) {
@@ -1153,7 +1197,10 @@
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
     function choose(r) {
-      if (r.status === 'cleared' || r.status === 'open') {
+      // Free Play mode: only cleaned rooms are selectable; uncleaned and
+      // secret rooms stay exactly as they are (prompt 23, L1).
+      const enterable = freePlayActive ? r.status === 'cleared' : (r.status === 'cleared' || r.status === 'open');
+      if (enterable) {
         onEnter(r.id);
         return;
       }
@@ -1213,11 +1260,13 @@
     }
 
     function focusDefault() {
-      const target = buttons.find((b) => b.classList.contains('map-room--open')) || buttons.find((b) => b.classList.contains('map-room--cleared')) || buttons[0];
+      const target = freePlayActive
+        ? buttons.find((b) => b.classList.contains('map-room--cleared')) || buttons[0]
+        : buttons.find((b) => b.classList.contains('map-room--open')) || buttons.find((b) => b.classList.contains('map-room--cleared')) || buttons[0];
       if (target) target.focus({ preventScroll: true });
     }
 
-    return { ready, frame, render: () => desk && render(), build, moveFocus, focusDefault };
+    return { ready, frame, render: () => desk && render(), build, moveFocus, focusDefault, get freePlay() { return freePlayActive; } };
   };
 
   S.houseMap = { PLAN, SHEET, buildPlan };

@@ -753,9 +753,16 @@
 
   function get(id, variant) {
     const resolved = resolveId(id);
-    const sceneId = resolved === 'ending-clean' && String(variant || '').toUpperCase() === 'B'
-      ? 'ending-clean-b'
-      : resolved;
+    let sceneId = resolved;
+    if (resolved === 'ending-clean' && String(variant || '').toUpperCase() === 'B') {
+      sceneId = 'ending-clean-b';
+    } else if (resolved === 'ending-live') {
+      let v = String(variant || '').toLowerCase();
+      if (!v && S.progress && typeof S.progress.hasSeenEnding === 'function') {
+        v = S.progress.hasSeenEnding('ending-helper') ? 'open' : 'hooded';
+      }
+      if (v === 'hooded') sceneId = 'ending-live-hooded';
+    }
     return registry.get(sceneId) || null;
   }
 

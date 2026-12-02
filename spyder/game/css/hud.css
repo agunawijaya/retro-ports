@@ -502,13 +502,18 @@ body.has-card #hud { opacity: 0.35; }
 }
 .tag__dots { display: flex; gap: 8px; margin-top: 8px; }
 .tag__dots i {
+  box-sizing: border-box;
   width: 22px;
   height: 10px;
   border-radius: 5px;
-  background: rgba(42, 31, 23, 0.2);
+  /* Empty dot: a hollow ring (outline only), so charge reads without colour. */
+  border: 2px solid rgba(42, 31, 23, 0.55);
+  background: transparent;
   transition: background 0.1s;
 }
-.tag__dots i.is-on { background: #b4521f; box-shadow: 0 0 6px rgba(242, 165, 74, 0.7); }
+.tag__dots i.is-on { background: #b4521f; border-color: #b4521f; box-shadow: 0 0 6px rgba(242, 165, 74, 0.7); }
+.high-contrast .tag__dots i { border-color: #16120f; }
+.high-contrast .tag__dots i.is-on { border-color: #16120f; }
 
 /* The fan of tags (prompt 12, L3): the other unlocked weapons peek out
    above and behind the active one, each turned a little differently. The
@@ -915,13 +920,15 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
   left: 1566px;
   top: 530px;
   width: 590px;
+  z-index: 4;
   padding: 0;
   background: none;
   box-shadow: none;
-  /* The letter lies over the room: a soft shadow under it, a tighter one at the edge. */
+  /* The letter lies over the house exterior: a soft shadow under it, a tighter one at the edge. */
   filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.62)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
 }
 .letter {
+  position: relative;
   padding: 50px 52px 42px;
   background:
     radial-gradient(ellipse at 20% 15%, rgba(160, 110, 60, 0.18), transparent 40%),
@@ -938,8 +945,7 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
 .card--title .card__room { font-size: 27px; }
 .card--title .card__note { margin: 26px auto 30px; font-size: 44px; }
 .card--title .card__note footer { padding-right: 90px; }
-.title-menu { display: grid; gap: 16px; justify-items: center; }
-.title-menu .card__button { min-width: 330px; }
+.title-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; justify-items: stretch; }
 .title-menu__links {
   display: flex;
   gap: 16px;
@@ -948,6 +954,12 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
   margin: 4px 0 0;
   color: var(--ink-soft);
 }
+.title-menu__links[hidden] { display: none; }
+.title-menu .card__button { width: 100%; min-width: 0; min-height: 56px; padding: 12px 10px; font-size: 19px; }
+/* When the primary call to action is the main brass button, let it span both columns cleanly. */
+.title-menu [data-action="continue"]:not([hidden]),
+.title-menu [data-action="new-game"]:not(.card__button--quiet) { grid-column: 1 / -1; font-size: 24px; min-height: 60px; }
+.title-menu .card__link { min-height: 46px; }
 .title-confirm .card__note-small { margin: 0 0 20px; }
 
 /* ── How to play: three snapshots taped to the page ───────────────────── */
@@ -997,78 +1009,122 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
 .snapshot canvas { display: block; width: 100%; height: auto; }
 .snapshot figcaption { margin: 10px 4px 0; font: 700 26px/1.1 var(--font-hand); color: var(--ink); text-align: left; }
 
-/* ── Settings: a card with index tabs ─────────────────────────────────── */
+/* ── Settings: a manila folder with five index tabs ──────────────────── */
 
-.card--settings { width: 1180px; padding: 52px 64px 44px; text-align: left; }
+.card--settings { width: 1180px; padding: 46px 64px 38px; text-align: left; }
 .tabs {
   position: absolute;
-  left: 56px;
+  left: 48px;
   top: -48px;
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 .tabs__tab {
+  position: relative;
   appearance: none;
-  border: none;
+  border: 1.5px solid rgba(107, 76, 34, 0.36);
+  border-bottom: none;
   cursor: pointer;
-  padding: 12px 28px 16px;
-  border-radius: 10px 10px 0 0;
+  padding: 12px 26px 16px;
+  border-radius: 12px 12px 0 0;
   font: 17px var(--font-type);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  background: #d4bf95 var(--grain);
-  box-shadow: inset 0 -8px 10px -6px rgba(60, 40, 15, 0.45);
+  background:
+    var(--grain),
+    linear-gradient(180deg, #ddc89e 0%, #cfb687 68%, #bfa371 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 226, 0.45),
+    inset 0 -9px 11px -6px rgba(60, 40, 15, 0.52);
   transform: translateY(6px);
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, color 0.15s ease;
 }
-.tabs__tab:hover { transform: translateY(2px); }
-.tabs__tab:focus-visible { outline: none; box-shadow: inset 0 -4px 0 var(--amber); }
+.tabs__tab:hover { transform: translateY(2px); color: var(--ink); }
+.tabs__tab:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
 .tabs__tab[aria-selected='true'] {
+  z-index: 2;
   color: var(--ink);
-  background: var(--paper) var(--grain);
-  box-shadow: none;
+  border-color: rgba(138, 102, 48, 0.32);
+  background:
+    var(--grain),
+    linear-gradient(180deg, #f3e8d2 0%, var(--paper) 65%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 236, 0.72),
+    0 -3px 10px rgba(0, 0, 0, 0.18);
   transform: translateY(0);
 }
-.panel { min-height: 430px; }
-.panel__lede { margin: 0 0 26px; font: 700 34px var(--font-hand); color: #3b2a6a; }
-.panel__note { margin: 18px 0 0; font: 18px var(--font-type); color: var(--ink-soft); }
-.panel__storage { margin: 0 0 18px; font: 500 24px var(--font-hand); color: var(--stamp); }
-.card--settings > .card__button { display: block; margin: 0 auto; }
+/* Seamless folder lip where the active index tab joins the front sheet. */
+.tabs__tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 5px;
+  background: var(--paper);
+}
+.panel { min-height: 440px; }
+.panel__lede { margin: 0 0 20px; font: 700 34px var(--font-hand); color: #3b2a6a; }
+.panel__note { margin: 14px 0 0; font: 17px var(--font-type); color: var(--ink-soft); }
+.panel__storage { margin: 0 0 14px; font: 500 24px var(--font-hand); color: var(--stamp); }
+.card--settings > .card__button { display: block; margin: 18px auto 0; }
 
-/* Character: the hired one is a photo, the others are pencil sketches. */
-.cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+/* Character: four oval portraits with brass plates; locked ones stay pencil. */
+.cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .cast__card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 12px 16px;
+  padding: 10px 10px 14px;
+  border-radius: 4px;
   text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .cast__card canvas { display: block; width: 100%; height: auto; }
 .cast__card input { position: absolute; opacity: 0; pointer-events: none; }
+.cast__card:not(.is-locked):hover {
+  transform: translateY(-2px);
+}
 .cast__card.is-chosen {
   cursor: pointer;
-  background: #f1e9d8;
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
-  transform: rotate(-2deg);
+  background:
+    radial-gradient(ellipse at 25% 15%, rgba(160, 110, 60, 0.12), transparent 55%),
+    #f2e8d2 var(--grain);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(138, 102, 48, 0.45),
+    inset 0 0 0 6px rgba(242, 232, 210, 0.85),
+    inset 0 0 0 7px rgba(138, 102, 48, 0.25),
+    0 12px 24px rgba(0, 0, 0, 0.3);
+  transform: rotate(-1.4deg);
 }
 .cast__card.is-chosen:focus-within { outline: 3px solid var(--amber); outline-offset: 4px; }
 .cast__card.is-sketch { opacity: 0.92; transform: rotate(1deg); }
 .cast__card.is-sketch:nth-child(3) { transform: rotate(-1.5deg); }
-.cast__name { margin-top: 10px; font: 700 24px var(--font-display); color: var(--ink); }
+.cast__name { margin-top: 6px; font: 700 22px var(--font-display); color: var(--ink); }
+/* Unlocked portraits carry their engraved brass name plate on the canvas;
+   keep the DOM label for screen readers without duplicating it visually. */
+.cast__card:not(.is-locked) .cast__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .cast__perk { font: 15px var(--font-type); color: var(--ink-soft); margin-top: 4px; }
-.cast__soon { font: 500 25px var(--font-hand); color: #6f6a63; }
-.is-sketch .cast__name { font: 500 28px var(--font-hand); color: #5f5a54; }
+.cast__soon { font: 500 24px var(--font-hand); color: #6f6a63; }
+.is-sketch .cast__name { font: 500 26px var(--font-hand); color: #5f5a54; }
 .cast__stamp {
   position: absolute;
-  right: -14px;
-  top: 18px;
+  right: -12px;
+  top: 14px;
   padding: 2px 12px;
   border: 4px solid var(--stamp);
   border-radius: 8px;
-  font: 900 26px var(--font-display);
+  font: 900 24px var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--stamp);
@@ -1077,99 +1133,373 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
   transform: rotate(14deg);
 }
 
+/* Character tab: a locked character is a pencil sketch with its condition. */
+.cast__card.is-locked { opacity: 0.92; cursor: default; }
+.cast__card.is-locked .cast__name { margin-top: -42px; font: 500 28px/1.1 var(--font-hand); color: #524d47; }
+.cast__card.is-locked .cast__soon { font: 500 22px/1.1 var(--font-hand); color: #6f6a63; margin-top: 2px; }
+.cast__card.is-locked canvas { filter: grayscale(1); }
+.cast__card .cast__soon { font: 500 22px var(--font-hand); color: #6f6a63; }
+
+/* Free Play stamp on the results card: a round blue rubber stamp in the
+   vintage double-ring style of the RESTORED and CLEAN stamps. */
+.card__stamp--freeplay {
+  right: -48px;
+  top: -40px;
+  width: 158px;
+  height: 158px;
+  padding: 18px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 5px solid #2A476C;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 158 158'%3E%3Ccircle cx='79' cy='79' r='67' fill='none' stroke='%232A476C' stroke-width='2.1' stroke-opacity='0.88'/%3E%3Ccircle cx='79' cy='79' r='61' fill='none' stroke='%232A476C' stroke-width='1.3' stroke-dasharray='3 3.5' stroke-opacity='0.72'/%3E%3Cpath d='M30 50 H128 M30 108 H128' stroke='%232A476C' stroke-width='1.6' stroke-opacity='0.8'/%3E%3Ctext x='79' y='38' text-anchor='middle' fill='%232A476C' font-size='12' opacity='0.86'%3E%E2%98%85 %C2%B7 %E2%98%85%3C/text%3E%3Ctext x='79' y='128' text-anchor='middle' fill='%232A476C' font-size='12' opacity='0.86'%3E%E2%98%85 %C2%B7 %E2%98%85%3C/text%3E%3Ccircle cx='34' cy='22' r='2.2' fill='%23efe4cc' opacity='0.45'/%3E%3Ccircle cx='126' cy='130' r='2.6' fill='%23efe4cc' opacity='0.4'/%3E%3Ccircle cx='144' cy='62' r='2' fill='%23efe4cc' opacity='0.45'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  font: 900 29px/1.02 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #2A476C;
+  text-shadow: 0 0 0.7px rgba(42, 71, 108, 0.38);
+  box-shadow: inset 0 0 0 2px rgba(42, 71, 108, 0.14);
+  mix-blend-mode: multiply;
+  opacity: 0.87;
+  transform: rotate(13deg);
+}
+/* `display: flex` above would outrank the UA's `[hidden] { display: none }`. */
+.card__stamp--freeplay[hidden] { display: none; }
+
+/* The three Free Play handwriting styles on the results card (prompt 23, T1),
+   all from the bundled Caveat font at distinct weights, slants and inks. */
+.card__found--quip {
+  margin: -10px 0 22px;
+  font-family: var(--font-hand);
+}
+/* The Curious Kid: plump, round felt-tip marker. */
+.card__quip--kid {
+  font-weight: 700;
+  font-size: 33px;
+  line-height: 1.14;
+  letter-spacing: 0.025em;
+  word-spacing: 0.06em;
+  color: #2A5458;
+  text-shadow: 0 0 0.75px rgba(42, 84, 88, 0.45);
+  transform: rotate(-1.3deg);
+}
+/* The Heir: neat, measured fountain pen in warm sepia (never Agatha's blue-black). */
+.card__quip--heir {
+  font-weight: 500;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: 0.045em;
+  word-spacing: 0.06em;
+  color: #4A3222;
+  transform: rotate(-0.3deg) skewX(-6deg);
+}
+/* The Ghost Hunter: tight, cramped, slanted ballpoint scrawl. */
+.card__quip--hunter {
+  font-weight: 500;
+  font-style: italic;
+  font-size: 27px;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  word-spacing: -0.05em;
+  color: #2B333C;
+  opacity: 0.9;
+  transform: rotate(-1.8deg) skewX(-10deg) scaleX(0.93);
+}
+
+/* Free Play: the ribbon on the map and the character strip along the bottom. */
+.map-free-play {
+  position: absolute;
+  left: 34px;
+  top: 24px;
+  z-index: 3;
+  padding: 10px 26px 9px 30px;
+  font: 900 24px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #2A476C;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(160, 110, 60, 0.14), transparent 60%),
+    #ebe0c7 var(--grain);
+  border: 3px solid #2A476C;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 3px #ebe0c7,
+    inset 0 0 0 4.5px rgba(42, 71, 108, 0.55),
+    0 8px 16px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transform: rotate(-4deg);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.map-free-play::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f6e2ad, #c49a55 52%, #5e4320);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.map-free-play:hover {
+  transform: rotate(-3deg) translateY(-2px);
+  box-shadow:
+    inset 0 0 0 3px #ebe0c7,
+    inset 0 0 0 4.5px rgba(42, 71, 108, 0.72),
+    0 12px 20px rgba(0, 0, 0, 0.6);
+}
+.map-free-play[hidden] { display: none; }
+
+/* When the Free Play cast strip is open, give the floor plan and hint slip
+   breathing room so nothing overlaps along the bottom edge of the hall table. */
+.map:has(.map__cast:not([hidden])) .map__sheet {
+  top: 18px;
+  transform: rotate(-0.6deg) scale(0.895);
+}
+.map:has(.map__cast:not([hidden])) .map__hint {
+  left: auto;
+  right: 28px;
+  top: auto;
+  bottom: 28px;
+  transform: rotate(0.7deg);
+  padding: 6px 22px 8px;
+  font-size: 24px;
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map__cast {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 6px 12px;
+  z-index: 3;
+}
+.map__cast[hidden] { display: none; }
+.map-cast__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+  padding: 6px 6px 6px;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(160, 110, 60, 0.14), transparent 55%),
+    #efe4cc var(--grain);
+  border: 1.5px solid rgba(62, 49, 40, 0.55);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 18px rgba(130, 90, 45, 0.24),
+    0 10px 18px rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.map-cast__card:nth-child(1) { transform: rotate(-1.3deg); }
+.map-cast__card:nth-child(2) { transform: rotate(0.9deg); }
+.map-cast__card:nth-child(3) { transform: rotate(-0.7deg); }
+.map-cast__card:nth-child(4) { transform: rotate(1.1deg); }
+.map-cast__card:not(.is-locked):hover {
+  transform: translateY(-4px) rotate(0deg);
+}
+.map-cast__card canvas { display: block; width: 122px; height: 144px; }
+.map-cast__card.is-chosen {
+  transform: translateY(-6px) rotate(0deg);
+  border-color: var(--amber);
+  box-shadow:
+    0 0 0 3px var(--amber),
+    0 14px 26px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(242, 165, 74, 0.35);
+}
+.map-cast__card.is-locked {
+  opacity: 0.9;
+  cursor: default;
+  background: #e7dbc2 var(--grain);
+  padding-bottom: 10px;
+}
+.map-cast__name { font: 500 18px/1.05 var(--font-hand); color: #524d47; text-align: center; }
+.map-cast__card:not(.is-locked) .map-cast__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.map-cast__card.is-locked .map-cast__name { margin-top: -26px; }
+.map-cast__condition { font: 500 16px/1.05 var(--font-hand); color: #6f6a63; text-align: center; }
+.map-cast__condition:empty { display: none; }
+
 /* Difficulty: a checklist with a hand-ticked box. */
 .checklist { margin: 0; padding: 0; border: 0; }
 .checklist__item {
   display: grid;
-  grid-template-columns: 54px 170px 1fr;
+  grid-template-columns: 52px 210px 1fr;
   align-items: baseline;
-  padding: 18px 0;
+  padding: 12px 0;
   border-bottom: 1px dashed rgba(42, 31, 23, 0.3);
   cursor: pointer;
 }
 .checklist__item input { position: absolute; opacity: 0; }
 .checklist__box {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: 2.5px solid var(--ink);
   border-radius: 3px;
-  transform: rotate(-3deg) translateY(6px);
+  transform: rotate(-3deg) translateY(5px);
 }
 .checklist__item input:checked + .checklist__box::after {
   content: '\2713';
   position: absolute;
   left: -2px;
   top: -24px;
-  font: 700 56px/1 var(--font-hand);
+  font: 700 54px/1 var(--font-hand);
   color: var(--stamp);
 }
 .checklist__item input:focus-visible + .checklist__box { outline: 3px solid var(--amber); outline-offset: 4px; }
-.checklist__label { font: 700 32px var(--font-display); color: var(--ink); }
-.checklist__note { font: 19px var(--font-type); color: var(--ink-soft); }
+.checklist__label { font: 700 30px var(--font-display); color: var(--ink); }
+.checklist__note { font: 18px var(--font-type); color: var(--ink-soft); }
 
-/* Sound: brass slider knobs on engraved grooves. */
-.dials { display: grid; gap: 30px; max-width: 860px; }
-.dial { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 26px; }
-.dial__name { font: 18px var(--font-type); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
-.dial__value { font: 700 34px var(--font-hand); color: var(--ink); text-align: right; }
-.dial input[type='range'] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+/* Brass faders on ruled scales (Sound, Custom difficulty, Glow intensity). */
+.dials { display: grid; gap: 22px; max-width: 940px; }
+.dial { display: grid; grid-template-columns: 200px 1fr 74px; align-items: center; gap: 24px; }
+.dial__name { font: 17px var(--font-type); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+.dial__value { font: 700 34px/1 var(--font-hand); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.dial input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  /* Ruled scale: major and minor ink graduation ticks with crisp end caps above and below the fader slot. */
+  background:
+    linear-gradient(90deg, rgba(42, 31, 23, 0.65), rgba(42, 31, 23, 0.65)) right 4px / 2px 12px no-repeat,
+    linear-gradient(90deg, rgba(42, 31, 23, 0.65), rgba(42, 31, 23, 0.65)) right bottom 4px / 2px 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(42, 31, 23, 0.62) 0 2px, transparent 2px calc((100% - 2px) / 5)) left 4px / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(42, 31, 23, 0.34) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 20)) left 8px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, rgba(42, 31, 23, 0.62) 0 2px, transparent 2px calc((100% - 2px) / 5)) left bottom 4px / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(42, 31, 23, 0.34) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 20)) left bottom 8px / 100% 8px no-repeat;
+}
 .dial input[type='range']::-webkit-slider-runnable-track {
-  height: 12px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #5e4320, #9c7638 55%, #c49a55);
-  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 245, 210, 0.6);
+  height: 11px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2b1e12 0%, #4d371c 48%, #8f6b32 100%);
+  border: 1px solid rgba(58, 40, 16, 0.72);
+  box-shadow: inset 0 3px 5px rgba(14, 10, 6, 0.72), 0 1px 0 rgba(255, 248, 224, 0.75);
 }
 .dial input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 38px;
-  height: 38px;
-  margin-top: -13px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #f6e2ad, var(--brass) 48%, var(--brass-lo));
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 245, 210, 0.6);
+  width: 30px;
+  height: 44px;
+  margin-top: -17px;
+  border-radius: 5px;
+  border: 1.5px solid #533a18;
+  /* Machined rectangular brass fader cap with knurled ribs and dark index notch. */
+  background:
+    linear-gradient(90deg, transparent 12px, rgba(42, 26, 8, 0.8) 12px 15px, transparent 15px),
+    repeating-linear-gradient(180deg, rgba(255, 245, 210, 0.32) 0 2px, rgba(64, 42, 16, 0.22) 2px 5px),
+    linear-gradient(180deg, #f7e2a8 0%, #d3ab60 36%, #a87e3c 72%, #755323 100%);
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.45),
+    inset 0 2px 1px rgba(255, 250, 225, 0.75),
+    inset 0 -2px 2px rgba(42, 26, 8, 0.55);
 }
 .dial input[type='range']::-moz-range-track {
-  height: 12px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #5e4320, #9c7638 55%, #c49a55);
-  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.55);
+  height: 11px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2b1e12 0%, #4d371c 48%, #8f6b32 100%);
+  border: 1px solid rgba(58, 40, 16, 0.72);
+  box-shadow: inset 0 3px 5px rgba(14, 10, 6, 0.72), 0 1px 0 rgba(255, 248, 224, 0.75);
 }
 .dial input[type='range']::-moz-range-thumb {
-  width: 38px;
-  height: 38px;
-  border: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #f6e2ad, var(--brass) 48%, var(--brass-lo));
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+  width: 30px;
+  height: 44px;
+  border-radius: 5px;
+  border: 1.5px solid #533a18;
+  background:
+    linear-gradient(90deg, transparent 12px, rgba(42, 26, 8, 0.8) 12px 15px, transparent 15px),
+    repeating-linear-gradient(180deg, rgba(255, 245, 210, 0.32) 0 2px, rgba(64, 42, 16, 0.22) 2px 5px),
+    linear-gradient(180deg, #f7e2a8 0%, #d3ab60 36%, #a87e3c 72%, #755323 100%);
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.45),
+    inset 0 2px 1px rgba(255, 250, 225, 0.75),
+    inset 0 -2px 2px rgba(42, 26, 8, 0.55);
 }
 .dial input[type='range']:focus-visible { outline: 3px solid var(--amber); outline-offset: 6px; border-radius: 8px; }
 
-/* Visual: two choices each, the chosen one ringed in red pencil. */
+/* Settings switches: tactile small brass switches on the folder page. */
 .switches { display: grid; }
 .switch {
   display: flex;
-  align-items: baseline;
-  gap: 34px;
+  align-items: center;
+  gap: 16px;
   margin: 0;
-  padding: 20px 0;
+  padding: 11px 0;
   border: 0;
-  border-bottom: 1px dashed rgba(42, 31, 23, 0.3);
+  border-bottom: 1px dashed rgba(42, 31, 23, 0.28);
 }
-.switch legend { float: left; width: 260px; padding: 0; font: 18px var(--font-type); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+.switch legend {
+  float: left;
+  width: 280px;
+  padding: 0;
+  font: 17px var(--font-type);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
 .switch label { position: relative; cursor: pointer; }
-.switch input { position: absolute; opacity: 0; }
-.switch span { display: inline-block; padding: 4px 18px; font: 700 32px var(--font-hand); color: var(--ink-soft); }
-.switch input:checked + span { color: var(--ink); }
-.switch input:checked + span::after {
-  content: '';
-  position: absolute;
-  inset: -2px -6px;
-  border: 2.5px solid rgba(168, 64, 46, 0.85);
-  border-radius: 50%;
-  transform: rotate(-4deg);
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 2; cursor: pointer; }
+.switch span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px 6px 14px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(107, 76, 34, 0.38);
+  background: linear-gradient(180deg, rgba(214, 190, 146, 0.48), rgba(182, 152, 104, 0.42));
+  box-shadow: inset 0 2px 3px rgba(42, 31, 23, 0.18), 0 1px 0 rgba(255, 248, 225, 0.55);
+  font: 700 26px/1.1 var(--font-hand);
+  color: var(--ink-soft);
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
 }
-.switch input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
+/* Little brass indicator rivet on each switch tab. */
+.switch span::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #8c7046, #3d2c19 72%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 245, 210, 0.45);
+  flex: none;
+}
+.switch label:hover span { color: var(--ink); border-color: rgba(107, 76, 34, 0.65); }
+.switch input:checked + span {
+  color: #241608;
+  border-color: #63461d;
+  background:
+    linear-gradient(180deg, rgba(255, 247, 220, 0.45), transparent 45%),
+    linear-gradient(180deg, #f2d590 0%, #c99f57 58%, #967032 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 248, 222, 0.78),
+    inset 0 -2px 0 rgba(56, 36, 12, 0.48),
+    0 3px 7px rgba(0, 0, 0, 0.26);
+}
+.switch input:checked + span::before {
+  background: radial-gradient(circle at 38% 34%, #fff2c6, var(--amber) 55%, #8f4b18 100%);
+  box-shadow: 0 0 6px rgba(242, 165, 74, 0.75), inset 0 1px 1px rgba(255, 252, 235, 0.85);
+}
+.switch input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 7px; }
 
 /* ── The house map: a plan on the hall table ─────────────────────────── */
 
@@ -1995,3 +2325,1400 @@ body.is-screen #hud { opacity: 0; visibility: hidden; transition: opacity 0.3s e
   font: 20px var(--font-hand);
   color: #5A524A;
 }
+
+/* ── Title exterior at dusk, window lights, silk strand, slips & cards ── */
+
+.title-exterior { display: none; position: absolute; z-index: 0; left: -240px; top: 0; width: 2400px; height: 1080px; pointer-events: none; }
+body.is-title .title-exterior { display: block; animation: title-pan 40s ease-in-out infinite alternate; }
+.title-window-light { display: none; position: absolute; z-index: 1; left: -240px; top: 0; width: 2400px; height: 1080px; pointer-events: none; }
+body.is-title .title-window-light { display: block; animation: title-pan 40s ease-in-out infinite alternate; }
+/* Keep canvas coverage full across the 1920 px viewport with no exposed edge gap. */
+@keyframes title-pan {
+  from { transform: translateX(200px); }
+  to { transform: translateX(-200px); }
+}
+/* Silk strand draped across the "Spyder" title wordmark inside .letter. */
+.title-silk {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 102px;
+  width: 460px;
+  height: 48px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Caption slip: torn, foxed paper slip in the HUD style. */
+.caption-slip {
+  position: absolute;
+  left: 50%;
+  bottom: 38px;
+  transform: translateX(-50%) rotate(-1.1deg);
+  max-width: 660px;
+  padding: 13px 34px 14px;
+  background: none;
+  color: var(--ink);
+  font: 700 28px/1.18 var(--font-hand);
+  text-align: center;
+  z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
+}
+.caption-slip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 14% 25%, rgba(160, 110, 60, 0.16), transparent 46%),
+    radial-gradient(ellipse at 86% 78%, rgba(140, 90, 40, 0.22), transparent 50%),
+    linear-gradient(180deg, transparent 74%, rgba(58, 42, 24, 0.12) 74% 76%, transparent 76%),
+    var(--paper) var(--grain);
+  box-shadow: inset 0 0 26px rgba(135, 95, 45, 0.34), inset 0 0 0 1.5px rgba(135, 95, 45, 0.25);
+  clip-path: polygon(0 8%, 4% 0, 26% 3%, 52% 0, 79% 4%, 98% 0, 100% 24%, 99% 68%, 100% 94%, 84% 100%, 58% 96%, 24% 100%, 2% 95%, 0 60%);
+}
+/* Storage slip: the same torn slip, shown once on the title card; sits above the menu. */
+.caption-slip--note { z-index: 40; bottom: auto; top: 40px; max-width: 760px; font-size: 24px; }
+html.is-touch .caption-slip--note { bottom: auto; }
+/* Lift caption slip clear of the brass Swap button when touch controls are visible. */
+html.is-touch .caption-slip { bottom: 132px; }
+
+/* Portrait turn card: taped paper slip with an inked rotate-phone sketch. */
+.portrait-card {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 46%, rgba(43, 36, 32, 0.82), rgba(22, 18, 15, 0.94));
+  pointer-events: auto;
+}
+.portrait-card p {
+  position: relative;
+  max-width: 700px;
+  padding: 162px 66px 52px;
+  margin: 0;
+  color: var(--ink);
+  font: 700 44px/1.18 var(--font-hand);
+  text-align: center;
+  transform: rotate(-1.2deg);
+  background:
+    radial-gradient(ellipse at 16% 18%, rgba(160, 110, 60, 0.18), transparent 40%),
+    radial-gradient(ellipse at 86% 84%, rgba(140, 90, 40, 0.24), transparent 46%),
+    radial-gradient(ellipse 20px 14px at 80% 22%, rgba(150, 100, 50, 0.14), transparent),
+    var(--paper) var(--grain);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 2px rgba(150, 110, 60, 0.2),
+    inset 0 0 60px rgba(130, 88, 38, 0.34),
+    0 28px 60px rgba(0, 0, 0, 0.72),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+/* Strip of old masking tape holding the slip up. */
+.portrait-card p::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 144px;
+  height: 36px;
+  margin-left: -72px;
+  background: rgba(226, 212, 178, 0.78);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transform: rotate(2deg);
+}
+/* Hand-inked diagram of a phone rotating to landscape to fit the wide house. */
+.portrait-card p::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 240px;
+  height: 112px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='24' y='16' width='48' height='80' rx='8' stroke='%235a4636' stroke-width='2.6' stroke-dasharray='5 4' opacity='0.78'/%3E%3Crect x='30' y='26' width='36' height='58' rx='2' stroke='%235a4636' stroke-width='1.5' opacity='0.45'/%3E%3Ccircle cx='48' cy='90' r='2.2' fill='%235a4636' opacity='0.6'/%3E%3Cpath d='M80 32 C 98 16, 122 18, 134 36' stroke='%23a8402e' stroke-width='3.2'/%3E%3Cpath d='M124 34 L135 38 L135 26' stroke='%23a8402e' stroke-width='3.2'/%3E%3Crect x='118' y='44' width='96' height='54' rx='9' fill='%23efe4cc' stroke='%232a1f17' stroke-width='3.4'/%3E%3Crect x='128' y='51' width='74' height='40' rx='2' stroke='%232a1f17' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M145 84 V68 L165 56 L185 68 V84 Z' stroke='%235a4636' stroke-width='2'/%3E%3Ccircle cx='165' cy='65' r='3' fill='%23a8402e' opacity='0.8'/%3E%3Ccircle cx='208' cy='71' r='2.6' fill='%232a1f17'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.is-touch .portrait-card:not([hidden]) { display: grid; }
+
+/* ── Touch controls: machined antique brass rings, engraved arrows & knurled nub ── */
+
+.touch-overlay { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.touch-pad {
+  position: absolute;
+  bottom: 36px;
+  width: 240px;
+  height: 240px;
+  min-width: max(240px, calc(44px / var(--stage-scale, 1)));
+  min-height: max(240px, calc(44px / var(--stage-scale, 1)));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--bone);
+  /* Truly translucent smoked-glass center well so the painted room remains visible behind the ring. */
+  background: radial-gradient(circle at 50% 50%, rgba(22, 18, 15, 0.32) 0 68%, rgba(16, 12, 9, 0.56) 78%, transparent 80%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.56);
+  opacity: 0.7;
+  pointer-events: auto;
+  touch-action: none;
+  transition: opacity 0.12s ease, box-shadow 0.12s ease;
+}
+/* Solid machined bevelled antique brass outer ring (masked hollow so center stays translucent). */
+.touch-pad::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from -35deg, #7a5827 0deg, #e7c784 48deg, #a37b3c 118deg, #62451d 180deg, #dfb972 246deg, #987135 312deg, #7a5827 360deg);
+  box-shadow:
+    inset 0 3px 5px rgba(255, 246, 214, 0.62),
+    inset 0 -5px 8px rgba(32, 20, 8, 0.74);
+  -webkit-mask: radial-gradient(circle, transparent 55.5%, #000 56.5%);
+  mask: radial-gradient(circle, transparent 55.5%, #000 56.5%);
+}
+/* Engraved bezel ticks & hairline inner brass rings. */
+.touch-pad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Ccircle cx='120' cy='120' r='116' fill='none' stroke='%233d2912' stroke-width='2.6' opacity='0.8'/%3E%3Ccircle cx='120' cy='120' r='109' fill='none' stroke='%23f6e2ad' stroke-width='1.8' stroke-dasharray='3 6.2' opacity='0.72'/%3E%3Ccircle cx='120' cy='120' r='96' fill='none' stroke='%233b2710' stroke-width='3.2' opacity='0.88'/%3E%3Ccircle cx='120' cy='120' r='93.5' fill='none' stroke='%23e7c784' stroke-width='1.6' opacity='0.82'/%3E%3Ccircle cx='120' cy='120' r='83' fill='none' stroke='%23c49a55' stroke-width='1.1' stroke-dasharray='2 10.6' opacity='0.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.touch-pad--move { left: 264px; }
+.touch-pad--aim { right: 430px; }
+.touch-pad.is-touched,
+.touch-pad:active {
+  opacity: 1;
+  background: radial-gradient(circle at 50% 50%, rgba(78, 52, 20, 0.36) 0 68%, rgba(44, 28, 10, 0.62) 78%, transparent 80%);
+  box-shadow:
+    0 0 24px rgba(242, 165, 74, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.62);
+}
+.touch-pad.is-touched::before,
+.touch-pad:active::before {
+  background: conic-gradient(from -35deg, #a27734 0deg, #fce6ab 48deg, #cfa45c 118deg, #825d27 180deg, #f8db94 246deg, #bd9249 312deg, #a27734 360deg);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 250, 224, 0.85),
+    inset 0 -5px 8px rgba(42, 26, 8, 0.68);
+}
+
+/* Knurled lathe-turned brass thumb nub. */
+.touch-pad__nub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78px;
+  height: 78px;
+  transform: translate(calc(-50% + var(--nub-x, 0px)), calc(-50% + var(--nub-y, 0px)));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, #fae6b2 0%, #d2a85c 44%, #825d27 78%, #533a16 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(58, 38, 14, 0.72),
+    inset 0 4px 5px rgba(255, 248, 222, 0.65),
+    inset 0 -5px 7px rgba(34, 22, 8, 0.65),
+    0 8px 14px rgba(0, 0, 0, 0.65);
+}
+/* Diamond-knurled rim & concentric lathe rings on the brass thumb nub. */
+.touch-pad__nub::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, rgba(250, 232, 182, 0.95) 0 46%, rgba(164, 122, 54, 0.85) 56%, transparent 62%),
+    repeating-conic-gradient(from 0deg, rgba(46, 30, 12, 0.58) 0deg 6deg, rgba(252, 234, 182, 0.55) 6deg 12deg);
+  box-shadow: inset 0 0 0 2px rgba(255, 245, 206, 0.45);
+}
+.touch-pad__nub::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(64, 42, 16, 0.55);
+  box-shadow: inset 0 1px 2px rgba(255, 246, 214, 0.55), 0 1px 0 rgba(255, 246, 214, 0.35);
+}
+.touch-pad.is-touched .touch-pad__nub {
+  box-shadow:
+    inset 0 0 0 3px rgba(72, 46, 16, 0.72),
+    inset 0 4px 6px rgba(255, 250, 226, 0.82),
+    0 0 14px rgba(242, 165, 74, 0.55),
+    0 8px 16px rgba(0, 0, 0, 0.7);
+}
+
+/* Engraved brass directional arrows on the move pad. */
+.touch-pad__arrow {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 5 L30 20 H22.5 V30 H13.5 V20 H6 Z' fill='%23e7c784' stroke='%233c2810' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M18 8.5 L26.5 19 H20.5 V28 H15.5 V19 H9.5 Z' fill='%23c49a55' opacity='0.85'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.68));
+  pointer-events: none;
+}
+.touch-pad__arrow--up { left: 50%; top: 26px; transform: translateX(-50%); }
+.touch-pad__arrow--down { left: 50%; bottom: 26px; transform: translateX(-50%) rotate(180deg); }
+.touch-pad__arrow--left { left: 26px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+.touch-pad__arrow--right { right: 26px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+.touch-pad.is-touched .touch-pad__arrow {
+  filter: drop-shadow(0 0 5px rgba(242, 165, 74, 0.72)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.72));
+}
+
+/* Engraved brass aim reticle on the aim pad. */
+.touch-pad__reticle {
+  position: absolute;
+  inset: 26px;
+  font-size: 0;
+  color: transparent;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 188'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='94' cy='94' r='58' stroke='%23e7c784' stroke-width='2.4' opacity='0.88'/%3E%3Ccircle cx='94' cy='94' r='44' stroke='%23c49a55' stroke-width='1.4' stroke-dasharray='4 8' opacity='0.68'/%3E%3Cpath d='M94 16 V62 M94 126 V172 M16 94 H62 M126 94 H172' stroke='%23e7c784' stroke-width='3.2'/%3E%3Cpath d='M94 16 V62 M94 126 V172 M16 94 H62 M126 94 H172' stroke='%233d2810' stroke-width='1' opacity='0.6'/%3E%3Cpath d='M52 52 L64 64 M136 52 L124 64 M52 136 L64 124 M136 136 L124 124' stroke='%23c49a55' stroke-width='2' opacity='0.78'/%3E%3Ccircle cx='94' cy='94' r='6.5' fill='%23e7c784' stroke='%233d2810' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+  pointer-events: none;
+}
+.touch-pad.is-touched .touch-pad__reticle {
+  filter: drop-shadow(0 0 8px rgba(242, 165, 74, 0.85)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+}
+
+/* Engraved brass Swap plaque between the two rings. */
+.touch-weapon {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  min-width: max(180px, calc(82px / var(--stage-scale, 1)));
+  min-height: max(76px, calc(44px / var(--stage-scale, 1)));
+  padding: 0 34px;
+  border: 2px solid #593e1a;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 245, 210, 0.38), rgba(255, 245, 210, 0) 44%),
+    linear-gradient(105deg, #87632d, #ddb76e 32%, #a67d3d 56%, #e7c784 78%, #85612c);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 245, 210, 0.65),
+    inset 0 -3px 0 rgba(56, 36, 12, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.58);
+  color: #32210d;
+  font: 800 22px/1 var(--font-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 1.5px 0 rgba(255, 240, 195, 0.58), 0 -1px 0 rgba(40, 24, 6, 0.45);
+  opacity: 0.7;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity 0.12s ease, transform 0.1s ease;
+}
+.touch-weapon::before,
+.touch-weapon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0d79a, #6b4c22);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.touch-weapon::before { left: 11px; }
+.touch-weapon::after { right: 11px; }
+.touch-weapon:active,
+.touch-weapon.is-touched {
+  opacity: 1;
+  transform: translateX(-50%) translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 248, 220, 0.8),
+    inset 0 -2px 0 rgba(56, 36, 12, 0.55),
+    0 0 18px rgba(242, 165, 74, 0.45),
+    0 5px 14px rgba(0, 0, 0, 0.62);
+}
+html.is-touch .touch-overlay:not([hidden]) { display: block; }
+html.is-touch .brass-button { min-width: 122px; min-height: 122px; }
+html.is-touch .brass-button__hint { top: 130px; }
+
+/* ── Settings extensions: wide brass faders, single brass toggles & key caps ── */
+
+.dial--wide {
+  display: grid;
+  grid-template-columns: 280px 1fr 74px;
+  align-items: center;
+  gap: 20px;
+  max-width: 980px;
+  margin: 16px 0 10px;
+}
+[data-reset-bindings] { display: inline-block; margin-top: 8px; }
+/* Single checkbox switches (Sound: Captions, Controls: Auto-fire) as tactile brass slide switches. */
+.switch--single {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 14px 0 4px;
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(42, 31, 23, 0.28);
+  cursor: pointer;
+}
+.switch--single input { position: absolute; left: 0; top: 50%; width: 72px; height: 36px; margin: -18px 0 0; opacity: 0; z-index: 2; cursor: pointer; }
+.switch--single span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0 4px 90px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 700 30px/1.15 var(--font-hand);
+  color: var(--ink);
+}
+/* Brass switch housing plate (overrides the radio rivet ::before). */
+.switch--single span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 72px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 18px;
+  border: 2px solid #5c401b;
+  background:
+    linear-gradient(180deg, #2d2115 0%, #46331e 60%, #5c4327 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(10, 7, 4, 0.72),
+    0 1px 0 rgba(255, 246, 218, 0.75);
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+/* Machined brass toggle knob sliding left (off) to right (on). */
+.switch--single span::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 50%;
+  border: 1.5px solid #523816;
+  background: radial-gradient(circle at 35% 30%, #f7e4ae, #c89d55 52%, #745221 100%);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.48),
+    inset 0 1.5px 2px rgba(255, 250, 226, 0.72),
+    inset 0 -2px 3px rgba(42, 26, 8, 0.45);
+  transition: left 0.16s ease, box-shadow 0.16s ease;
+}
+.switch--single input:checked + span {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.switch--single input:checked + span::before {
+  background:
+    linear-gradient(180deg, #7c511d 0%, #c88e3b 52%, #e8b75d 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(56, 32, 8, 0.55),
+    0 0 10px rgba(242, 165, 74, 0.36),
+    0 1px 0 rgba(255, 246, 218, 0.75);
+}
+.switch--single input:checked + span::after {
+  left: 41px;
+  background: radial-gradient(circle at 35% 30%, #fff4cf, #e8bf6f 48%, #8f6528 100%);
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.52),
+    0 0 8px rgba(242, 165, 74, 0.55),
+    inset 0 1.5px 2px rgba(255, 252, 236, 0.88);
+}
+.switch--single input:focus-visible + span { outline: none; }
+.switch--single input:focus-visible + span::before { outline: 3px solid var(--amber); outline-offset: 4px; }
+
+/* Key remapping: vintage bevelled typewriter & brass key caps. */
+.key-remap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 34px; margin: 14px 0 8px; }
+.key-remap > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(42, 31, 23, 0.2);
+  font: 16px var(--font-type);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.key-remap button {
+  position: relative;
+  min-width: 158px;
+  min-height: 46px;
+  padding: 8px 16px 7px;
+  border: 2px solid #6b4c22;
+  border-bottom-width: 6px;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #fbf4e4 0%, #eadbc0 68%, #dac49b 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 253, 244, 0.92),
+    inset 0 -2px 3px rgba(107, 76, 34, 0.24),
+    0 4px 7px rgba(0, 0, 0, 0.24);
+  color: var(--ink);
+  font: 700 16px/1.1 var(--font-type);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, box-shadow 0.12s ease;
+}
+.key-remap button:hover {
+  background: linear-gradient(180deg, #fff9ec 0%, #f1e3c9 68%, #e2cca2 100%);
+  border-color: #5a3d18;
+}
+.key-remap button:active {
+  transform: translateY(2px);
+  border-bottom-width: 3px;
+  box-shadow: inset 0 2px 3px rgba(42, 31, 23, 0.22), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+.key-remap button.is-listening {
+  border-color: #5e3d12;
+  border-bottom-width: 4px;
+  transform: translateY(1px);
+  background:
+    linear-gradient(180deg, #ffe5a8 0%, #ebb358 64%, #c28530 100%);
+  color: #1e1307;
+  box-shadow:
+    0 0 0 4px rgba(242, 165, 74, 0.55),
+    0 0 16px rgba(242, 165, 74, 0.45),
+    inset 0 1.5px 0 rgba(255, 250, 228, 0.88);
+}
+.card--settings .panel { max-height: 670px; overflow-y: auto; }
+.high-contrast { --paper: #f6edd9; --ink: #16120f; --ink-soft: #26201c; }
+.high-contrast .card--paper, .high-contrast .letter { border: 4px solid #16120f; box-shadow: 0 0 0 4px #e7c784, 0 20px 50px rgba(0,0,0,.78); }
+.high-contrast .caption-slip::before,
+.high-contrast .gamepad-toast,
+.high-contrast .portrait-card p { border: 3px solid #16120f; }
+
+html.is-touch button, html.is-touch [role="button"] { min-width: max(44px, calc(44px / var(--stage-scale, 1))); min-height: max(44px, calc(44px / var(--stage-scale, 1))); }
+html.is-touch .card__button, html.is-touch .card__link, html.is-touch .map__tag, html.is-touch .scrapbook__nav button { min-height: max(44px, calc(44px / var(--stage-scale, 1))); }
+html.is-touch .scrapbook__nav button { min-width: max(44px, calc(44px / var(--stage-scale, 1))); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  body.is-title .title-exterior,
+  body.is-title .title-window-light { animation: none; }
+}
+
+/* Gamepad connected toast: pinned paper-and-brass slip tucked cleanly below the Score plate. */
+.gamepad-toast {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 108px;
+  transform: translateX(-50%) rotate(-1deg);
+  padding: 10px 26px 11px 38px;
+  border: 2px solid #8a6630;
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at 18% 25%, rgba(160, 110, 60, 0.16), transparent 55%),
+    var(--paper) var(--grain);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 246, 220, 0.55),
+    inset 0 0 20px rgba(135, 95, 45, 0.28),
+    0 10px 22px rgba(0, 0, 0, 0.52);
+  font: 700 26px/1.1 var(--font-hand);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.gamepad-toast::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f6e2ad, var(--brass) 52%, var(--brass-lo));
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.card__assist { margin: 0 0 10px; color: #5e1a12; font: 700 20px var(--font-type); letter-spacing: .08em; text-transform: uppercase; }
+
+/* ════════════════════════════════════════════════════════════════════
+ * Prompt 24: merit stamp tag, Workshop, Ledger, High Scores, Daily board
+ * ════════════════════════════════════════════════════════════════════ */
+
+/* Results card: brass token tally line ("Tokens +38"). */
+.card__coins[data-result="tokens"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px auto 10px;
+  padding: 3px 16px 4px;
+  font: 700 28px/1.15 var(--font-hand);
+  color: #6b4218;
+  border-top: 1px dashed rgba(107, 76, 34, 0.35);
+  border-bottom: 1px dashed rgba(107, 76, 34, 0.35);
+}
+.card__coins[data-result="tokens"]::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #f6e2ad, #c49a55 55%, #6b4c22 100%);
+  box-shadow: inset 0 0 0 2px rgba(107, 76, 34, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* The small stamped paper parcel tag that slides in under the score plate (3 s). */
+.stamp-tag {
+  position: absolute;
+  top: 158px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px) rotate(-1.8deg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 22px 9px 44px;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(160, 110, 60, 0.14), transparent 55%),
+    #efe4cc var(--grain);
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%);
+  filter: drop-shadow(0 9px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  font: 700 28px/1.05 var(--font-hand);
+  color: var(--ink);
+  z-index: 12;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+/* Reinforced brass eyelet hole on the left nose of the paper tag. */
+.stamp-tag::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: #1a1410;
+  box-shadow: 0 0 0 3px #b08a49, 0 0 0 4.5px rgba(62, 49, 40, 0.45);
+}
+/* Inner dashed stamp-slip rule. */
+.stamp-tag::after {
+  content: '';
+  position: absolute;
+  inset: 4px 6px 4px 32px;
+  border: 1px dashed rgba(90, 70, 54, 0.38);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.stamp-tag.is-in { opacity: 1; visibility: visible; transform: translateX(-50%) rotate(-1.8deg); }
+.stamp-tag.is-fading { opacity: 0; }
+.stamp-tag[hidden] { display: none; }
+.stamp-tag__stamp {
+  width: 64px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 0;
+  opacity: 1;
+}
+.stamp-tag__stamp canvas {
+  width: 64px;
+  height: 54px;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.stamp-tag__name {
+  display: flex;
+  flex-direction: column;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+.stamp-tag__name::before {
+  content: 'MERIT STAMP';
+  font: 400 11px/1.1 var(--font-type);
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+
+/* Prompt 24: the Daily Job's title, written in red ink on the work order. */
+.work-order__daily {
+  position: relative;
+  font: 700 24px/1.12 var(--font-hand);
+  color: var(--ink-red);
+  margin: 6px 0 4px;
+  padding: 2px 0 5px;
+  border-bottom: 1.5px solid rgba(150, 44, 32, 0.42);
+  transform: rotate(-0.8deg);
+  transform-origin: left center;
+}
+.work-order__daily[hidden] { display: none; }
+
+/* Brass coin-slot token counter box (shared visual language on Map & Workshop). */
+.map__tokens,
+.workshop__tokens {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 20px 9px 14px;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 214, 0.34), rgba(255, 246, 214, 0) 42%),
+    linear-gradient(108deg, #7d5c28 0%, #d8b26a 26%, #a67d3d 54%, #e5c37e 78%, #7a5825 100%);
+  border: 2px solid #4d3515;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 248, 220, 0.65),
+    inset 0 -3px 0 rgba(46, 28, 8, 0.55),
+    0 10px 20px rgba(0, 0, 0, 0.6);
+  font: 800 32px/1 var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #2e1d0a;
+  text-shadow: 0 1px 0 rgba(255, 242, 198, 0.65);
+}
+.map__tokens {
+  position: absolute;
+  right: 40px;
+  bottom: 34px;
+  z-index: 4;
+}
+/* Coin-slot bezel on the left side of the brass till box. */
+.map__tokens-box,
+.workshop__tokens-box {
+  position: relative;
+  width: 34px;
+  height: 40px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, #eed191 0%, #b78d48 55%, #7b5924 100%);
+  border: 1.5px solid #4d3515;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 248, 222, 0.68),
+    inset 0 -2px 2px rgba(42, 26, 8, 0.5),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+/* Vertical recessed coin slot slit with gleaming brass lip. */
+.map__tokens-box::before,
+.workshop__tokens-box::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 6px;
+  height: 24px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #16120f;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 0 1.5px rgba(246, 226, 173, 0.55);
+}
+/* Tiny brass corner screw heads on the coin-slot plate. */
+.map__tokens-box::after,
+.workshop__tokens-box::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #5a3e18;
+  box-shadow: 20px 0 0 #5a3e18, 0 26px 0 #5a3e18, 20px 26px 0 #5a3e18;
+}
+.map__tokens-value,
+.workshop__tokens-value {
+  padding: 4px 12px 3px;
+  border-radius: 4px;
+  background: #231911;
+  color: #f2cf84;
+  font-size: 30px;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 6px rgba(242, 165, 74, 0.32);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 242, 198, 0.45);
+}
+
+/* ── The Workshop: pegboard, hanging lamp and workbench ─────────────── */
+.card--workshop {
+  width: 1560px;
+  height: 920px;
+  padding: 26px 42px 24px;
+  text-align: left;
+  background: none;
+  box-shadow: 0 34px 70px rgba(0, 0, 0, 0.8);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.card--workshop.is-open {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.workshop__board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 6px;
+  z-index: 0;
+  pointer-events: none;
+}
+.card--workshop > .card__kicker {
+  position: relative;
+  z-index: 2;
+  margin: 6px 0 0 14px;
+  color: #d6c3a3;
+  text-shadow: 0 2px 4px rgba(16, 12, 9, 0.85);
+}
+.card--workshop > .card__title {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 6px 12px;
+  font-size: 48px;
+  color: #efe4cc;
+  text-shadow: 0 3px 8px rgba(16, 12, 9, 0.85);
+}
+.workshop__tokens {
+  position: absolute;
+  right: 44px;
+  top: 34px;
+  z-index: 3;
+  margin: 0;
+}
+.workshop__shelves {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  max-height: none;
+  overflow: visible;
+  flex: 1;
+}
+.workshop-shelf {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 2px 6px 4px;
+}
+.workshop-shelf__title {
+  display: inline-block;
+  margin: 0 0 6px 6px;
+  padding: 2px 12px 3px;
+  font: 700 17px/1.15 var(--font-type);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2a1f17;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 220, 0.4), transparent 50%),
+    #dfcfa9 var(--grain);
+  border: 1.5px solid #5e4425;
+  border-radius: 3px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+.workshop-shelf__items {
+  display: grid;
+  gap: 10px;
+}
+.workshop-shelf--finishes .workshop-shelf__items {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+.workshop-shelf--outfits {
+  margin-top: 16px;
+}
+.workshop-shelf--outfits .workshop-shelf__items {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 0;
+}
+.workshop-shelf--upgrades {
+  margin-top: auto;
+  padding-top: 0;
+}
+.workshop-shelf--upgrades .workshop-shelf__title {
+  margin-bottom: 16px;
+}
+.workshop-shelf--upgrades .workshop-shelf__items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.workshop-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 6px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.workshop-item:hover,
+.workshop-item:focus-visible {
+  border-color: var(--amber);
+  background: rgba(242, 165, 74, 0.16);
+  transform: translateY(-2px);
+  outline: none;
+}
+.workshop-item canvas {
+  display: block;
+  width: 120px;
+  height: 84px;
+}
+.workshop-shelf--outfits .workshop-item canvas {
+  width: 136px;
+  height: 96px;
+}
+.workshop-shelf--upgrades .workshop-item {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px 8px 10px;
+  background: rgba(22, 18, 15, 0.14);
+  border-color: transparent;
+  text-align: left;
+}
+.workshop-shelf--upgrades .workshop-item canvas {
+  width: 156px;
+  height: 92px;
+  flex-shrink: 0;
+}
+.workshop-shelf--upgrades .workshop-item__name {
+  font-size: 23px;
+  text-align: left;
+}
+.workshop-shelf--upgrades .workshop-item__sub {
+  font-size: 13px;
+  text-align: left;
+  max-width: 185px;
+}
+.workshop-shelf--upgrades .workshop-item__price {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.workshop-item__name {
+  font: 700 18px/1.05 var(--font-hand);
+  color: #f3e8d2;
+  text-shadow: 0 1px 3px rgba(16, 12, 9, 0.9);
+  text-align: center;
+}
+.workshop-item__sub {
+  font: 11px/1.15 var(--font-type);
+  color: #c9b8a0;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(16, 12, 9, 0.85);
+}
+
+/* Price tags styled as miniature manila luggage tags tied with string. */
+.workshop-item__price {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 11px 3px 22px;
+  background: #e5d2a9 var(--grain);
+  color: #3a2312;
+  font: 700 19px/1.05 var(--font-hand);
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  transform: rotate(-2deg);
+}
+/* Punched eyelet hole on the luggage tag. */
+.workshop-item__price::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #231911;
+  box-shadow: 0 0 0 1.5px #a1824f;
+}
+/* Diegetic brass coin disc before numeric prices (replaces color emoji). */
+.workshop-item__price.is-price::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f6e2ad, #c49a55 55%, #6b4c22 100%);
+  box-shadow: inset 0 0 0 1px rgba(74, 50, 20, 0.65);
+  flex-shrink: 0;
+}
+.workshop-item__price.is-owned {
+  background: #d3c6ab var(--grain);
+  color: #3e4c34;
+}
+.workshop-item__price.is-wearing {
+  background: #f0d08a var(--grain);
+  color: #2a1a08;
+}
+.workshop-item.is-owned {
+  opacity: 0.82;
+}
+.workshop-item.is-wearing {
+  opacity: 1;
+  border-color: var(--amber);
+  background: rgba(242, 165, 74, 0.16);
+}
+
+/* Confirmation slip pinned cleanly above the workbench controls. */
+.workshop__confirm {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%) rotate(-0.8deg);
+  z-index: 6;
+  padding: 18px 32px 16px;
+  background: var(--paper) var(--grain);
+  border: 2px solid #6b4c22;
+  border-radius: 5px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.72), inset 0 0 30px rgba(150, 110, 60, 0.25);
+  text-align: center;
+}
+.workshop__confirm .card__note-small {
+  margin: 0 0 12px;
+  font-size: 28px;
+  color: var(--ink);
+}
+.workshop__confirm[hidden] { display: none; }
+.card--workshop > .card__row {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+}
+.card--workshop > .card__row .card__button {
+  padding: 11px 32px 10px;
+  font-size: 24px;
+}
+.card--workshop > .card__row .card__button--quiet {
+  color: #e8dcc6;
+  box-shadow: inset 0 0 0 2px rgba(232, 220, 198, 0.45);
+}
+.card--workshop > .card__row .card__button--quiet:hover {
+  box-shadow: inset 0 0 0 2px rgba(242, 165, 74, 0.85);
+}
+
+/* ── Ledger & High Scores: green cloth ledger book with ruled columns ── */
+.card--book .ledger-book-holder {
+  width: 1380px;
+  height: 830px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ledger-book {
+  position: relative;
+  width: 1350px;
+  height: 816px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px 10px 10px 8px;
+  /* Faded moss-green woven bookcloth cover (matching Scrapbook craft). */
+  background:
+    var(--grain),
+    repeating-linear-gradient(0deg, rgba(22, 18, 15, 0.08) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(232, 220, 198, 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, #4b5740 0%, #3d4833 55%, #2f3827 100%);
+  border: 2.5px solid #231d19;
+  box-shadow:
+    0 28px 60px rgba(12, 9, 7, 0.88),
+    0 6px 14px rgba(12, 9, 7, 0.55),
+    inset 0 0 0 2px rgba(196, 154, 85, 0.25),
+    inset 0 0 42px rgba(22, 18, 15, 0.48);
+  padding: 12px 18px 16px;
+}
+.ledger-book__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2px 18px 8px;
+  color: #e6d3a7;
+  font: 700 24px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 3px rgba(16, 12, 9, 0.72);
+}
+.ledger-book__label--right {
+  font: 18px var(--font-type);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cbb892;
+}
+.book-spread {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 2px;
+}
+/* Woven plum cloth ribbon bookmark draped down the center spine. */
+.book-spread::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  top: -6px;
+  width: 12px;
+  height: calc(100% + 26px);
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(90deg, #3a252e, #633845 50%, #3e2730);
+  filter: drop-shadow(2px 4px 4px rgba(22, 18, 15, 0.55));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 97.2%, 0 100%);
+}
+/* Deep central spine gutter shadow where left and right sheets bind. */
+.book-spread::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 26px);
+  width: 52px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(62, 49, 40, 0.16) 28%,
+    rgba(22, 18, 15, 0.4) 49%,
+    rgba(232, 220, 198, 0.22) 51.5%,
+    rgba(62, 49, 40, 0.14) 72%,
+    transparent 100%
+  );
+}
+/* Thick aged cream accounting ledger pages with vertical column rules. */
+.book-page {
+  position: relative;
+  padding: 18px 30px 18px 34px;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse 20px 15px at 84% 18%, rgba(122, 74, 51, 0.08), transparent),
+    radial-gradient(ellipse 16px 12px at 14% 82%, rgba(107, 82, 64, 0.09), transparent),
+    radial-gradient(ellipse at 14% 12%, rgba(238, 228, 206, 0.52), transparent 46%),
+    radial-gradient(ellipse at 86% 88%, rgba(107, 82, 64, 0.16), transparent 52%),
+    #ebe0c8 var(--grain);
+  color: var(--ink);
+}
+.book-page--left {
+  border-right: none;
+  border-radius: 3px 0 0 3px;
+  padding-right: 38px;
+  box-shadow:
+    -4px 0 0 #c9b8a0,
+    -5px 0 0 #6b5240,
+    -8px 0 0 #d8c8ae,
+    -9px 0 0 #3e3128,
+    inset -26px 0 34px rgba(62, 49, 40, 0.22),
+    inset 0 0 36px rgba(107, 82, 64, 0.14);
+}
+.book-page--right {
+  border-radius: 0 3px 3px 0;
+  padding-left: 38px;
+  box-shadow:
+    4px 0 0 #c9b8a0,
+    5px 0 0 #6b5240,
+    8px 0 0 #d8c8ae,
+    9px 0 0 #3e3128,
+    inset 26px 0 34px rgba(62, 49, 40, 0.22),
+    inset 0 0 36px rgba(107, 82, 64, 0.14);
+}
+/* Vertical crimson ledger accounting rules dividing Stamp | Merit | Date columns. */
+.ledger-book--ledger .book-page::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 112px;
+  width: 4px;
+  border-left: 1px solid rgba(150, 44, 32, 0.42);
+  border-right: 1px solid rgba(150, 44, 32, 0.28);
+  pointer-events: none;
+}
+.ledger-book--ledger .book-page--right::before {
+  left: 116px;
+}
+.ledger-book--ledger .book-page::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  right: 146px;
+  width: 4px;
+  border-left: 1px solid rgba(150, 44, 32, 0.34);
+  border-right: 1px solid rgba(150, 44, 32, 0.22);
+  pointer-events: none;
+}
+.ledger-book--ledger .book-page--left::after {
+  right: 154px;
+}
+
+.ledger-cols {
+  display: grid;
+  grid-template-columns: 74px 1fr 112px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 7px;
+  margin-bottom: 4px;
+  border-bottom: 3px double rgba(150, 44, 32, 0.55);
+  font: 400 13px/1 var(--font-type);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b5240;
+}
+.ledger-cols span:first-child { text-align: center; }
+.ledger-cols span:nth-child(2) { text-align: left; padding-left: 14px; }
+.ledger-cols span:last-child { text-align: right; }
+
+.ledger-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ledger-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 112px;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0;
+  border-bottom: 1px solid rgba(64, 88, 112, 0.24);
+}
+.ledger-row__stamp {
+  position: relative;
+  width: 74px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+.ledger-row__stamp canvas {
+  width: 64px;
+  height: 54px;
+  display: block;
+  mix-blend-mode: multiply;
+}
+/* Faint pencilled stamp guide on rows not yet earned. */
+.ledger-row.is-open .ledger-row__stamp::before {
+  content: '';
+  width: 38px;
+  height: 38px;
+  border: 1.5px dashed rgba(90, 82, 74, 0.32);
+  border-radius: 50%;
+}
+.ledger-row.is-open .ledger-row__stamp.is-oval::before {
+  width: 46px;
+  height: 32px;
+}
+.ledger-row__name {
+  padding-left: 14px;
+  text-align: left;
+  font: 700 24px/1.1 var(--font-hand);
+  color: #2a1f17;
+}
+.ledger-row__date {
+  font: 500 20px/1 var(--font-hand);
+  color: #675f56;
+  text-align: right;
+  transform: rotate(-1.2deg);
+}
+.ledger-row.is-open .ledger-row__name {
+  font-weight: 500;
+  color: #8c8276;
+}
+
+/* High Scores spread reusing the cream ruled ledger pages. */
+.book-page__title {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 3px double rgba(150, 44, 32, 0.55);
+  font: 700 26px var(--font-display);
+  color: #2a1f17;
+  text-align: left;
+}
+.book-page__title--right { text-align: right; }
+.book-page__total {
+  margin: 14px 0 0;
+  padding-top: 8px;
+  border-top: 2px solid rgba(42, 31, 23, 0.45);
+  font: 700 28px var(--font-hand);
+  color: #3b2a6a;
+  text-align: right;
+}
+.book-page__daily {
+  font: 700 21px/1.25 var(--font-hand);
+  color: #962c20;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(150, 44, 32, 0.35);
+}
+.book-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 16px var(--font-type);
+  color: #2a1f17;
+}
+.book-table th {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b5240;
+  border-bottom: 1.5px solid rgba(150, 44, 32, 0.4);
+  padding: 5px 6px;
+  text-align: left;
+}
+.book-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(64, 88, 112, 0.24);
+  text-align: left;
+}
+.book-table td:not(:first-child) {
+  font: 700 22px/1 var(--font-hand);
+  color: #3b2a6a;
+  text-align: right;
+}
+.book-table th:not(:first-child) { text-align: right; }
+
+/* ── The Daily board: a chalkboard on a wooden stand ─────────────────── */
+.card--daily {
+  width: 1040px;
+  height: 796px;
+  padding: 34px 58px 34px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  color: #ede3ce;
+}
+.card--daily.is-open {
+  transform: translate(-50%, -53.5%) rotate(0deg);
+}
+.daily-stand {
+  position: absolute;
+  left: -90px;
+  top: -82px;
+  width: 1220px;
+  height: 1020px;
+  z-index: -1;
+  pointer-events: none;
+}
+.card--daily .card__kicker {
+  color: rgba(232, 220, 198, 0.72);
+  font-size: 14px;
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 2px rgba(232, 220, 198, 0.32);
+}
+.card--daily .card__title--small {
+  margin: 0 0 2px;
+  font: 700 50px/1 var(--font-hand);
+  letter-spacing: 0.03em;
+  color: #f3ead5;
+  text-shadow: 0 0 3px rgba(243, 234, 213, 0.45), 1px 1px 0 rgba(232, 220, 198, 0.2);
+}
+.card--daily .card__note-small {
+  margin: 0 auto 6px;
+  padding-bottom: 5px;
+  width: 100%;
+  border-bottom: 2px dashed rgba(232, 220, 198, 0.34);
+  font: 700 25px/1.1 var(--font-hand);
+  color: #f2cf84;
+  text-shadow: 0 0 3px rgba(242, 207, 132, 0.35);
+}
+.daily-board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  max-height: none;
+  overflow-y: auto;
+  margin: 0 0 8px;
+  padding: 2px 6px 2px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ede3ce;
+}
+.daily-board__today {
+  font: 700 22px/1.1 var(--font-hand);
+  color: #f4ebd8;
+  margin: 0 0 5px;
+  text-shadow: 0 0 2px rgba(232, 220, 198, 0.35);
+}
+.daily-board__table {
+  font: 15px/1.1 var(--font-type);
+  color: #ede3ce;
+}
+.daily-board__row {
+  display: grid;
+  grid-template-columns: 112px 190px 176px 96px 1fr;
+  align-items: baseline;
+  gap: 14px;
+  padding: 2px 6px;
+  border-bottom: 1px dashed rgba(232, 220, 198, 0.22);
+  color: #ede3ce;
+  text-shadow: 0 0 2px rgba(232, 220, 198, 0.24);
+  white-space: nowrap;
+}
+.daily-board__row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.daily-board__row span:first-child,
+.daily-board__row span:nth-child(4) {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.daily-board__row span:nth-child(4) {
+  text-align: right;
+  padding-right: 4px;
+  color: #f4ebd8;
+}
+.daily-board__row--head {
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(232, 220, 198, 0.42);
+  font: 400 12px/1 var(--font-type);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9b8a0;
+}
+.daily-board__row--head span:first-child,
+.daily-board__row--head span:nth-child(4) {
+  font: 400 12px/1 var(--font-type);
+  letter-spacing: 0.2em;
+  color: #c9b8a0;
+}
+.daily-board__best {
+  font: 700 20px/1.15 var(--font-hand);
+  color: #dfd0b2;
+  margin: auto 0 0;
+  padding-top: 5px;
+  text-shadow: 0 0 2px rgba(232, 220, 198, 0.25);
+}
+.card--daily .card__row .card__button {
+  padding: 10px 32px 9px;
+  font-size: 24px;
+}
+.card--daily .card__row .card__button--quiet {
+  color: #efe4cc;
+  box-shadow: inset 0 0 0 2px rgba(239, 228, 204, 0.52);
+}
+.card--daily .card__row .card__button--quiet:hover {
+  box-shadow: inset 0 0 0 2px rgba(242, 207, 132, 0.9);
+}
+
+

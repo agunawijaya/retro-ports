@@ -98,9 +98,16 @@
   };
 
   // A room's rules, with defaults filled in and the difficulty applied.
-  function rulesFor(room, difficulty) {
+  function rulesFor(room, difficulty, customLevel = 4) {
     const base = { ...DEFAULT_RULES, ...(room.rules || {}) };
-    const k = DIFFICULTY[difficulty] || DIFFICULTY.normal;
+    let k = DIFFICULTY[difficulty] || DIFFICULTY.normal;
+    if (difficulty === 'custom') {
+      const level = S.clamp(Number(customLevel) || 4, 1, 10);
+      const t = level <= 4 ? (level - 1) / 3 : (level - 4) / 6;
+      k = level <= 4
+        ? { quota: S.lerp(DIFFICULTY.easy.quota, DIFFICULTY.normal.quota, t), interval: S.lerp(DIFFICULTY.easy.interval, DIFFICULTY.normal.interval, t) }
+        : { quota: S.lerp(DIFFICULTY.normal.quota, DIFFICULTY.hard.quota, t), interval: S.lerp(DIFFICULTY.normal.interval, DIFFICULTY.hard.interval, t) };
+    }
     const quota = Math.max(1, Math.round(base.quota * k.quota));
     for (const kind of base.spawnPattern) {
       if (!base.types.includes(kind)) {
@@ -140,6 +147,7 @@
     const ctx = canvas.getContext('2d');
     canvas.width = S.STAGE.width;
     canvas.height = S.STAGE.height;
+    S.light.reduceFlashing = Boolean(settings.reduceFlashing);
 
     // Convert a pointer position to stage units.
     function toStage(clientX, clientY) {
@@ -152,79 +160,59 @@
 
     // ── Input ─────────────────────────────────────────────────────────
 
-    const keys = new Set();
-    const pressed = new Set();
-    const pointer = { x: 960, y: 300, down: false, lastMove: -10 };
-
-    const KEYMAP = {
-      left: ['ArrowLeft', 'KeyA'],
-      right: ['ArrowRight', 'KeyD'],
-      jump: ['ArrowUp', 'KeyW'],
-      down: ['ArrowDown', 'KeyS'],
-      fire: ['Space', 'KeyJ', 'KeyK'],
-    };
-    const held = (action) => KEYMAP[action].some((k) => keys.has(k));
-    const tapped = (action) => KEYMAP[action].some((k) => pressed.has(k));
-
-    // The room has the keyboard only while it is on screen; on the title,
-    // the map and the cards, keys belong to the buttons.
-    const inRoom = () => ['playing', 'paused', 'makeover', 'restored', 'fled'].includes(game.state);
-
-    window.addEventListener('keydown', (e) => {
-      if (!inRoom()) return;
-      if (game.state === 'playing' && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-        e.preventDefault();
-      }
-      if (!keys.has(e.code)) pressed.add(e.code);
-      keys.add(e.code);
-
-      if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-      if (e.code === 'KeyM') onEvent('muted', audio.toggleMute());
-      if (e.code === 'KeyR' && (game.state === 'restored' || game.state === 'fled')) restart();
-      if (game.state === 'playing') {
-        if (e.code === 'KeyF') {
-          const pulse = S.weapons.get('sonic-pulse');
-          if (pulse && pulse.hasCharge && pulse.hasCharge()) {
-            pulse.fire(world, hero);
-          }
-        } else if (WEAPON_KEYS[e.code]) selectWeapon(WEAPON_KEYS[e.code]);
-        else if (e.code === 'KeyQ') cycleWeapon(-1);
-        else if (e.code === 'KeyE') cycleWeapon(1);
-      }
-      emit('key', { code: e.code, event: e });
-    });
-    window.addEventListener('keyup', (e) => keys.delete(e.code));
-    window.addEventListener('blur', () => {
-      keys.clear();
-      if (game.state === 'playing' && !qa.frozen) togglePause();
-    });
-
-    canvas.addEventListener('wheel', (e) => {
-      if (!inRoom() || game.state !== 'playing') return;
-      e.preventDefault();
-      cycleWeapon(e.deltaY > 0 ? 1 : -1);
-    }, { passive: false });
-
-    canvas.addEventListener('pointermove', (e) => {
-      const p = toStage(e.clientX, e.clientY);
-      pointer.x = p.x;
-      pointer.y = p.y;
-      pointer.lastMove = game.clock;
-    });
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!inRoom()) return;
-      const p = toStage(e.clientX, e.clientY);
-      pointer.x = p.x;
-      pointer.y = p.y;
-      pointer.down = true;
-      pointer.lastMove = game.clock;
-    });
-    window.addEventListener('pointerup', () => (pointer.down = false));
+    let input;
+    let keys;
+    let pressed;
+    let pointer;
+    let held;
+    let tapped;
 
     // ── World state ───────────────────────────────────────────────────
 
     const light = new S.LightMap();
     const grain = S.paint.grainTile(256, 7);
+    const crtOverlay = S.makeCanvas(960, 540);
+    // Cached scanline, subtle phosphor triad sheen, and curved tube vignette
+    // (drawn only when settings.crt is on; painted once so it stays free).
+    function paintCRTOverlay() {
+      const g = crtOverlay.getContext('2d');
+      const w = crtOverlay.width;
+      const h = crtOverlay.height;
+      // Fine scanlines (every 2 px at half-res = subtle 4 px tube cadence on 1080p).
+      g.fillStyle = S.rgba(P.soot, 0.19);
+      for (let y = 0; y < h; y += 2) g.fillRect(0, y, w, 1);
+      g.fillStyle = S.rgba(P.bone, 0.025);
+      for (let y = 1; y < h; y += 2) g.fillRect(0, y, w, 1);
+      // Faint vintage phosphor aperture micro-stripes in palette hues.
+      const triad = [S.rgba(P.amber, 0.022), S.rgba(P.moss, 0.018), S.rgba(P.moon, 0.022)];
+      for (let x = 0; x < w; x += 3) {
+        g.fillStyle = triad[0];
+        g.fillRect(x, 0, 1, h);
+        g.fillStyle = triad[1];
+        g.fillRect(x + 1, 0, 1, h);
+        g.fillStyle = triad[2];
+        g.fillRect(x + 2, 0, 1, h);
+      }
+      // Warm curved-tube edge vignette and subtle corner bezel shadow.
+      g.save();
+      g.translate(w / 2, h / 2);
+      g.scale(1.16, 0.92);
+      const shade = g.createRadialGradient(0, 0, 210, 0, 0, 520);
+      shade.addColorStop(0, S.rgba(P.soot, 0));
+      shade.addColorStop(0.62, S.rgba(P.soot, 0.06));
+      shade.addColorStop(0.86, S.rgba(P.soot, 0.28));
+      shade.addColorStop(1, S.rgba(P.soot, 0.54));
+      g.fillStyle = shade;
+      g.fillRect(-w, -h, w * 2, h * 2);
+      g.restore();
+      // Delicate curved glass sheen near the upper-left corner.
+      const glare = g.createRadialGradient(180, 76, 12, 230, 108, 280);
+      glare.addColorStop(0, S.rgba(P.bone, 0.04));
+      glare.addColorStop(1, S.rgba(P.bone, 0));
+      g.fillStyle = glare;
+      g.fillRect(0, 0, w * 0.6, h * 0.5);
+    }
+    paintCRTOverlay();
     const paintCache = new Map(); // room id → { dirty, clean }, most recent last
 
     // Two reusable scratch canvases for the makeover sweep's masked crossfade.
@@ -243,6 +231,36 @@
       clock: 0, // real seconds, always ticking
       time: 0, // room time, stops when paused
     };
+
+    input = S.createInput({
+      canvas, toStage, getState: () => game.state, getClock: () => game.clock, getSettings: () => settings,
+      onKeyDown(e) {
+        if (settings.keymap.pause.includes(e.code)) togglePause();
+        if (e.code === 'KeyM') onEvent('muted', audio.toggleMute());
+        if (e.code === 'KeyR' && (game.state === 'restored' || game.state === 'fled')) restart();
+        if (game.state === 'playing') {
+          if (e.code === 'KeyF') {
+            const pulse = S.weapons.get('sonic-pulse');
+            if (pulse && pulse.hasCharge && pulse.hasCharge()) pulse.fire(world, hero);
+          } else if (WEAPON_KEYS[e.code]) selectWeapon(WEAPON_KEYS[e.code]);
+          else {
+            const swap = settings.keymap.swap;
+            const i = swap.indexOf(e.code);
+            if (i !== -1) cycleWeapon(i === 1 ? 1 : -1);
+          }
+        }
+        emit('key', { code: e.code, event: e });
+      },
+      onKeyUp() {},
+      onBlur() { if (game.state === 'playing' && !qa.frozen) togglePause(); },
+      onMenu(action) {
+        if (action.type === 'weapon' && game.state === 'playing') cycleWeapon(action.step);
+        else if (action.type === 'pause' && game.state === 'playing') togglePause();
+        else emit('gamepad-menu', action);
+      },
+      onConnected() { onEvent('gamepad-connected', {}); },
+    });
+    ({ keys, pressed, pointer, held, tapped } = input);
 
     let room = null;
     let L = null; // room.layout
@@ -300,9 +318,13 @@
     let bossDeathDeadline = null; // game.time at which the runtime forces boss.done if the boss hasn't
     let currentLore = null;
     let foundLoreThisRun = false;
+    let freePlayCharacter = null; // who plays a Free Play run; null means story mode
+    let passive = null; // the active Free Play passive (null in story mode)
+    let dailyRun = false; // prompt 24: a Daily Job run (no upgrades, modifier on)
+    let upgradesEnabled = false; // prompt 24: Free Play only, and never a Daily Job
 
     function resetRoom() {
-      rules = rulesFor(room, settings.difficulty);
+      rules = rulesFor(room, settings.difficulty, settings.customDifficulty);
       hero = new S.Hero(L.heroStart ?? 960, L.GROUND);
       hero.facing = 1;
       resetCamera();
@@ -310,6 +332,11 @@
       previousWeaponId = 'vacuum';
       switchTimer = 0;
       hero.heroModel = S.weapons.get(currentWeaponId)?.heroModel ?? 'vacuum';
+      // Prompt 24: Foam Only — the Daily Job forces the Foam Spray in hand.
+      if (dailyRun && S.daily?.activeModifier?.() === 'foam-only') {
+        currentWeaponId = 'foam-spray';
+        hero.heroModel = S.weapons.get('foam-spray')?.heroModel ?? 'foam';
+      }
       webs = room.makeWebs ? room.makeWebs() : [];
       critters = [];
       boss = null;
@@ -318,11 +345,24 @@
       slowMotion = null;
       bossDeathDeadline = null;
       foundLoreThisRun = false;
+      // Free Play picks the character and its passive; story mode is always
+      // the Exterminator with no passive (prompt 23, L2). `passive` is null
+      // in story mode, so every story code path stays exactly as it was.
+      const character = freePlayCharacter || 'exterminator';
+      passive = freePlayCharacter ? (S.characters.get(character)?.passive || null) : null;
+      // Prompt 24: the worn outfit shows in Free Play and Daily Job runs only.
+      const outfit = freePlayCharacter ? (S.progress.outfitOf(freePlayCharacter) || null) : null;
+      hero.applyCharacter(character, passive, outfit);
+      hero.nerve = 100 + (passive && passive.nerve ? passive.nerve : 0);
+      // Prompt 24: upgrades apply in Free Play and nowhere else — never in a
+      // Daily Job (fair) or story mode.
+      upgradesEnabled = Boolean(freePlayCharacter) && !dailyRun;
       const isFreshLivingRoom = room && room.id === 'living-room' && !S.weapons.isUnlocked('web-cutter');
       breakables = isFreshLivingRoom
         ? []
         : (L.breakables || []).map((b) => ({ ...b, hits: 0, maxHits: 3, broken: false }));
-      if (L.lore && S.lore) {
+      // No lore pickups in a Free Play run (prompt 23, L1).
+      if (!freePlayCharacter && L.lore && S.lore) {
         currentLore = S.lore.create(L.lore, room, world);
       } else {
         currentLore = null;
@@ -335,10 +375,10 @@
       const dustCount = L.dustCount ?? 170;
       dust = new S.DustField(settings.particles === 'reduced' ? Math.round(dustCount / 2) : dustCount, L.dustArea ?? { x: 80, y: 110, w: 1760, h: 900 }, 21);
       mk = freshMakeover();
-      stats = { score: 0, kills: 0, eggs: 0, combo: 1, bestCombo: 1, untouched: true, time: 0, comboTimer: 0 };
+      stats = { score: 0, kills: 0, eggs: 0, combo: 1, bestCombo: 1, untouched: true, time: 0, comboTimer: 0, assist: Number(settings.gameSpeed) < 100 ? Number(settings.gameSpeed) : 100 };
       director = { spawned: 0, next: rules.firstSpawn, seq: 0 };
       shake = 0;
-      nerveSeen = 100;
+      nerveSeen = hero.nerve;
       listeners = new Map();
       lastUnlockedWeapon = null;
       completedGoals.clear();
@@ -570,6 +610,45 @@
       get progress() {
         return S.progress;
       },
+      get passive() {
+        return passive;
+      },
+      get freePlay() {
+        return freePlayCharacter || null;
+      },
+      // Prompt 24: the active Daily Job's modifier, and whether upgrades
+      // (Free Play only, never a Daily Job) are live in this run.
+      get dailyModifier() {
+        return dailyRun ? (S.daily?.activeModifier?.() || null) : null;
+      },
+      get upgradesEnabled() {
+        return upgradesEnabled;
+      },
+      upgradeLevel(id) {
+        return upgradesEnabled ? (S.progress?.data?.upgrades?.[id] || 0) : 0;
+      },
+      // The nearest egg sac or nest (The Wall's pods) to the hero, or null if
+      // none is within `radius`. The Ghost Hunter's EMF reader uses this.
+      emfTarget(radius = 520) {
+        const head = hero ? hero.headCenter() : { x: 0, y: 0 };
+        let best = null;
+        let bestD = Infinity;
+        for (const c of critters) {
+          if (!c.alive || c.kind !== 'egg') continue;
+          const cx = c.rig ? c.rig.x : c.x;
+          const cy = c.rig ? c.rig.y : c.y;
+          const d = Math.hypot(cx - head.x, cy - head.y);
+          if (d < radius && d < bestD) { bestD = d; best = { x: cx, y: cy, d }; }
+        }
+        if (boss && boss.pods) {
+          for (const pod of boss.pods) {
+            if (!pod.alive) continue;
+            const d = Math.hypot(pod.x - head.x, pod.y - head.y);
+            if (d < radius && d < bestD) { bestD = d; best = { x: pod.x, y: pod.y, d }; }
+          }
+        }
+        return best;
+      },
       completeGoal(id) {
         if (!completedGoals.has(id)) {
           completedGoals.add(id);
@@ -597,16 +676,21 @@
         burst.goo(x, y, power);
       },
       spawnEgg(x, y, mode, opts = {}) {
-        const egg = new S.spiders.EggSac({
-          x,
+        const make = (ox, shift) => new S.spiders.EggSac({
+          x: ox,
           y,
           mode,
-          seed: opts.seed ?? ((game.time * 1000) | 0),
+          seed: (opts.seed ?? ((game.time * 1000) | 0)) + shift,
           hatchAt: opts.hatchAt,
           hatchCount: opts.count,
           hatchSpeed: opts.speed,
         });
+        const egg = make(x, 0);
         critters.push(egg);
+        // Prompt 24: Hatchling Season — the Daily Job lays egg sacs in pairs.
+        if (dailyRun && S.daily?.activeModifier?.() === 'hatch-season') {
+          critters.push(make(x + (opts.offsetX ?? 30), 77));
+        }
         return egg;
       },
       hatch(egg, opts = {}) {
@@ -763,6 +847,9 @@
       // shake, the 'kill' event); one that doesn't just flashes the rig.
       // Returns true if something was hit either way.
       hitBody(ax, ay, bx, by, damage = 1, weaponId = currentWeaponId) {
+        // The Exterminator's Free Play passive: +20% damage. `passive` is null
+        // in story mode, so the damage there is unchanged (prompt 23, L2).
+        damage = damage * (passive && passive.damage ? passive.damage : 1);
         if (boss && boss.alive) {
           let hit = false;
           if (typeof boss.hitTest === 'function') {
@@ -902,10 +989,18 @@
     }
 
     function updateAim() {
+      input.setAimOrigin(hero.shoulder());
+      if (settings.aimAssist === 0 && game.clock - pointer.lastMove >= 2.5 && !input.isAiming()) return;
       const usingMouse = game.clock - pointer.lastMove < 2.5;
       const sh = hero.shoulder();
       const want = usingMouse ? Math.atan2(pointer.y - sh.y, pointer.x - sh.x) : autoAim();
-      hero.aim = clampAim(hero.aim + S.angleDelta(hero.aim, clampAim(want)) * 0.35);
+      if (usingMouse) {
+        hero.aim = clampAim(hero.aim + S.angleDelta(hero.aim, clampAim(want)) * 0.35);
+        return;
+      }
+      const strength = Number(settings.aimAssist ?? 1);
+      const follow = strength === 2 ? 0.6 : 0.35;
+      hero.aim = clampAim(hero.aim + S.angleDelta(hero.aim, clampAim(want)) * follow);
     }
 
     // The weapon currently in hand, or undefined if somehow nothing is
@@ -921,6 +1016,8 @@
 
     // A weapon that is not registered, or not unlocked, is skipped.
     function availableWeapon(id) {
+      // Prompt 24: Foam Only — the Daily Job allows nothing but the Foam Spray.
+      if (dailyRun && S.daily?.activeModifier?.() === 'foam-only') return id === 'foam-spray' ? 'foam-spray' : null;
       return S.weapons.get(id) && S.weapons.isUnlocked(id) ? id : null;
     }
 
@@ -960,7 +1057,9 @@
     function bumpCombo() {
       stats.combo = Math.min(5, stats.combo + 1);
       stats.bestCombo = Math.max(stats.bestCombo, stats.combo);
-      stats.comboTimer = 2.2;
+      // Prompt 24: Steady Hands — a longer combo window per level (Free Play only).
+      const hands = upgradesEnabled ? (S.progress?.data?.upgrades?.hands || 0) : 0;
+      stats.comboTimer = 2.2 + hands * 0.25;
       hud.setCombo(stats.combo);
     }
 
@@ -996,6 +1095,8 @@
     }
 
     function onHurt() {
+      // Prompt 24: Glass Cannon — a single hit ends the run at once.
+      if (dailyRun && S.daily?.activeModifier?.() === 'glass-cannon') hero.nerve = 0;
       stats.untouched = false;
       nerveSeen = hero.nerve;
       audio.play('hurt');
@@ -1092,9 +1193,18 @@
       // during the makeover does not lose it.
       if (!staging) {
         if (typeof room.onClear === 'function') room.onClear(world);
-        const saved = S.progress.recordClear(room.id, stats);
-        lastUnlockedWeapon = saved.unlockedWeapon;
-        onEvent('cleared', { room, stats: { ...stats }, ...saved });
+        if (freePlayCharacter) {
+          // Free Play: the score counts toward the per-room, per-character
+          // best; story progress (cleared, map stamps, unlocks, keys) is
+          // never touched by a Free Play clear (prompt 23, L1).
+          const saved = S.progress.recordFreePlay(room.id, freePlayCharacter, stats);
+          lastUnlockedWeapon = null;
+          onEvent('cleared', { room, stats: { ...stats }, freePlay: true, character: freePlayCharacter, ...saved });
+        } else {
+          const saved = S.progress.recordClear(room.id, stats);
+          lastUnlockedWeapon = saved.unlockedWeapon;
+          onEvent('cleared', { room, stats: { ...stats }, ...saved });
+        }
       }
     }
 
@@ -1106,7 +1216,7 @@
     }
 
     function updateMakeover(dt) {
-      mk.t += dt;
+      mk.t += dt * (reducedMotion ? 2 : 1);
       const t = mk.t;
       const span = (a, b) => S.clamp((t - a) / (b - a), 0, 1);
 
@@ -1143,20 +1253,36 @@
 
       cue('results', MAKEOVER.results, () => {
         game.state = 'restored';
-        let foundKey = null;
-        if (room.id === 'attic' && !S.progress.hasKey('cellar')) {
-          S.progress.setKey('cellar', true);
-          foundKey = 'the cellar key';
-        } else if (room.id === 'basement' && !S.progress.hasKey('garden')) {
-          S.progress.setKey('garden', true);
-          foundKey = 'the garden door';
+        if (freePlayCharacter) {
+          // Free Play results: no keys, no lore, no story lines — just the
+          // score, the per-character best and the character's quip (T1).
+          const record = S.progress.freePlayBest(room.id, freePlayCharacter);
+          onEvent('restored', {
+            room,
+            stats: { ...stats },
+            unlockedWeapon: null,
+            foundKey: null,
+            freePlay: true,
+            character: freePlayCharacter,
+            best: record ? record.best : 0,
+            quip: S.characters.quipFor(freePlayCharacter, room.id),
+          });
+        } else {
+          let foundKey = null;
+          if (room.id === 'attic' && !S.progress.hasKey('cellar')) {
+            S.progress.setKey('cellar', true);
+            foundKey = 'the cellar key';
+          } else if (room.id === 'basement' && !S.progress.hasKey('garden')) {
+            S.progress.setKey('garden', true);
+            foundKey = 'the garden door';
+          }
+          onEvent('restored', {
+            room,
+            stats: { ...stats, foundLore: (foundLoreThisRun && currentLore) ? currentLore : null, foundKey },
+            unlockedWeapon: lastUnlockedWeapon,
+            foundKey,
+          });
         }
-        onEvent('restored', {
-          room,
-          stats: { ...stats, foundLore: (foundLoreThisRun && currentLore) ? currentLore : null, foundKey },
-          unlockedWeapon: lastUnlockedWeapon,
-          foundKey,
-        });
       });
     }
 
@@ -1221,6 +1347,7 @@
         simDt = dt * slowMotion.speed;
         if (slowMotion.timer <= 0) slowMotion = null;
       }
+      if (game.state === 'playing') simDt *= S.clamp(Number(settings.gameSpeed ?? 100), 70, 100) / 100;
       if (spawnPauseTimer > 0) {
         spawnPauseTimer = Math.max(0, spawnPauseTimer - dt);
       }
@@ -1252,7 +1379,7 @@
         }
 
         updateAim();
-        const wantsFire = pointer.down || held('fire');
+        const wantsFire = pointer.down || held('fire') || tapped('fire');
         if (switchTimer === 0 && wantsFire) fireWeapon();
 
         runDirector(simDt);
@@ -1299,7 +1426,8 @@
             audio.play('chime', 0.8);
             award(0, p.x, p.y, 'Sonic Pulse!');
           } else if (p.contains === 'coins') {
-            S.progress.addCoins(50);
+            // Story progress (coins) is never touched by a Free Play run.
+            if (!freePlayCharacter) S.progress.addCoins(50);
             stats.coins = (stats.coins || 0) + 50;
             audio.play('chime', 0.6);
             award(50, p.x, p.y, '+50 Coins');
@@ -1348,7 +1476,7 @@
       }
       hud.tick(dt);
       updateCamera(dt);
-      pressed.clear();
+      input.endFrame();
     }
 
     // ── Render ───────────────────────────────────────────────────────
@@ -1408,6 +1536,16 @@
       }
 
       // 8. Hero, the weapons' projectiles, breakables, pickups, particles
+      if (freePlayCharacter === 'hunter' && passive && passive.emf) {
+        const radius = passive.emfRadius || 520;
+        const nearest = world.emfTarget(radius);
+        const strength = nearest ? S.clamp(1 - nearest.d / radius, 0.14, 1) : 0;
+        const freq = S.lerp(1.6, 8.2, strength * strength);
+        hero.emfStrength = strength;
+        hero.emfPulse = nearest
+          ? Math.pow(0.5 + 0.5 * Math.sin(hero.time * Math.PI * 2 * freq), 4)
+          : 0.12 * (0.5 + 0.5 * Math.sin(hero.time * 2.2));
+      }
       hero.draw(ctx);
       for (const w of S.weapons.list()) {
         if (w.draw) w.draw(ctx);
@@ -1425,7 +1563,13 @@
 
       // 10. Lighting
       const amb = (currentArt && currentArt.ambient) || room.ambient;
-      const ambient = amb ? amb(mk, live, t) : S.mix(S.moods.dirty.ambient, S.moods.clean.ambient, mk.mood);
+      let ambient = amb ? amb(mk, live, t) : S.mix(S.moods.dirty.ambient, S.moods.clean.ambient, mk.mood);
+      // Prompt 24: Lights Out — the Daily Job dims the room to 40 % and the
+      // head lamp (drawn below) carries the player. Story and Free Play never
+      // enter this branch (dailyRun is false), so their canvas is unchanged.
+      if (dailyRun && S.daily?.activeModifier?.() === 'lights-out' && S.daily?.dimColor) {
+        ambient = S.daily.dimColor(ambient, 0.4);
+      }
       light.begin(ambient);
       if ((L.worldHeight ?? H) > H) light.ctx.setTransform(0.5, 0, 0, 0.5, 0, -cameraY * 0.5);
       const flick = (currentArt || room).lights(light, live, t, mk);
@@ -1448,12 +1592,13 @@
         const x0 = x - 340;
         const w = 520;
         const lg = light.ctx;
+        const sweepIntensity = settings.reduceFlashing ? 0.55 : 1;
         const grad = lg.createLinearGradient(x0, 0, x0 + w, 0);
         grad.addColorStop(0, S.rgba(P.dawn, 0));
-        grad.addColorStop(0.2, S.rgba(P.dawn, 0.04));
-        grad.addColorStop(0.45, S.rgba(P.dawn, 0.14));
-        grad.addColorStop(0.65, S.rgba(P.dawn, 0.2));
-        grad.addColorStop(0.82, S.rgba(P.dawn, 0.09));
+        grad.addColorStop(0.2, S.rgba(P.dawn, 0.04 * sweepIntensity));
+        grad.addColorStop(0.45, S.rgba(P.dawn, 0.14 * sweepIntensity));
+        grad.addColorStop(0.65, S.rgba(P.dawn, 0.2 * sweepIntensity));
+        grad.addColorStop(0.82, S.rgba(P.dawn, 0.09 * sweepIntensity));
         grad.addColorStop(1, S.rgba(P.dawn, 0));
         lg.fillStyle = grad;
         const roomHeight = L.worldHeight ?? H;
@@ -1463,6 +1608,8 @@
       light.apply(ctx);
 
       // 11. Glow pass: bulbs, beams, silk shimmer, eye glints, dust
+      ctx.save();
+      ctx.globalAlpha *= S.clamp(Number(settings.glow ?? 1), 0, 1);
       (currentArt || room).glow(ctx, light, live, t, mk, flick, -camX * 40);
       for (const w of webs) w.drawGlints(ctx, t, light);
       for (const c of critters) {
@@ -1484,6 +1631,96 @@
       dust.draw(ctx, light, mk.sparkle > 0 ? P.dawn : P.bone, mk.sparkle);
       drawSweep(ctx);
 
+      // Curious Kid's lanyard torch: a small warm bloom at the torch lens
+      // (Free Play only; story mode never enters this branch).
+      if (freePlayCharacter === 'kid' && game.state !== 'restored') {
+        const lamp = hero.headLamp();
+        const k = S.lerp(1, 0.35, mk.mood);
+        S.light.glow(ctx, lamp.x, lamp.y, 40, P.amber, 0.26 * k);
+        S.light.glow(ctx, lamp.x, lamp.y, 16, P.bone, 0.32 * k);
+      }
+
+      // Ghost Hunter's EMF reader: soft palette-only outline on nearby egg
+      // sacs and nests (even behind webs and props), built from stacked
+      // translucent organic loops with no per-frame blur, plus a tiny bulb
+      // bloom on the EMF reader itself when ticking.
+      if (freePlayCharacter === 'hunter' && passive && passive.emf) {
+        const radius = passive.emfRadius || 520;
+        const head = hero.headCenter();
+        const pulse = hero.emfPulse || 0;
+        const outerHex = P.goo;
+        const innerHex = S.mixHex(P.goo, P.bone, 0.55);
+
+        const traceOrganicLoop = (cx, cy, rx, ry, seed) => {
+          ctx.beginPath();
+          const steps = 20;
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const wob = 1 + Math.sin(a * 3 + seed) * 0.045 + Math.cos(a * 5 - seed * 0.7) * 0.025;
+            const px = cx + Math.cos(a) * rx * wob;
+            const py = cy + Math.sin(a) * ry * wob;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        };
+
+        const drawEmfContour = (cx, cy, rx, ry, d, seed) => {
+          const prox = S.clamp(1 - d / radius, 0, 1);
+          const alpha = (0.38 + 0.56 * prox) * (0.84 + 0.16 * pulse);
+          const breathe = 1 + Math.sin(t * 3.2 + seed) * 0.025;
+          ctx.save();
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          // Stacked soft outer strokes (no ctx.filter blur).
+          for (const [grow, lw, a, hex] of [
+            [1.22, 11, 0.09, outerHex],
+            [1.11, 5.5, 0.19, outerHex],
+            [1.03, 2.4, 0.44, innerHex],
+          ]) {
+            traceOrganicLoop(cx, cy, rx * grow * breathe, ry * grow * breathe, seed);
+            ctx.strokeStyle = S.rgba(hex, a * alpha);
+            ctx.lineWidth = lw;
+            ctx.stroke();
+          }
+          // Fine broken contour line hugging the sac/nest silhouette.
+          traceOrganicLoop(cx, cy, rx * breathe, ry * breathe, seed + 0.4);
+          ctx.strokeStyle = S.rgba(innerHex, 0.62 * alpha);
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([7, 5]);
+          ctx.lineDashOffset = -t * 14;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        };
+
+        for (const c of critters) {
+          if (!c.alive || c.kind !== 'egg') continue;
+          const cx = c.rig ? c.rig.x : c.x;
+          const cy = c.rig ? c.rig.y : c.y;
+          const d = Math.hypot(cx - head.x, cy - head.y);
+          if (d <= radius) {
+            const resting = c.mode === 'resting';
+            drawEmfContour(cx, cy, resting ? 24 : 21, resting ? 20 : 23, d, (c.seed || 7) * 0.17);
+          }
+        }
+        if (boss && boss.pods) {
+          for (let i = 0; i < boss.pods.length; i++) {
+            const pod = boss.pods[i];
+            if (!pod.alive) continue;
+            const d = Math.hypot(pod.x - head.x, pod.y - head.y);
+            if (d <= radius) {
+              drawEmfContour(pod.x, pod.y, (pod.r || 56) + 5, (pod.r || 56) + 3, d, 31 + i * 2.3);
+            }
+          }
+        }
+        if ((hero.emfStrength || 0) > 0.05) {
+          const bulb = hero.emfBulbPos();
+          S.light.glow(ctx, bulb.x, bulb.y, 16 + pulse * 14, innerHex, 0.14 + pulse * 0.26);
+        }
+      }
+      ctx.restore();
+
       // 12. Grade: tint shadows, pull saturation, vignette, grain
       if ((L.worldHeight ?? H) > H) {
         ctx.save();
@@ -1500,6 +1737,7 @@
       drawPopups(ctx);
       if (room.drawOverlay) room.drawOverlay(ctx, world);
       ctx.restore();
+      if (settings.crt) ctx.drawImage(crtOverlay, 0, 0, W, H);
     }
 
     // Breakable boxes. A dusty cardboard box with a stencilled arrow and
@@ -1865,6 +2103,7 @@
       if (mk.wipe <= 0 || mk.wipe >= 1) return;
       const x = mk.sweepX;
       g.save();
+      if (settings.reduceFlashing) g.globalAlpha *= 0.55;
       g.globalCompositeOperation = 'screen';
       // A wide, soft swell of warm air (~520 px wide) that eases in and out.
       const x0 = x - 340;
@@ -2342,6 +2581,9 @@
 
     // The title: the room in its dirty state, alive, nobody fighting.
     function showTitle(pose = {}) {
+      freePlayCharacter = null; // the title is always the Exterminator
+      dailyRun = false;
+      S.daily?.clearActive?.();
       resetRoom();
       game.state = 'title';
       poseHero(pose);
@@ -2356,11 +2598,25 @@
     function begin() {
       audio.resetAmbience();
       resetRoom();
-      hud.setNerve(100);
+      hud.setNerve(hero.nerve);
       game.state = 'playing';
+      // Prompt 24: apply the Daily Job's modifier (rules, red work-order line)
+      // and re-arm the merit-stamp listeners for this fresh room.
+      if (S.daily && S.daily.applyModifier) S.daily.applyModifier(world);
+      if (stats.assist >= 100 && S.ledger && S.ledger.onRoomStart) S.ledger.onRoomStart(world, room, freePlayCharacter);
       if (room.onStart) room.onStart(world, {});
       S.progress.setLastRoom(room.id);
       canvas.focus({ preventScroll: true });
+    }
+
+    // Set the Free Play character for the next room entry; null (or nothing)
+    // means story mode, the Exterminator, no passive (prompt 23, L1/L2).
+    // `daily` marks a Daily Job (prompt 24): Free Play with no upgrades.
+    function setFreePlay(characterId, daily = false) {
+      freePlayCharacter = characterId || null;
+      dailyRun = daily === true && Boolean(freePlayCharacter);
+      // A non-daily entry clears any staged Daily Job modifier.
+      if (!dailyRun) S.daily?.clearActive?.();
     }
 
     function restart() {
@@ -2383,12 +2639,16 @@
     function leave() {
       if (room && room.onLeave) room.onLeave(world);
       game.state = 'idle';
-      keys.clear();
-      pointer.down = false;
+      input.clear();
+      freePlayCharacter = null;
+      dailyRun = false;
+      S.daily?.clearActive?.();
     }
 
     function applySettings(next) {
       Object.assign(settings, next);
+      S.light.reduceFlashing = Boolean(settings.reduceFlashing);
+      if (stats) stats.assist = Math.min(Number(stats.assist ?? 100), Number(settings.gameSpeed) < 100 ? Number(settings.gameSpeed) : 100);
     }
 
     // ── QA hooks ─────────────────────────────────────────────────────
@@ -2668,6 +2928,9 @@
     }
 
     function qaTitle(pose) {
+      freePlayCharacter = null; // the title is always the Exterminator
+      dailyRun = false;
+      S.daily?.clearActive?.();
       resetRoom();
       qa.frozen = true;
       game.state = 'title';
@@ -2682,7 +2945,10 @@
       begin,
       restart,
       togglePause,
+      cycleWeapon,
       leave,
+      pollGamepad: input.pollGamepad,
+      setFreePlay,
       frame,
       render: () => layers && hero && render(),
       applySettings,
@@ -2713,6 +2979,11 @@
         step(seconds) {
           step(seconds);
           render();
+        },
+        // Step the simulation without re-rendering (for the balance script):
+        // the same update() the real loop runs, just without the draw cost.
+        advance(seconds) {
+          step(seconds);
         },
         // Finish the room's goals instantly and let the normal rules notice.
         clearRoom() {

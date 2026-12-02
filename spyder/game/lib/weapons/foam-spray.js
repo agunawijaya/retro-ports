@@ -56,7 +56,11 @@
     }
 
     if (firingThisFrame && sputter === 0) {
-      tank = Math.max(0, tank - DRAIN_RATE * dt);
+      // Prompt 24: "Bigger tank" — each level drains the tank more slowly
+      // (holds more foam), Free Play only.
+      const tankLevel = (world && world.upgradeLevel) ? world.upgradeLevel('tank') : 0;
+      const drain = DRAIN_RATE * (1 - 0.15 * tankLevel);
+      tank = Math.max(0, tank - drain * dt);
       if (tank <= 0) {
         sputter = 1.0; // empty = 1 s sputter penalty
         world.audio.play('pop', 0.4);

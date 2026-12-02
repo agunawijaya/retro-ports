@@ -295,6 +295,29 @@
     biscuitTin(g, 650, 365, 0.85, true);
   }
 
+  // ART: blockout - live panel 1 hooded, hero face in hood shadow
+  function drawLivePanel1HoodedBlockout(g) {
+    background(g, P.sky);
+    g.fillStyle = P.moss;
+    g.fillRect(0, 310, 900, 190);
+    S.cutsceneArt.drawHeroBackSilhouette(g, { x: 260, y: 440, scale: 1.25, mode: 'hood-shadow', showWeapon: false });
+    biscuitTin(g, 590, 300, 1.1, true);
+  }
+
+  // ART: blockout - live panel 2 hooded, hero face in hood shadow
+  function drawLivePanel2HoodedBlockout(g) {
+    background(g, P.sky);
+    g.fillStyle = P.moss;
+    g.fillRect(0, 275, 900, 225);
+    for (let x = 20; x < 900; x += 105) {
+      g.beginPath();
+      g.arc(x, 275, 85, 0, Math.PI * 2);
+      g.fill();
+    }
+    S.cutsceneArt.drawHeroBackSilhouette(g, { x: 270, y: 445, scale: 1.15, mode: 'hood-shadow', showWeapon: false });
+    biscuitTin(g, 650, 365, 0.85, true);
+  }
+
   // ART: blockout - live panel 3, spring dew webs in the hedge
   function drawLivePanel3Blockout(g) {
     background(g, P.dawn);
@@ -354,11 +377,18 @@
     panel('Webs in the hedge. None in the house.', false, S.endingArt?.live3 || drawLivePanel3Blockout),
     panel('They only wanted somewhere warm. So did I.', true, S.endingArt?.live4 || drawLivePanel4Blockout),
   ];
+  const liveHoodedPanels = [
+    panel('Three, asleep. A biscuit tin.', false, S.endingArt?.live1Hooded || drawLivePanel1HoodedBlockout),
+    panel('Somewhere warm. Outside.', false, S.endingArt?.live2Hooded || drawLivePanel2HoodedBlockout),
+    panel('Webs in the hedge. None in the house.', false, S.endingArt?.live3 || drawLivePanel3Blockout),
+    panel('They only wanted somewhere warm. So did I.', true, S.endingArt?.live4 || drawLivePanel4Blockout),
+  ];
 
   S.cutscenes.register({ id: 'ending-clean', title: 'The house is clean', kicker: 'Ending · The house is clean', panels: cleanPanels, ending: true, variant: 'A' });
   S.cutscenes.register({ id: 'ending-clean-b', title: 'The house is clean', kicker: 'Ending · After The Wall', panels: cleanBPanels, ending: true, memoryId: 'ending-clean', variant: 'B' });
   S.cutscenes.register({ id: 'ending-helper', title: 'The Helper remembers', kicker: 'Ending · The Helper remembers', panels: helperPanels, ending: true, whistlePanel: 2 });
-  S.cutscenes.register({ id: 'ending-live', title: 'Let them live', kicker: 'Epilogue · Let them live', panels: livePanels, ending: true });
+  S.cutscenes.register({ id: 'ending-live', title: 'Let them live', kicker: 'Epilogue · Let them live', panels: livePanels, ending: true, variant: 'open' });
+  S.cutscenes.register({ id: 'ending-live-hooded', title: 'Let them live', kicker: 'Epilogue · Let them live', panels: liveHoodedPanels, ending: true, memoryId: 'ending-live', variant: 'hooded' });
 
   function endingId(id) {
     const key = String(id || '').replace(/^ending-/, '');
@@ -413,7 +443,11 @@
         onDone = variant;
         variant = null;
       }
-      return S.cutscenes.play(endingId(id), onDone, variant);
+      const eid = endingId(id);
+      if (eid === 'ending-live' && variant == null) {
+        variant = S.progress.hasSeenEnding('ending-helper') ? 'open' : 'hooded';
+      }
+      return S.cutscenes.play(eid, onDone, variant);
     },
     showPanel: (id, n, variant) => S.cutscenes.showPanel(endingId(id), n, variant),
     countLore,

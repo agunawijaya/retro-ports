@@ -139,7 +139,9 @@
       });
       if (target) {
         target.kill(world, 'pot'); if (S.countsForQuota(target)) world.stats.kills++;
-        world.award(150, pot.x, pot.y, 'Pot luck!'); potBreak(pot, world); continue;
+        world.award(150, pot.x, pot.y, 'Pot luck!');
+        if (world.emit) world.emit('pot-kill', { critter: target }); // prompt 24: Pot Luck
+        potBreak(pot, world); continue;
       }
       const floor = world.floorAt(pot.x, pot.y + 10);
       if (floor !== null && pot.y + 12 >= floor) potBreak(pot, world);

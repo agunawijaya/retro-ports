@@ -329,7 +329,9 @@
     }
 
     // Laundry basket lair: lid lifts and hatchlings spill out
-    if (!isClean) {
+    // The basket stops once the quota is met, so the room can clear between spills.
+    const quotaMet = world.stats && world.rules && world.stats.kills >= world.rules.quota;
+    if (!isClean && !quotaMet) {
       live.basketTimer = (live.basketTimer ?? (18 + Math.random() * 8)) - dt;
       if (live.basketTimer <= 0) {
         live.basketTimer = 22 + Math.random() * 10;

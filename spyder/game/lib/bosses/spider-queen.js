@@ -594,6 +594,7 @@
       this.rig.x = this.x;
       this.rig.y = this.y;
       this.rig.plantAll();
+      if (world && world.emit) world.emit('queen-line-cut', {}); // prompt 24: Cut the Line
 
       if (world && world.burst) {
         world.burst.fibres(this.x, 300, 32);
@@ -799,12 +800,12 @@
         if (world) {
           const targetX = 400 + Math.random() * 1120;
           if (world.spawnEgg) {
-            world.spawnEgg({ x: targetX, y: GROUND, hatchAt: 4.0 });
+            world.spawnEgg(targetX, GROUND, 'falling', { hatchAt: 4.0 });
           } else if (world.spawn) {
             world.spawn('egg', { x: targetX, y: GROUND, hatchAt: 4.0 });
           }
           if (world.audio) world.audio.play('pop', 0.8);
-          if (world.burst) world.burst.gooBurst(this.x, this.y + 40, 8, P.oliveGoo);
+          if (world.burst) world.burst.goo(this.x, this.y + 40, 8);
         }
       }
     }

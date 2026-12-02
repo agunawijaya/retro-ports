@@ -166,6 +166,7 @@ async function run(label, blockStorage) {
   check('every CLEAN stamp is clear of the room name and score line', mapLayout.overlaps.length === 0, mapLayout.overlaps.join(', ') || 'none overlap');
   await page.screenshot({ path: join(outDir, `${tag}4-map-clean.jpg`), type: 'jpeg', quality: 85 });
 
+  const clearedBefore = await page.evaluate(() => Object.keys(window.__spyder.progress.data.cleared).length);
   await page.reload();
   await openQa(page, page.url());
   const resumeVisible = await page.evaluate(() => !document.querySelector('[data-action="continue"]').hidden);
@@ -175,8 +176,10 @@ async function run(label, blockStorage) {
     check('after reload: Continue is offered', resumeVisible);
     await page.keyboard.press('Enter');
     await settle(page, 900);
+    // The plan is rebuilt behind the fade; give it up to 5 s on a loaded machine.
+    await page.waitForFunction((n) => document.querySelectorAll('.room-label--cleared .stamp').length >= n, rooms.length, { timeout: 5000 }).catch(() => {});
     const kept = await page.evaluate(() => document.querySelectorAll('.room-label--cleared .stamp').length);
-    check('after reload: the stamps are still on the map', (await screen(page)) === 'map' && kept === rooms.length, `${kept}`);
+    check('after reload: the stamps are still on the map', (await screen(page)) === 'map' && kept === rooms.length, `stamps ${kept} of ${rooms.length}, screen ${await screen(page)}, cleared in save before reload ${clearedBefore}, after ${await page.evaluate(() => Object.keys(window.__spyder.progress.data.cleared).length)}`);
     await page.screenshot({ path: join(outDir, '5-map-after-reload.jpg'), type: 'jpeg', quality: 85 });
 
     // Back to the letter, and Settings round trip (saved and restored).
@@ -186,7 +189,7 @@ async function run(label, blockStorage) {
     await page.click('[data-action="settings"]');
     await settle(page);
     await page.click('#tab-visual');
-    await page.click('input[name="grain"][value="off"] + span');
+    await page.click('input[name="grain"][value="off"]');
     await page.keyboard.press('Escape');
     await settle(page);
     await page.reload();

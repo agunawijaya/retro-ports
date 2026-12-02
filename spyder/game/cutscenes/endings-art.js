@@ -5,7 +5,7 @@
  * Exports on `window.Spyder.endingArt`:
  *   clean1, clean2, clean3, clean4A, clean4B,
  *   helper1, helper2, helper3, helper4,
- *   live1, live2, live3, live4,
+ *   live1, live2, live1Hooded, live2Hooded, live3, live4,
  *   scrapbookPortrait, scrapbookDrawing,
  *   creditsBackdrop
  *
@@ -1362,9 +1362,66 @@
   // ── Character Helper: Thomas Ashworth (Chibi proportions matching S.Hero) ──
 
   /*
+   * Shared kneeling orange jumpsuit lower body (back leg tucked, front knee bent)
+   * matching S.Hero's local coordinate system (`hipY = -48`, ground `y = 0`),
+   * reused by both `live2` (open) and `live2Hooded`.
+   */
+  function drawKneelingLegs(g, {
+    lightDir = { x: -0.35, y: -0.92 },
+    rimColor = P.dawn,
+    seed = 8230,
+  }) {
+    softShadow(g, -6, 6, 54, 13, 0.34);
+    paintShape(g, roundedRectPoints(-48, -32, 42, 22, 10), {
+      color: P.jumpsuitShade,
+      lightDir,
+      light: 0.16,
+      shadow: 0.38,
+      strokes: 5,
+      innerShadow: 0,
+      rim: 0,
+      seed: seed + 3,
+    });
+    paintShape(g, roundedRectPoints(-56, -21, 21, 17, 6), {
+      color: GEAR_DARK,
+      lightDir,
+      light: 0.2,
+      shadow: 0.36,
+      strokes: 3,
+      seed: seed + 4,
+    });
+    paintShape(g, roundedRectPoints(-14, -46, 42, 23, 10), {
+      color: P.jumpsuit,
+      lightDir,
+      light: 0.22,
+      shadow: 0.32,
+      strokes: 5,
+      rim: 0.24,
+      rimColor,
+      seed: seed + 5,
+    });
+    paintShape(g, roundedRectPoints(11, -38, 19, 34, 8), {
+      color: P.jumpsuit,
+      lightDir,
+      light: 0.2,
+      shadow: 0.34,
+      strokes: 4,
+      seed: seed + 6,
+    });
+    paintShape(g, roundedRectPoints(9, -10, 25, 12, 5), {
+      color: GEAR_DARK,
+      lightDir,
+      light: 0.2,
+      shadow: 0.38,
+      strokes: 3,
+      seed: seed + 7,
+    });
+  }
+
+  /*
    * Paints Thomas Ashworth with his orange hood DOWN for the first time.
    * STRICT FACE RULE: Call ONLY in helper2, helper3, helper4, live1, live2,
-   * and scrapbookPortrait. NEVER call in clean1..clean4B or helper1!
+   * and scrapbookPortrait. NEVER call in clean1..clean4B, helper1, or hooded live panels!
    */
   function drawThomasChibi(g, {
     x = 450,
@@ -1410,51 +1467,7 @@
       g.fillRect(-17, -9, 16, 9);
       g.fillRect(2, -9, 17, 9);
     } else if (mode === 'kneel') {
-      softShadow(g, -6, 6, 54, 13, 0.34);
-      paintShape(g, roundedRectPoints(-48, -32, 42, 22, 10), {
-        color: P.jumpsuitShade,
-        lightDir,
-        light: 0.16,
-        shadow: 0.38,
-        strokes: 5,
-        innerShadow: 0,
-        rim: 0,
-        seed: seed + 3,
-      });
-      paintShape(g, roundedRectPoints(-56, -21, 21, 17, 6), {
-        color: GEAR_DARK,
-        lightDir,
-        light: 0.2,
-        shadow: 0.36,
-        strokes: 3,
-        seed: seed + 4,
-      });
-      paintShape(g, roundedRectPoints(-14, -46, 42, 23, 10), {
-        color: P.jumpsuit,
-        lightDir,
-        light: 0.22,
-        shadow: 0.32,
-        strokes: 5,
-        rim: 0.24,
-        rimColor,
-        seed: seed + 5,
-      });
-      paintShape(g, roundedRectPoints(11, -38, 19, 34, 8), {
-        color: P.jumpsuit,
-        lightDir,
-        light: 0.2,
-        shadow: 0.34,
-        strokes: 4,
-        seed: seed + 6,
-      });
-      paintShape(g, roundedRectPoints(9, -10, 25, 12, 5), {
-        color: GEAR_DARK,
-        lightDir,
-        light: 0.2,
-        shadow: 0.38,
-        strokes: 3,
-        seed: seed + 7,
-      });
+      drawKneelingLegs(g, { lightDir, rimColor, seed });
     }
 
     // ── Shoulders & Upper Arms flanking the torso (warm human chibi silhouette) ──
@@ -1912,6 +1925,7 @@
     color = P.jumpsuit,
     seed = 5500,
     rimColor = P.dawn,
+    gloved = false,
   }) {
     const drawSeg = (x0, y0, x1, y1, w, segSeed) => {
       const len = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -1936,7 +1950,7 @@
     drawSeg(sx, sy, ex, ey, width, seed);
     drawSeg(ex, ey, hx, hy, width * 0.92, seed + 10);
 
-    // Orange jumpsuit cuff & warm bare hand cradling gently.
+    // Orange jumpsuit cuff & bare hand (open) or charcoal work glove (hooded).
     const ang = Math.atan2(hy - ey, hx - ex);
     g.save();
     g.translate(hx, hy);
@@ -1951,16 +1965,54 @@
       rim: 0,
       seed: seed + 20,
     });
-    paintShape(g, ellipsePoints(10, 0, width * 0.44, width * 0.38, 16), {
-      color: P.skin,
-      lightDir: { x: 0, y: -1 },
-      light: 0.16,
-      shadow: 0.26,
-      strokes: 3,
-      innerShadow: 0,
-      rim: 0,
-      seed: seed + 22,
-    });
+    if (gloved) {
+      // Charcoal work glove matching S.Hero & drawCuffAndGlove: palm, thumb & curled fingers.
+      paintShape(g, roundedRectPoints(-2, -width * 0.45, width * 0.82, width * 0.9, width * 0.34), {
+        color: GEAR_DARK,
+        lightDir: { x: 0.2, y: -0.95 },
+        light: 0.24,
+        shadow: 0.38,
+        strokes: 4,
+        rim: 0.28,
+        rimColor,
+        seed: seed + 22,
+      });
+      // Thumb resting along upper side of the tin.
+      paintShape(g, roundedRectPoints(width * 0.24, -width * 0.56, width * 0.48, width * 0.28, width * 0.13), {
+        color: S.shadeHex(GEAR_DARK, 0.08),
+        lightDir: { x: 0.25, y: -0.95 },
+        light: 0.26,
+        shadow: 0.34,
+        strokes: 2,
+        innerShadow: 0,
+        rim: 0,
+        seed: seed + 24,
+      });
+      // Three gently curled gloved fingertips cradling the tin edge.
+      for (let i = 0; i < 3; i++) {
+        paintShape(g, roundedRectPoints(width * 0.54, -width * 0.32 + i * (width * 0.22), width * 0.38, width * 0.2, width * 0.09), {
+          color: S.shadeHex(GEAR_DARK, i === 0 ? 0.05 : -0.04),
+          lightDir: { x: 0.25, y: -0.95 },
+          light: 0.2,
+          shadow: 0.36,
+          strokes: 2,
+          innerShadow: 0,
+          rim: 0,
+          seed: seed + 26 + i,
+        });
+      }
+    } else {
+      paintShape(g, ellipsePoints(10, 0, width * 0.44, width * 0.38, 16), {
+        color: P.skin,
+        lightDir: { x: 0, y: -1 },
+        light: 0.16,
+        shadow: 0.26,
+        strokes: 3,
+        innerShadow: 0,
+        rim: 0,
+        seed: seed + 22,
+      });
+    }
     g.restore();
   }
 
@@ -3248,131 +3300,142 @@
   // ENDING 3: LET THEM LIVE (Spring morning green-gold · Thomas hood down)
   // ══════════════════════════════════════════════════════════════════════
 
-  // Panel 1: Thomas carries the dented tartan biscuit tin across the garden,
+  // Shared spring garden backdrop & animation for live1 and live1Hooded.
+  function paintLive1Backdrop(g, w, h) {
+    paintSpringSky(g, w, 198, 8101);
+    lightPool(g, 740, 128, 300, 180, P.dawn, 0.45);
+
+    // Sunlit brick house wall & glass greenhouse lean-to (continuity with greenhouse/clean.jpg!).
+    paintShape(g, rectPoints(0, 48, 168, 224), {
+      color: S.mixHex(P.rust, P.walnut, 0.35),
+      lightDir: { x: 0.6, y: -0.8 },
+      light: 0.2,
+      shadow: 0.34,
+      strokes: 8,
+      innerShadow: 0,
+      rim: 0,
+      seed: 8102,
+    });
+    // Subtle brick mortar courses on the east brick wall.
+    g.strokeStyle = S.rgba(P.umber, 0.32);
+    g.lineWidth = 1.2;
+    for (let by = 64; by < 260; by += 18) {
+      g.beginPath();
+      g.moveTo(0, by);
+      g.lineTo(166, by);
+      g.stroke();
+    }
+    // Glass lean-to greenhouse with mullions and soft green vines + sunflower inside!
+    paintShape(g, [[164, 58], [362, 106], [362, 260], [164, 260]], {
+      color: S.mixHex(P.sky, P.bone, 0.46),
+      lightDir: { x: 0.4, y: -0.9 },
+      light: 0.22,
+      shadow: 0.2,
+      strokes: 6,
+      innerShadow: 0,
+      rim: 0,
+      seed: 8103,
+    });
+    // Soft greenhouse foliage & golden sunflower peeking through the glass!
+    g.save();
+    g.beginPath();
+    g.moveTo(164, 58);
+    g.lineTo(362, 106);
+    g.lineTo(362, 260);
+    g.lineTo(164, 260);
+    g.closePath();
+    g.clip();
+    drawFoliageCluster(g, { cx: 224, cy: 232, rx: 58, ry: 44, color: S.mixHex(P.moss, P.sky, 0.35), seed: 8104 });
+    g.fillStyle = S.rgba(P.amber, 0.65);
+    g.beginPath();
+    g.arc(224, 174, 15, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = S.rgba(P.walnut, 0.55);
+    g.beginPath();
+    g.arc(224, 174, 6.5, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    g.strokeStyle = S.rgba(P.bone, 0.78);
+    g.lineWidth = 3;
+    wobblyStroke(g, [[164, 58], [362, 106], [362, 260]], S.rgba(P.bone, 0.8), 3.4, 8105, 0.5);
+    for (const gx of [212, 262, 312]) {
+      g.beginPath();
+      g.moveTo(gx, 70 + (gx - 164) * 0.24);
+      g.lineTo(gx, 260);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(164, 158);
+    g.lineTo(362, 174);
+    g.stroke();
+
+    // Organic sunlit spring garden hedges along the far yard edge.
+    for (const [hx, hy, rx, ry] of [
+      [508, 224, 134, 72],
+      [710, 206, 154, 80],
+      [854, 232, 118, 70],
+    ]) {
+      drawFoliageCluster(g, {
+        cx: hx,
+        cy: hy,
+        rx,
+        ry,
+        color: S.mixHex(P.moss, P.dawn, 0.14),
+        lightDir: { x: 0.35, y: -0.92 },
+        rimColor: P.dawn,
+        seed: 8106 + hx,
+      });
+    }
+
+    // Bright mossy spring garden lawn.
+    paintShape(g, rectPoints(0, 248, w, h - 248), {
+      color: S.mixHex(P.moss, P.oak, 0.2),
+      lightDir: { x: 0.3, y: -0.95 },
+      light: 0.28,
+      shadow: 0.32,
+      strokes: 10,
+      innerShadow: 0,
+      rim: 0,
+      seed: 8110,
+    });
+    // Sunlit flagstone stepping stones leading down the yard.
+    for (const [sx, sy, sw] of [[600, 326, 66], [704, 352, 76], [808, 384, 86]]) {
+      paintShape(g, ellipsePoints(sx, sy, sw * 0.5, 13, 14), {
+        color: S.mixHex(P.linen, P.taupe, 0.4),
+        lightDir: { x: 0.3, y: -0.95 },
+        light: 0.2,
+        shadow: 0.28,
+        strokes: 4,
+        innerShadow: 0,
+        rim: 0,
+        seed: 8112 + sx,
+      });
+    }
+    const flRng = S.createRng(8115);
+    for (let i = 0; i < 18; i++) {
+      const fx = flRng.range(520, 860);
+      const fy = flRng.range(268, 395);
+      g.fillStyle = i % 3 === 0 ? P.dawn : P.bone;
+      g.beginPath();
+      g.arc(fx, fy, flRng.range(2.6, 4.4), 0, Math.PI * 2);
+      g.fill();
+    }
+
+    S.light.beam(g, [[580, 0], [w, 0], [720, h], [310, h]], P.dawn, 0.22);
+  }
+
+  function animateLive1(g, t) {
+    const pulse = 0.82 + 0.18 * Math.sin(t * 2.1);
+    S.light.glow(g, 472, 260, 134, P.dawn, 0.34 * pulse);
+    drawMotes(g, t, 18, { x: 240, y: 40, w: 600, h: 330 }, P.dawn, 8199);
+  }
+
+  // Panel 1 (open): Thomas carries the dented tartan biscuit tin across the garden,
   // three ribboned sacs inside (lid open a crack).
   const live1 = makeCachedPanel({
     paintOnce(g, { w, h }) {
-      paintSpringSky(g, w, 198, 8101);
-      lightPool(g, 740, 128, 300, 180, P.dawn, 0.45);
-
-      // Sunlit brick house wall & glass greenhouse lean-to (continuity with greenhouse/clean.jpg!).
-      paintShape(g, rectPoints(0, 48, 168, 224), {
-        color: S.mixHex(P.rust, P.walnut, 0.35),
-        lightDir: { x: 0.6, y: -0.8 },
-        light: 0.2,
-        shadow: 0.34,
-        strokes: 8,
-        innerShadow: 0,
-        rim: 0,
-        seed: 8102,
-      });
-      // Subtle brick mortar courses on the east brick wall.
-      g.strokeStyle = S.rgba(P.umber, 0.32);
-      g.lineWidth = 1.2;
-      for (let by = 64; by < 260; by += 18) {
-        g.beginPath();
-        g.moveTo(0, by);
-        g.lineTo(166, by);
-        g.stroke();
-      }
-      // Glass lean-to greenhouse with mullions and soft green vines + sunflower inside!
-      paintShape(g, [[164, 58], [362, 106], [362, 260], [164, 260]], {
-        color: S.mixHex(P.sky, P.bone, 0.46),
-        lightDir: { x: 0.4, y: -0.9 },
-        light: 0.22,
-        shadow: 0.2,
-        strokes: 6,
-        innerShadow: 0,
-        rim: 0,
-        seed: 8103,
-      });
-      // Soft greenhouse foliage & golden sunflower peeking through the glass!
-      g.save();
-      g.beginPath();
-      g.moveTo(164, 58);
-      g.lineTo(362, 106);
-      g.lineTo(362, 260);
-      g.lineTo(164, 260);
-      g.closePath();
-      g.clip();
-      drawFoliageCluster(g, { cx: 224, cy: 232, rx: 58, ry: 44, color: S.mixHex(P.moss, P.sky, 0.35), seed: 8104 });
-      g.fillStyle = S.rgba(P.amber, 0.65);
-      g.beginPath();
-      g.arc(224, 174, 15, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = S.rgba(P.walnut, 0.55);
-      g.beginPath();
-      g.arc(224, 174, 6.5, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-
-      g.strokeStyle = S.rgba(P.bone, 0.78);
-      g.lineWidth = 3;
-      wobblyStroke(g, [[164, 58], [362, 106], [362, 260]], S.rgba(P.bone, 0.8), 3.4, 8105, 0.5);
-      for (const gx of [212, 262, 312]) {
-        g.beginPath();
-        g.moveTo(gx, 70 + (gx - 164) * 0.24);
-        g.lineTo(gx, 260);
-        g.stroke();
-      }
-      g.beginPath();
-      g.moveTo(164, 158);
-      g.lineTo(362, 174);
-      g.stroke();
-
-      // Organic sunlit spring garden hedges along the far yard edge.
-      for (const [hx, hy, rx, ry] of [
-        [508, 224, 134, 72],
-        [710, 206, 154, 80],
-        [854, 232, 118, 70],
-      ]) {
-        drawFoliageCluster(g, {
-          cx: hx,
-          cy: hy,
-          rx,
-          ry,
-          color: S.mixHex(P.moss, P.dawn, 0.14),
-          lightDir: { x: 0.35, y: -0.92 },
-          rimColor: P.dawn,
-          seed: 8106 + hx,
-        });
-      }
-
-      // Bright mossy spring garden lawn.
-      paintShape(g, rectPoints(0, 248, w, h - 248), {
-        color: S.mixHex(P.moss, P.oak, 0.2),
-        lightDir: { x: 0.3, y: -0.95 },
-        light: 0.28,
-        shadow: 0.32,
-        strokes: 10,
-        innerShadow: 0,
-        rim: 0,
-        seed: 8110,
-      });
-      // Sunlit flagstone stepping stones leading down the yard.
-      for (const [sx, sy, sw] of [[600, 326, 66], [704, 352, 76], [808, 384, 86]]) {
-        paintShape(g, ellipsePoints(sx, sy, sw * 0.5, 13, 14), {
-          color: S.mixHex(P.linen, P.taupe, 0.4),
-          lightDir: { x: 0.3, y: -0.95 },
-          light: 0.2,
-          shadow: 0.28,
-          strokes: 4,
-          innerShadow: 0,
-          rim: 0,
-          seed: 8112 + sx,
-        });
-      }
-      const flRng = S.createRng(8115);
-      for (let i = 0; i < 18; i++) {
-        const fx = flRng.range(520, 860);
-        const fy = flRng.range(268, 395);
-        g.fillStyle = i % 3 === 0 ? P.dawn : P.bone;
-        g.beginPath();
-        g.arc(fx, fy, flRng.range(2.6, 4.4), 0, Math.PI * 2);
-        g.fill();
-      }
-
-      S.light.beam(g, [[580, 0], [w, 0], [720, h], [310, h]], P.dawn, 0.22);
+      paintLive1Backdrop(g, w, h);
 
       // THOMAS carrying the biscuit tin gently across the garden (hood DOWN, warm fond smile!).
       drawThomasChibi(g, {
@@ -3427,90 +3490,245 @@
         seed: 8128,
       });
     },
+    animate: animateLive1,
+  });
+
+  // Panel 1 (hooded): Same spring garden & open tartan biscuit tin with three ribboned sacs,
+  // but the hero's hood is UP with face lost in hood shadow (before The Helper reveal).
+  const live1Hooded = makeCachedPanel({
+    paintOnce(g, { w, h }) {
+      paintLive1Backdrop(g, w, h);
+
+      // Far arm emerging behind the torso & tin, gloved hand steadying the far side.
+      drawBentThomasArm(g, {
+        sx: 326,
+        sy: 344,
+        ex: 408,
+        ey: 358,
+        hx: 498,
+        hy: 336,
+        width: 28,
+        color: P.jumpsuitShade,
+        seed: 8124,
+        gloved: true,
+      });
+
+      // Lower jumpsuit bust continuation extending smoothly behind the caption bar (matching live1's bust framing).
+      paintShape(g, roundedRectPoints(242, 412, 88, 96, 16), {
+        color: P.jumpsuit,
+        lightDir: { x: 0.5, y: -0.85 },
+        light: 0.22,
+        shadow: 0.36,
+        strokes: 6,
+        innerShadow: 0,
+        rim: 0,
+        seed: 8122,
+      });
+      g.strokeStyle = S.rgba(P.soot, 0.35);
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(295, 424);
+      g.lineTo(297, 500);
+      g.stroke();
+
+      // Hooded hero in Prompt 18's `hood-shadow` mode: hood up, goggles & headlamp on brow,
+      // backpack canister behind, head tilted gently down so the face stays in hood shadow.
+      // Clipped at the torso hem so standing legs do not leave a dark gap beside the caption bar.
+      if (S.cutsceneArt && S.cutsceneArt.drawHeroBackSilhouette) {
+        g.save();
+        g.translate(286, 522);
+        g.scale(1.86, 1.86);
+        g.beginPath();
+        g.moveTo(-80, -240);
+        g.lineTo(80, -240);
+        g.lineTo(80, -42);
+        g.lineTo(24, -42);
+        g.quadraticCurveTo(0, -34, -24, -42);
+        g.lineTo(-80, -42);
+        g.closePath();
+        g.clip();
+        S.cutsceneArt.drawHeroBackSilhouette(g, {
+          x: 0,
+          y: 0,
+          scale: 1,
+          facing: 1,
+          headTilt: 0.24,
+          mode: 'hood-shadow',
+          showWeapon: false,
+          shadow: false,
+          rimColor: P.dawn,
+        });
+        g.restore();
+      }
+
+      // FOCAL POINT: Same dented tartan biscuit tin & three sleeping ribboned egg sacs,
+      // cleared neatly from the hood rim so the tilted lid and sacs read unmistakably.
+      drawTartanBiscuitTin(g, {
+        x: 496,
+        y: 300,
+        w: 242,
+        h: 126,
+        lidCrack: 0.64,
+        showSacs: true,
+        seed: 8130,
+      });
+
+      // Rounded jumpsuit shoulder cap blending the near sleeve smoothly into the torso.
+      paintShape(g, ellipsePoints(266, 354, 22, 24, 16), {
+        color: P.jumpsuit,
+        lightDir: { x: 0.3, y: -0.9 },
+        light: 0.22,
+        shadow: 0.34,
+        strokes: 4,
+        innerShadow: 0,
+        rim: 0,
+        seed: 8127,
+      });
+
+      // Near bent arm & charcoal work glove cradling the underside of the biscuit tin.
+      drawBentThomasArm(g, {
+        sx: 266,
+        sy: 352,
+        ex: 322,
+        ey: 386,
+        hx: 430,
+        hy: 358,
+        width: 32,
+        color: P.jumpsuit,
+        seed: 8128,
+        gloved: true,
+      });
+    },
     animate(g, t) {
       const pulse = 0.82 + 0.18 * Math.sin(t * 2.1);
-      S.light.glow(g, 472, 260, 134, P.dawn, 0.34 * pulse);
+      S.light.glow(g, 498, 258, 134, P.dawn, 0.34 * pulse);
       drawMotes(g, t, 18, { x: 240, y: 40, w: 600, h: 330 }, P.dawn, 8199);
     },
   });
 
-  // Panel 2: Thomas kneels right beside the hedge and gently sets the biscuit tin inside.
-  const live2 = makeCachedPanel({
-    paintOnce(g, { w, h }) {
-      paintSpringSky(g, w, 146, 8201);
+  // Shared garden hedge backdrop, foreground foliage & animation for live2 and live2Hooded.
+  function paintLive2Backdrop(g, w, h) {
+    paintSpringSky(g, w, 146, 8201);
 
-      // Aged wooden garden fence at the end of the yard (reaches cleanly down to the grass line).
-      paintShape(g, rectPoints(0, 82, w, 266), {
-        color: S.mixHex(P.oak, P.taupe, 0.45),
-        lightDir: { x: -0.3, y: -0.95 },
-        light: 0.22,
-        shadow: 0.34,
-        strokes: 9,
-        innerShadow: 0,
-        rim: 0,
-        seed: 8202,
+    // Aged wooden garden fence at the end of the yard (reaches cleanly down to the grass line).
+    paintShape(g, rectPoints(0, 82, w, 266), {
+      color: S.mixHex(P.oak, P.taupe, 0.45),
+      lightDir: { x: -0.3, y: -0.95 },
+      light: 0.22,
+      shadow: 0.34,
+      strokes: 9,
+      innerShadow: 0,
+      rim: 0,
+      seed: 8202,
+    });
+    for (let fx = 28; fx < w; fx += 58) {
+      wobblyStroke(g, [[fx, 82], [fx, 342]], S.rgba(P.walnut, 0.34), 2, 8203 + fx, 0.5);
+    }
+
+    // Lush organic spring garden hedge arching over right & left background.
+    for (const [hx, hy, rx, ry, col] of [
+      [776, 136, 178, 128, S.shadeHex(P.moss, -0.2)],
+      [626, 152, 152, 110, S.shadeHex(P.moss, -0.1)],
+      [482, 186, 118, 86, P.moss],
+      [124, 198, 146, 84, S.shadeHex(P.moss, -0.14)],
+      [812, 268, 152, 112, S.shadeHex(P.moss, -0.24)],
+    ]) {
+      drawFoliageCluster(g, {
+        cx: hx,
+        cy: hy,
+        rx,
+        ry,
+        color: col,
+        lightDir: { x: -0.4, y: -0.9 },
+        rimColor: P.dawn,
+        seed: 8210 + hx + hy,
       });
-      for (let fx = 28; fx < w; fx += 58) {
-        wobblyStroke(g, [[fx, 82], [fx, 342]], S.rgba(P.walnut, 0.34), 2, 8203 + fx, 0.5);
-      }
+    }
 
-      // Lush organic spring garden hedge arching over right & left background.
-      for (const [hx, hy, rx, ry, col] of [
-        [776, 136, 178, 128, S.shadeHex(P.moss, -0.2)],
-        [626, 152, 152, 110, S.shadeHex(P.moss, -0.1)],
-        [482, 186, 118, 86, P.moss],
-        [124, 198, 146, 84, S.shadeHex(P.moss, -0.14)],
-        [812, 268, 152, 112, S.shadeHex(P.moss, -0.24)],
-      ]) {
-        drawFoliageCluster(g, {
-          cx: hx,
-          cy: hy,
-          rx,
-          ry,
-          color: col,
-          lightDir: { x: -0.4, y: -0.9 },
-          rimColor: P.dawn,
-          seed: 8210 + hx + hy,
+    // Cozy sheltered leafy hollow inside the hedge base on the right.
+    drawFoliageCluster(g, {
+      cx: 600,
+      cy: 304,
+      rx: 138,
+      ry: 82,
+      color: S.shadeHex(P.umber, -0.28),
+      lightDir: { x: -0.4, y: -0.9 },
+      rimColor: P.moss,
+      seed: 8218,
+    });
+    lightPool(g, 578, 306, 142, 82, P.dawn, 0.28);
+
+    // Sunlit mossy spring grass foreground.
+    paintShape(g, rectPoints(0, 336, w, h - 336), {
+      color: S.mixHex(P.moss, P.oak, 0.2),
+      lightDir: { x: -0.3, y: -0.95 },
+      light: 0.28,
+      shadow: 0.34,
+      strokes: 10,
+      innerShadow: 0,
+      rim: 0,
+      seed: 8220,
+    });
+    // Mossy cushion beneath the tin.
+    drawFoliageCluster(g, {
+      cx: 562,
+      cy: 364,
+      rx: 132,
+      ry: 34,
+      color: S.mixHex(P.moss, P.dawn, 0.2),
+      lightDir: { x: -0.3, y: -0.95 },
+      rimColor: P.dawn,
+      seed: 8222,
+    });
+
+    S.light.beam(g, [[120, 0], [360, 0], [660, h], [350, h]], P.dawn, 0.2);
+  }
+
+  function paintLive2Foreground(g) {
+    // Foreground fern fronds, curved leaves & spring blossoms framing the cozy hollow.
+    const sprRng = S.createRng(8250);
+    for (const [lx, ly, ang] of [
+      [692, 344, -0.45],
+      [724, 314, -0.65],
+      [682, 212, 0.5],
+      [496, 224, 0.35],
+      [456, 366, -0.25],
+    ]) {
+      for (let k = 0; k < 3; k++) {
+        drawCurvedLeaf(g, {
+          x: lx + Math.cos(ang) * k * 14,
+          y: ly + Math.sin(ang) * k * 14,
+          len: 28,
+          wid: 11,
+          angle: ang + (k % 2 === 0 ? -0.45 : 0.45),
+          color: S.mixHex(P.moss, P.dawn, 0.24),
         });
       }
+    }
+    for (let i = 0; i < 14; i++) {
+      const bx = sprRng.range(470, 820);
+      const by = sprRng.range(160, 360);
+      g.fillStyle = P.bone;
+      g.beginPath();
+      g.arc(bx, by, sprRng.range(3.2, 5.2), 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = P.amber;
+      g.beginPath();
+      g.arc(bx, by, 1.8, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
 
-      // Cozy sheltered leafy hollow inside the hedge base on the right.
-      drawFoliageCluster(g, {
-        cx: 600,
-        cy: 304,
-        rx: 138,
-        ry: 82,
-        color: S.shadeHex(P.umber, -0.28),
-        lightDir: { x: -0.4, y: -0.9 },
-        rimColor: P.moss,
-        seed: 8218,
-      });
-      lightPool(g, 578, 306, 142, 82, P.dawn, 0.28);
+  function animateLive2(g, t) {
+    const pulse = 0.84 + 0.16 * Math.sin(t * 1.9);
+    S.light.glow(g, 558, 294, 128, P.dawn, 0.3 * pulse);
+    drawMotes(g, t, 18, { x: 180, y: 40, w: 620, h: 330 }, P.dawn, 8299);
+  }
 
-      // Sunlit mossy spring grass foreground.
-      paintShape(g, rectPoints(0, 336, w, h - 336), {
-        color: S.mixHex(P.moss, P.oak, 0.2),
-        lightDir: { x: -0.3, y: -0.95 },
-        light: 0.28,
-        shadow: 0.34,
-        strokes: 10,
-        innerShadow: 0,
-        rim: 0,
-        seed: 8220,
-      });
-      // Mossy cushion beneath the tin.
-      drawFoliageCluster(g, {
-        cx: 562,
-        cy: 364,
-        rx: 132,
-        ry: 34,
-        color: S.mixHex(P.moss, P.dawn, 0.2),
-        lightDir: { x: -0.3, y: -0.95 },
-        rimColor: P.dawn,
-        seed: 8222,
-      });
-
-      S.light.beam(g, [[120, 0], [360, 0], [660, h], [350, h]], P.dawn, 0.2);
+  // Panel 2 (open): Thomas kneels right beside the hedge and gently sets the biscuit tin inside.
+  const live2 = makeCachedPanel({
+    paintOnce(g, { w, h }) {
+      paintLive2Backdrop(g, w, h);
 
       // THOMAS kneeling CLOSE beside the hedge hollow (natural chibi proportions — NO stretchy arms!).
       drawThomasChibi(g, {
@@ -3564,44 +3782,124 @@
         seed: 8238,
       });
 
-      // Foreground fern fronds, curved leaves & spring blossoms framing the cozy hollow.
-      const sprRng = S.createRng(8250);
-      for (const [lx, ly, ang] of [
-        [692, 344, -0.45],
-        [724, 314, -0.65],
-        [682, 212, 0.5],
-        [496, 224, 0.35],
-        [456, 366, -0.25],
-      ]) {
-        for (let k = 0; k < 3; k++) {
-          drawCurvedLeaf(g, {
-            x: lx + Math.cos(ang) * k * 14,
-            y: ly + Math.sin(ang) * k * 14,
-            len: 28,
-            wid: 11,
-            angle: ang + (k % 2 === 0 ? -0.45 : 0.45),
-            color: S.mixHex(P.moss, P.dawn, 0.24),
-          });
-        }
-      }
-      for (let i = 0; i < 14; i++) {
-        const bx = sprRng.range(470, 820);
-        const by = sprRng.range(160, 360);
-        g.fillStyle = P.bone;
-        g.beginPath();
-        g.arc(bx, by, sprRng.range(3.2, 5.2), 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = P.amber;
-        g.beginPath();
-        g.arc(bx, by, 1.8, 0, Math.PI * 2);
-        g.fill();
-      }
+      paintLive2Foreground(g);
     },
-    animate(g, t) {
-      const pulse = 0.84 + 0.16 * Math.sin(t * 1.9);
-      S.light.glow(g, 558, 294, 128, P.dawn, 0.3 * pulse);
-      drawMotes(g, t, 18, { x: 180, y: 40, w: 620, h: 330 }, P.dawn, 8299);
+    animate: animateLive2,
+  });
+
+  // Panel 2 (hooded): Same hedge hollow & open tartan biscuit tin, but the kneeling hero
+  // keeps his hood UP with face lost in hood shadow (before The Helper reveal).
+  const live2Hooded = makeCachedPanel({
+    paintOnce(g, { w, h }) {
+      paintLive2Backdrop(g, w, h);
+
+      // Far bent gloved arm guiding the far side of the tin into the hedge hollow.
+      drawBentThomasArm(g, {
+        sx: 378,
+        sy: 272,
+        ex: 422,
+        ey: 304,
+        hx: 470,
+        hy: 306,
+        width: 22,
+        color: S.shadeHex(P.jumpsuitShade, -0.16),
+        seed: 8234,
+        gloved: true,
+      });
+
+      // Kneeling hero: reuse the kneeling legs with `drawHeroBackSilhouette` (`hood-shadow`)
+      // leaning gently forward toward the hedge hollow and clipped along the torso hem.
+      g.save();
+      g.translate(342, 396);
+      g.scale(1.54, 1.54);
+
+      drawKneelingLegs(g, {
+        lightDir: { x: -0.35, y: -0.92 },
+        rimColor: P.dawn,
+        seed: 8230,
+      });
+
+      // Soft hip bridge so the leaning torso joins the bent kneeling thigh seamlessly.
+      paintShape(g, ellipsePoints(0, -40, 23, 14, 16), {
+        color: P.jumpsuit,
+        lightDir: { x: -0.35, y: -0.92 },
+        light: 0.2,
+        shadow: 0.34,
+        strokes: 3,
+        innerShadow: 0,
+        rim: 0,
+        seed: 8231,
+      });
+
+      if (S.cutsceneArt && S.cutsceneArt.drawHeroBackSilhouette) {
+        g.save();
+        g.translate(0, -42);
+        g.rotate(0.08);
+        g.translate(0, 42);
+        g.beginPath();
+        g.moveTo(-80, -240);
+        g.lineTo(80, -240);
+        g.lineTo(80, -42);
+        g.lineTo(24, -42);
+        g.quadraticCurveTo(0, -34, -24, -42);
+        g.lineTo(-80, -42);
+        g.closePath();
+        g.clip();
+        S.cutsceneArt.drawHeroBackSilhouette(g, {
+          x: 0,
+          y: 0,
+          scale: 1,
+          facing: 1,
+          headTilt: 0.22,
+          mode: 'hood-shadow',
+          showWeapon: false,
+          shadow: false,
+          rimColor: P.dawn,
+        });
+        g.restore();
+      }
+      g.restore();
+
+      // FOCAL POINT: Same dented tartan biscuit tin & three sleeping ribboned egg sacs.
+      drawTartanBiscuitTin(g, {
+        x: 556,
+        y: 314,
+        w: 186,
+        h: 98,
+        lidCrack: 0.52,
+        showSacs: true,
+        seed: 8240,
+      });
+
+      // Rounded jumpsuit shoulder cap blending the near sleeve smoothly into the leaning torso.
+      paintShape(g, ellipsePoints(342, 280, 17, 19, 14), {
+        color: P.jumpsuit,
+        lightDir: { x: -0.35, y: -0.92 },
+        light: 0.22,
+        shadow: 0.34,
+        strokes: 3,
+        innerShadow: 0,
+        rim: 0,
+        seed: 8237,
+      });
+
+      // Near bent arm & charcoal work glove steadying the tin in the mossy hollow.
+      drawBentThomasArm(g, {
+        sx: 342,
+        sy: 280,
+        ex: 382,
+        ey: 328,
+        hx: 448,
+        hy: 330,
+        width: 24,
+        color: P.jumpsuit,
+        seed: 8238,
+        gloved: true,
+      });
+
+      paintLive2Foreground(g);
     },
+    animate: animateLive2,
   });
 
   // Exquisite dew-hung orb spider web catching spring morning light.
@@ -4182,6 +4480,8 @@
     helper4,
     live1,
     live2,
+    live1Hooded,
+    live2Hooded,
     live3,
     live4,
     scrapbookPortrait,

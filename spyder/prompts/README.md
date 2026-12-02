@@ -43,10 +43,10 @@ flowchart LR
 | 20 | `20-greenhouse.md` | After 19; **parallel** with 21 | Vertical camera in `room-runtime.js` (if missing), `sparedSacs` | Done, approved (Codex logic, Argon art) |
 | 21 | `21-the-wall.md` | After 19; **parallel** with 20 | `lib/bosses/old-grey.js`; `boss.js` hooks additive only | Done, approved (DeepSeek v4 Pro logic, Argon art) |
 | 22 | `22-endings.md` | **Alone**, after 20 and 21 | Endings, scrapbook last page, credits | Done, approved (Kimi + Flash logic, Neon art) |
-| 22-fix-1 | `22-endings-fix-1.md` | Parallel with 23 | Only `game/cutscenes/` | Queued |
-| 23 | `23-characters-free-play.md` | Parallel with 22-fix-1 | Yes: `characters.js`, `hero.js` looks, Free Play mode | Queued |
-| 24 | `24-progression-achievements.md` | After 23; **parallel** with 25 | Tokens, Workshop, Ledger, Daily Job, High Scores | Queued |
-| 25 | `25-settings-touch-access.md` | After 23; **parallel** with 24 | Settings, input (touch, gamepad), accessibility, title screen | Queued |
+| 22-fix-1 | `22-endings-fix-1.md` | Parallel with 23 | Only `game/cutscenes/` | Done, approved (DeepSeek logic, Neon art) |
+| 23 | `23-characters-free-play.md` | Parallel with 22-fix-1 | Yes: `characters.js`, `hero.js` looks, Free Play mode | Done, approved (DeepSeek logic, Neon art) |
+| 24 | `24-progression-achievements.md` | After 23; **parallel** with 25 | Tokens, Workshop, Ledger, Daily Job, High Scores | Done, approved (DeepSeek logic, Neon art) |
+| 25 | `25-settings-touch-access.md` | After 23; **parallel** with 24 | Settings, input (touch, gamepad), accessibility, title screen | Done, approved (Codex logic, Neon art) |
 | 26 | `26-final-qa.md` | **Alone**, after 24 and 25 | No features: play-through, saves, perf, memory, defects | Queued |
 
 ### Roadmap (architect's order)

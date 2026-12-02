@@ -802,6 +802,7 @@
           if (hero.hurt(10)) world.sfx('squish', 0.6);
           hero.feel('disgusted', 1);
           world.splat(this.x, this.y, 0.6);
+          if (world.emit) world.emit('egg-hit', { x: this.x, y: this.y }); // prompt 24: Egg Dodger
           this.alive = false;
           this.killed = true;
           this.done = true;

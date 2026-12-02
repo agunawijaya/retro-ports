@@ -2560,6 +2560,688 @@ try {
   await endingsPage.close();
 }
 
+// ── Prompt 22 fix 1: hooded "Let them live" & the full credits roll ────
+console.log('── prompt 22 fix 1: hooded live & credits roll ──');
+const fix1Page = await context.newPage();
+const fix1Errors = watchErrors(fix1Page, 'fix1');
+try {
+  await openQa(fix1Page, gameUrl('qa=1&room=living-room'));
+  const fix1Pause = (ms = 500) => fix1Page.waitForTimeout(ms);
+  const fix1Caption = () => fix1Page.evaluate(() => {
+    const e = window.__spyder.ending;
+    const caption = (document.querySelector('[data-cutscene] p') || document.querySelector('.cutscene p'))?.textContent || '';
+    return { ...e, caption };
+  });
+
+  // 1. QA panel freeze: hooded panels 1 and 2 resolve to the hooded variant.
+  await fix1Page.evaluate(() => window.__spyder.endingPanel('ending-live', 1, 'hooded'));
+  await fix1Pause(200);
+  const hooded1 = await fix1Caption();
+  check('endingPanel live hooded panel 1: hooded variant, "Three, asleep. A biscuit tin."', hooded1.id === 'ending-live' && hooded1.sceneId === 'ending-live-hooded' && hooded1.variant === 'hooded' && hooded1.panel === 1 && hooded1.frozen && hooded1.caption.includes('Three, asleep. A biscuit tin.'), JSON.stringify(hooded1));
+
+  await fix1Page.evaluate(() => window.__spyder.endingPanel('ending-live', 2, 'hooded'));
+  await fix1Pause(200);
+  const hooded2 = await fix1Caption();
+  check('endingPanel live hooded panel 2: hooded variant, "Somewhere warm. Outside."', hooded2.id === 'ending-live' && hooded2.sceneId === 'ending-live-hooded' && hooded2.variant === 'hooded' && hooded2.panel === 2 && hooded2.frozen && hooded2.caption.includes('Somewhere warm. Outside.'), JSON.stringify(hooded2));
+
+  await fix1Page.evaluate(() => window.__spyder.endingPanel('ending-live', 1, 'open'));
+  await fix1Pause(200);
+  const open1 = await fix1Caption();
+  check('endingPanel live open panel 1: open variant, "Three, asleep. A biscuit tin."', open1.id === 'ending-live' && open1.sceneId === 'ending-live' && open1.variant === 'open' && open1.panel === 1 && open1.frozen && open1.caption.includes('Three, asleep. A biscuit tin.'), JSON.stringify(open1));
+
+  // 2. Real path: playing Let them live chooses the variant from progress.
+  await fix1Page.evaluate(() => {
+    window.Spyder.cutscenes?.dismiss?.();
+    window.__spyder.progress.reset();
+  });
+  await fix1Pause(200);
+  await fix1Page.evaluate(() => { window.__spyder.playEnding('ending-live'); });
+  await fix1Pause(200);
+  const unseenLive = await fix1Page.evaluate(() => window.__spyder.ending);
+  check('play Let them live with Helper unseen: hooded variant plays', unseenLive && unseenLive.id === 'ending-live' && unseenLive.sceneId === 'ending-live-hooded' && unseenLive.variant === 'hooded', JSON.stringify(unseenLive));
+
+  await fix1Page.evaluate(() => {
+    window.Spyder.cutscenes?.dismiss?.();
+    window.__spyder.progress.markEndingSeen('ending-helper');
+  });
+  await fix1Pause(200);
+  await fix1Page.evaluate(() => { window.__spyder.playEnding('ending-live'); });
+  await fix1Pause(200);
+  const seenLive = await fix1Page.evaluate(() => window.__spyder.ending);
+  check('play Let them live with Helper seen: open variant plays', seenLive && seenLive.id === 'ending-live' && seenLive.sceneId === 'ending-live' && seenLive.variant === 'open', JSON.stringify(seenLive));
+
+  await fix1Page.evaluate(() => window.Spyder.cutscenes?.dismiss?.());
+  await fix1Pause(200);
+
+  // 3. Credits crew list: all seven names in the required order.
+  await fix1Page.evaluate(() => window.__spyder.creditsAt(10));
+  await fix1Pause(200);
+  const crewOrder = await fix1Page.evaluate(() => {
+    return [...document.querySelectorAll('.credits__crew li')].map((li) => li.textContent.trim());
+  });
+  check('credits crew lists all seven names in the required order', JSON.stringify(crewOrder) === JSON.stringify(['Claude Opus', 'Claude Sonnet', 'Claude Haiku', 'Gemini (Antigravity)', 'OpenAI Codex', 'DeepSeek (OpenCode)', 'Kimi (Moonshot AI)']), crewOrder.join(' | '));
+
+  // 4. Credits timing: "Directed by" and "Ardhivipala" fully on screen for
+  // at least 3 s before the dedication fades in (t = 56).
+  const measureDirector = (seconds) => fix1Page.evaluate((t) => {
+    window.__spyder.creditsAt(t);
+    const headings = [...document.querySelectorAll('.credits__heading')];
+    const dirHeading = headings.find((h) => h.textContent.trim() === 'Directed by');
+    const director = document.querySelector('.credits__director');
+    const dedication = document.querySelector('.credits__dedication');
+    const inView = (el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, inView: r.top >= -0.5 && r.bottom <= 1080.5 };
+    };
+    return {
+      heading: dirHeading ? inView(dirHeading) : null,
+      director: director ? inView(director) : null,
+      dedicationOpacity: dedication ? parseFloat(dedication.style.opacity || '0') : 0,
+    };
+  }, seconds);
+
+  const at52 = await measureDirector(52);
+  const at55 = await measureDirector(55);
+  const at58 = await measureDirector(58);
+  check('credits: "Directed by" and "Ardhivipala" fully on screen at t=52, before the dedication', at52.heading?.inView && at52.director?.inView && at52.dedicationOpacity === 0, JSON.stringify(at52));
+  check('credits: still fully on screen at t=55 (>= 3 s hold), dedication hidden', at55.heading?.inView && at55.director?.inView && at55.dedicationOpacity === 0, JSON.stringify(at55));
+  check('credits: dedication fades in after the hold (opacity > 0 by t=58)', at58.dedicationOpacity > 0, JSON.stringify(at58));
+} catch (err) {
+  check('prompt 22 fix 1 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (fix1 page)', fix1Errors.length === 0, fix1Errors.join(' | '));
+  await fix1Page.close();
+}
+
+// ── Prompt 23: Free Play & the four characters ────────────────────────
+console.log('── prompt 23: free play & characters ──');
+const freePlayPage = await context.newPage();
+const freePlayErrors = watchErrors(freePlayPage, 'free-play');
+try {
+  await openQa(freePlayPage, gameUrl('qa=1&room=living-room&cutscenes=off'));
+
+  // 1. The registry and its passive numbers.
+  const reg = await freePlayPage.evaluate(() => {
+    const S = window.Spyder;
+    const list = S.characters.list();
+    return {
+      ids: list.map((c) => c.id),
+      names: list.map((c) => c.name),
+      passives: Object.fromEntries(list.map((c) => [c.id, c.passive])),
+    };
+  });
+  check('characters: four registered in order', JSON.stringify(reg.ids) === JSON.stringify(['exterminator', 'kid', 'heir', 'hunter']), reg.ids.join(', '));
+  check('characters: the names are right', reg.names.join('|') === 'The Exterminator|The Curious Kid|The Heir|The Ghost Hunter', reg.names.join('|'));
+  check('characters: passives carry the spec numbers', reg.passives.exterminator.damage === 1.2 && reg.passives.exterminator.cooldown === 0.85 && reg.passives.kid.speed === 1.15 && reg.passives.kid.shimmer === true && reg.passives.heir.tokenBonus === 1.25 && reg.passives.heir.nerve === 25 && reg.passives.hunter.emf === true && reg.passives.hunter.emfRadius === 520, JSON.stringify(reg.passives));
+
+  // 2. Lock conditions (a fake progress object — no save written).
+  const locks = await freePlayPage.evaluate(() => {
+    const S = window.Spyder;
+    const mk = (over) => ({ isCleared: (id) => Boolean(over.cleared && over.cleared[id]), data: { seenEndings: over.seenEndings || [], lore: over.lore || {} } });
+    return {
+      fresh: !S.characters.isUnlocked('kid', mk({})) && !S.characters.isUnlocked('heir', mk({})) && !S.characters.isUnlocked('hunter', mk({})) && S.characters.isUnlocked('exterminator', mk({})),
+      kidAt6: S.characters.isUnlocked('kid', mk({ lore: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 } })) && !S.characters.isUnlocked('kid', mk({ lore: { a: 1, b: 1, c: 1, d: 1, e: 1 } })),
+      heirAfterEnding: S.characters.isUnlocked('heir', mk({ seenEndings: ['ending-clean'] })),
+      hunterAfterWall: S.characters.isUnlocked('hunter', mk({ cleared: { 'the-wall': true } })),
+    };
+  });
+  check('characters: lock conditions (kid at 6 lore, heir after an ending, hunter after The Wall)', locks.fresh && locks.kidAt6 && locks.heirAfterEnding && locks.hunterAfterWall, JSON.stringify(locks));
+
+  // 3. Free Play is hidden before the first ending, revealed by unlockAll.
+  await freePlayPage.evaluate(() => window.Spyder.progress.reset());
+  await freePlayPage.evaluate(() => window.__spyder.setup('title'));
+  const hiddenBefore = await freePlayPage.evaluate(() => window.Spyder.progress.data.seenEndings.length === 0 && document.querySelector('[data-action="free-play"]').hidden);
+  check('free play: the title button is hidden before any ending is seen', hiddenBefore);
+  await freePlayPage.evaluate(() => window.__spyder.unlockAll());
+  const revealed = await freePlayPage.evaluate(() => !document.querySelector('[data-action="free-play"]').hidden);
+  check('free play: unlockAll reveals the title button', revealed);
+
+  // 4. Settings tab: four cards, locked ones pencil with a condition, and the
+  //    one-line note when a non-Exterminator is chosen.
+  const settingsCast = await freePlayPage.evaluate(() => {
+    window.Spyder.progress.reset(); // all three locked again
+    return window.__spyder.progress.data.seenEndings.length === 0;
+  });
+  void settingsCast;
+  await freePlayPage.evaluate(() => window.__spyder.setup('settings'));
+  await pause(300);
+  const castLocked = await freePlayPage.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-cast]')];
+    return {
+      count: cards.length,
+      locked: cards.filter((c) => c.classList.contains('is-locked')).map((c) => c.dataset.cast),
+      kidCondition: document.querySelector('[data-cast="kid"] [data-cast-condition]').textContent,
+      hunterCondition: document.querySelector('[data-cast="hunter"] [data-cast-condition]').textContent,
+    };
+  });
+  check('settings: four character cards; kid/heir/hunter are locked in pencil with a condition', castLocked.count === 4 && JSON.stringify(castLocked.locked) === JSON.stringify(['kid', 'heir', 'hunter']) && castLocked.kidCondition === 'find 6 lore items' && castLocked.hunterCondition === 'clear The Wall', JSON.stringify(castLocked));
+
+  await freePlayPage.evaluate(() => window.__spyder.unlockAll());
+  await freePlayPage.evaluate(() => window.__spyder.setup('settings'));
+  await pause(300);
+  const castChosen = await freePlayPage.evaluate(() => {
+    const input = document.querySelector('[data-cast="kid"] input');
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return {
+      character: window.Spyder.progress.settings.character,
+      noteVisible: !document.querySelector('[data-character-note]').hidden,
+      locked: [...document.querySelectorAll('[data-cast].is-locked')].length,
+    };
+  });
+  check('settings: choosing the Kid sets the Free Play character and shows the story note', castChosen.character === 'kid' && castChosen.noteVisible && castChosen.locked === 0, JSON.stringify(castChosen));
+
+  // 5. Real path: a Free Play clear of a cleaned room, driven by dispatched
+  //    input, leaves story progress alone and records a per-character best.
+  const fpClear = await freePlayPage.evaluate(async () => {
+    const S = window.Spyder;
+    S.progress.reset();
+    // Unlock the Kid (6 lore) and the Heir (an ending) without touching the
+    // rooms, then mark the Kitchen already cleaned in story mode.
+    S.progress.data.seenEndings = ['ending-clean'];
+    S.progress.data.lore = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 };
+    S.progress.recordClear('kitchen', { score: 100, bestCombo: 1, untouched: false, time: 10 });
+    const clearedBefore = JSON.stringify(S.progress.data.cleared);
+    const coinsBefore = S.progress.data.coins;
+
+    const clearWithInput = async (characterId) => {
+      await window.__spyder.freePlay('kitchen', characterId);
+      window.__spyder.freeze();
+      const w = window.__spyder.liveWorld;
+      const canvas = document.getElementById('stage');
+      const key = (code, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }));
+      key('Space', true);
+      let frames = 0;
+      while (frames < 60 * 90) {
+        const hero = w.hero;
+        let target = null;
+        let bestD = Infinity;
+        for (const c of w.critters) {
+          if (!c.alive || c.isBoss) continue;
+          const cx = c.rig ? c.rig.x : c.x;
+          const cy = c.rig ? c.rig.y : c.y;
+          const d = Math.hypot(cx - hero.x, cy - hero.y);
+          if (d < bestD) { bestD = d; target = { cx, cy }; }
+        }
+        const quotaMet = w.stats.kills >= w.rules.quota;
+        // Keep walking (oscillate) so the hero never sits under a dropping egg.
+        const dir = Math.floor(frames / 90) % 2 === 0 ? 1 : -1;
+        if (target && !quotaMet) {
+          const dx = target.cx - hero.x;
+          const step = Math.abs(dx) < 60 ? dir : (dx > 0 ? 1 : -1);
+          key(step > 0 ? 'ArrowRight' : 'ArrowLeft', true);
+          key(step > 0 ? 'ArrowLeft' : 'ArrowRight', false);
+          canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: target.cx, clientY: target.cy, bubbles: true, cancelable: true }));
+        } else {
+          // Quota met: sweep webs by panning the aim across the room.
+          key(dir > 0 ? 'ArrowRight' : 'ArrowLeft', true);
+          key(dir > 0 ? 'ArrowLeft' : 'ArrowRight', false);
+          const cx = (frames * 9) % 1920;
+          const cy = 100 + ((frames * 13) % 840);
+          canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
+        }
+        window.__spyder.advance(1 / 60);
+        frames++;
+        if (w.state === 'makeover' || w.state === 'restored') break;
+      }
+      key('Space', false);
+      key('ArrowRight', false); key('ArrowLeft', false);
+      return { state: w.state, kills: w.stats.kills, quota: w.rules.quota, websTorn: w.websTorn };
+    };
+
+    const kidRun = await clearWithInput('kid');
+    const kidBest = S.progress.freePlayBest('kitchen', 'kid');
+    const heirRun = await clearWithInput('heir');
+    const heirBest = S.progress.freePlayBest('kitchen', 'heir');
+
+    return {
+      kidRun,
+      heirRun,
+      kidBest,
+      heirBest,
+      clearedAfter: JSON.stringify(S.progress.data.cleared),
+      clearedBefore,
+      coinsBefore,
+      coinsAfter: S.progress.data.coins,
+      distinctBests: Boolean(kidBest) && Boolean(heirBest) && kidBest !== heirBest,
+    };
+  });
+  check('free play: a real clear (dispatched input) reaches the makeover', fpClear.kidRun.state === 'restored' || fpClear.kidRun.state === 'makeover', JSON.stringify(fpClear.kidRun));
+  check('free play: story progress (cleared, coins) is untouched by the clear', fpClear.clearedAfter === fpClear.clearedBefore && fpClear.coinsAfter === fpClear.coinsBefore, `cleared ${fpClear.clearedAfter === fpClear.clearedBefore}, coins ${fpClear.coinsBefore}→${fpClear.coinsAfter}`);
+  check('free play: per-character bests are recorded separately', fpClear.distinctBests && fpClear.kidBest && fpClear.kidBest.best >= 0, JSON.stringify({ kid: fpClear.kidBest, heir: fpClear.heirBest }));
+
+  // 6. Story mode stays the Exterminator with no passive; Free Play applies it.
+  const storyVsFree = await freePlayPage.evaluate(async () => {
+    const S = window.Spyder;
+    await window.__spyder.enterRoom('living-room');
+    const storyHero = { character: window.__spyder.liveWorld.hero.character, passive: window.__spyder.liveWorld.hero.passive };
+    await window.__spyder.freePlay('living-room', 'exterminator');
+    window.__spyder.freeze();
+    const freeHero = { character: window.__spyder.liveWorld.hero.character, passive: window.__spyder.liveWorld.hero.passive };
+    return { storyHero, freeHero };
+  });
+  check('story mode: the hero is the Exterminator with no passive', storyVsFree.storyHero.character === 'exterminator' && storyVsFree.storyHero.passive === null, JSON.stringify(storyVsFree.storyHero));
+  check('free play: the Exterminator gets his Free Play passive', storyVsFree.freeHero.character === 'exterminator' && storyVsFree.freeHero.passive && storyVsFree.freeHero.passive.damage === 1.2, JSON.stringify(storyVsFree.freeHero));
+
+} catch (err) {
+  check('prompt 23 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (free-play page)', freePlayErrors.length === 0, freePlayErrors.join(' | '));
+  await freePlayPage.close();
+}
+
+console.log('── prompt 24: tokens, Workshop, Ledger & Daily Job ──');
+const p24Page = await context.newPage();
+const p24Errors = watchErrors(p24Page, 'prompt-24');
+try {
+  await openQa(p24Page, gameUrl('qa=1&room=living-room&cutscenes=off'));
+
+  // 1. The token formula, and the one-time save migration.
+  const tokenMath = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    const before = S.progress.tokens;
+    const earned = S.progress.earnTokens(1000, 5, true, { firstClear: true, freePlay: false });
+    const heir = S.progress.earnTokens(1000, 1, false, { firstClear: false, freePlay: true, character: 'heir' });
+    S.progress.data.tokens = before;
+    S.progress.save();
+    const migrated = S.progress.sanitise({ cleared: { 'living-room': { best: 1000, bestCombo: 5, untouched: true, time: 60 } } });
+    return { earned: earned.tokens, heir: heir.tokens, migrated: migrated.tokens };
+  });
+  check('tokens: floor(score/250) + untouched + best combo + first clear', tokenMath.earned === 39, String(tokenMath.earned));
+  check('tokens: the Heir free-play ×1.25 rounds', tokenMath.heir === 5, String(tokenMath.heir));
+  check('tokens: a save without tokens migrates from its recorded bests', tokenMath.migrated === 39, String(tokenMath.migrated));
+
+  // 2. The Ledger: 20 stamps, recorded once.
+  const stampBook = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    S.progress.reset();
+    const ids = S.ledger.list().map((s) => s.id);
+    const first = S.progress.stamp('first-blood');
+    const second = S.progress.stamp('first-blood');
+    return { count: ids.length, first, second, complete: ids.includes('first-blood') && ids.includes('completionist') && ids.includes('untouchable') };
+  });
+  check('ledger: 20 merit stamps in book order', stampBook.count === 20 && stampBook.complete, `count ${stampBook.count}`);
+  check('stamps: a stamp records once', stampBook.first === true && stampBook.second === false, `${stampBook.first}/${stampBook.second}`);
+
+  // 3. Workshop: buying upgrades, and resetting them refunds.
+  const workshop = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.data.tokens = 1000;
+    S.progress.save();
+    const lvl0 = S.progress.upgradeLevel('pump');
+    const bought = S.progress.buyUpgrade('pump');
+    const lvl1 = S.progress.upgradeLevel('pump');
+    const spent = S.progress.tokens;
+    const refund = S.progress.resetUpgrades();
+    return { lvl0, bought, lvl1, spent, refund, tokens: S.progress.tokens };
+  });
+  check('workshop: buying an upgrade spends 100 and raises its level', workshop.bought && workshop.lvl0 === 0 && workshop.lvl1 === 1 && workshop.spent === 900, JSON.stringify(workshop));
+  check('workshop: reset upgrades refunds the level price', workshop.refund === 100 && workshop.tokens === 1000, JSON.stringify(workshop));
+
+  // 3b. Outfits are kept (owned list), worn one at a time, migrated, and
+  // shown only in Free Play / Daily runs. Driven through Workshop clicks.
+  const outfitData = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.data.tokens = 1000;
+    S.progress.save();
+    const a = S.progress.buyOutfit('kid', 'rain-day', 150);
+    const b = S.progress.buyOutfit('kid', 'scout', 250);
+    const again = S.progress.buyOutfit('kid', 'scout', 250);
+    const spent = 1000 - S.progress.tokens;
+    const owned = S.progress.ownsOutfit('kid', 'rain-day') && S.progress.ownsOutfit('kid', 'scout');
+    const wornAfterBuy = S.progress.outfitOf('kid');
+    const wearOld = S.progress.wearOutfit('kid', 'rain-day');
+    const wornOld = S.progress.outfitOf('kid');
+    const wearUnowned = S.progress.wearOutfit('kid', 'garden');
+    const wearNull = S.progress.wearOutfit('kid', null);
+    const wornNull = S.progress.outfitOf('kid');
+    const migrated = S.progress.sanitise({ outfits: { kid: 'rain-day', heir: 7 } });
+    return { a, b, again, spent, owned, wornAfterBuy, wearOld, wornOld, wearUnowned, wearNull, wornNull, migKid: migrated.outfits.kid, migHeir: migrated.outfits.heir };
+  });
+  check('outfits: two bought for one character are both kept, each charged once', outfitData.a && outfitData.b && !outfitData.again && outfitData.owned && outfitData.spent === 400, JSON.stringify(outfitData));
+  check('outfits: buying wears it; wearing switches; only owned or null', outfitData.wornAfterBuy === 'scout' && outfitData.wearOld && outfitData.wornOld === 'rain-day' && !outfitData.wearUnowned && outfitData.wearNull && outfitData.wornNull === null, JSON.stringify(outfitData));
+  check('outfits: an old string save migrates; junk becomes empty', outfitData.migKid?.worn === 'rain-day' && outfitData.migKid?.owned?.[0] === 'rain-day' && outfitData.migHeir?.worn === null && outfitData.migHeir?.owned?.length === 0, JSON.stringify([outfitData.migKid, outfitData.migHeir]));
+
+  await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.data.tokens = 1000;
+    S.progress.save();
+    return window.__spyder.setup('workshop');
+  });
+  await pause(200);
+  const outfitClicks = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    const btn = (cid, oid) => document.querySelector(`[data-card="workshop"] [data-buy="outfit:${cid}:${oid}"]`);
+    const label = (cid, oid) => btn(cid, oid)?.querySelector('.workshop-item__price')?.textContent;
+    const out = {};
+    btn('kid', 'rain-day').click();
+    document.querySelector('[data-card="workshop"] [data-action="workshop-confirm"]').click();
+    btn('kid', 'scout').click();
+    document.querySelector('[data-card="workshop"] [data-action="workshop-confirm"]').click();
+    out.tokens = S.progress.tokens;
+    out.labelsAfterBuy = [label('kid', 'rain-day'), label('kid', 'scout')];
+    btn('kid', 'rain-day').click(); // owned: toggles wear, no confirm, no charge
+    out.worn1 = S.progress.outfitOf('kid');
+    out.labelsAfterWear = [label('kid', 'rain-day'), label('kid', 'scout')];
+    btn('kid', 'rain-day').click(); // again: back to the default
+    out.worn2 = S.progress.outfitOf('kid');
+    out.tokensEnd = S.progress.tokens;
+    btn('kid', 'scout').click();
+    out.worn3 = S.progress.outfitOf('kid');
+    return out;
+  });
+  check('workshop: outfits bought by click are both kept and charged once', outfitClicks.tokens === 600 && outfitClicks.tokensEnd === 600, JSON.stringify(outfitClicks));
+  check('workshop: owned outfit reads Wear / Wearing and a click toggles it', outfitClicks.labelsAfterBuy[0] === 'Wear' && outfitClicks.labelsAfterBuy[1] === 'Wearing' && outfitClicks.worn1 === 'rain-day' && outfitClicks.labelsAfterWear[0] === 'Wearing' && outfitClicks.worn2 === null && outfitClicks.worn3 === 'scout', JSON.stringify(outfitClicks));
+
+  const outfitRuns = await p24Page.evaluate(async () => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.data.seenEndings = ['ending-clean'];
+    S.progress.data.lore = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 };
+    S.progress.data.tokens = 1000;
+    S.progress.buyOutfit('kid', 'scout', 250);
+    await window.__spyder.freePlay('kitchen', 'kid');
+    const free = window.__spyder.liveWorld.hero.outfit;
+    await window.__spyder.daily('2026-12-03');
+    const daily = window.__spyder.liveWorld.hero.outfit;
+    await window.__spyder.enterRoom('kitchen');
+    const story = window.__spyder.liveWorld.hero.outfit;
+    return { free, daily, story };
+  });
+  check('outfits: Free Play and Daily runs wear it; story mode never does', outfitRuns.free === 'scout' && outfitRuns.daily === 'scout' && outfitRuns.story === null, JSON.stringify(outfitRuns));
+
+  // 4. The Daily Job: a stable seed, a job code, and a 14-day board.
+  const daily = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    const a = S.daily.forDate('2026-12-03');
+    const b = S.daily.forDate('2026-12-03');
+    const roomIds = S.rooms.HOUSE.map((h) => h.id);
+    const modIds = S.daily.MODIFIERS.map((m) => m.id);
+    S.progress.reset();
+    for (let i = 0; i < 16; i++) {
+      const d = `2026-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`;
+      S.progress.recordDaily({ date: d, roomId: 'kitchen', roomLabel: 'Kitchen', modifier: 'rush', score: 100 + i, character: 'kid' });
+    }
+    return { stable: a.roomId === b.roomId && a.modifier === b.modifier && a.code === b.code, roomValid: roomIds.includes(a.roomId), modValid: modIds.includes(a.modifier), code: a.code, history: S.progress.daily.history.length };
+  });
+  check('daily: the date seeds the same room and modifier', daily.stable && daily.roomValid && daily.modValid, JSON.stringify(daily));
+  check('daily: a short job code like KIT-HATCH-1203', /^[A-Z]{3}-[A-Z]{4}-\d{4}$/.test(daily.code), daily.code);
+  check('daily: history keeps every entry', daily.history === 16, String(daily.history));
+
+  await p24Page.evaluate(() => window.__spyder.setup('daily'));
+  await pause(300);
+  const boardRows = await p24Page.evaluate(() => document.querySelectorAll('[data-daily-board] .daily-board__row:not(.daily-board__row--head)').length);
+  check('daily board: shows the last 14 days', boardRows === 14, String(boardRows));
+
+  // 5. __spyder.daily stages a real Daily Job: upgrades off, modifier on.
+  const staged = await p24Page.evaluate(async () => {
+    await window.__spyder.unlockAll();
+    const r = await window.__spyder.daily('2026-12-03');
+    return r;
+  });
+  check('daily: staging sets the modifier and turns upgrades off', staged.modifier != null && staged.upgradesEnabled === false, JSON.stringify(staged));
+  const dailyLine = await p24Page.evaluate(() => {
+    const line = document.querySelector('[data-daily-line]');
+    return { hidden: line.hidden, text: `${line.querySelector('[data-daily-room]').textContent} · ${line.querySelector('[data-daily-modifier]').textContent}` };
+  });
+  check('daily: the work order shows the red "Daily Job — Room: Modifier" line', dailyLine.hidden === false && dailyLine.text.trim().length > 0, JSON.stringify(dailyLine));
+
+  // 6. An ending stamps its merit stamp (data-driven refresh).
+  const endingStamp = await p24Page.evaluate(() => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.markEndingSeen('ending-clean');
+    return S.progress.isStamped('house-clean');
+  });
+  check('ledger: an ending stamps "The House Is Clean"', endingStamp === true, String(endingStamp));
+
+  // 7. A real Free Play clear earns brass tokens (dispatched path, frozen).
+  const clearTokens = await p24Page.evaluate(async () => {
+    const S = window.Spyder;
+    S.progress.reset();
+    S.progress.data.seenEndings = ['ending-clean'];
+    S.progress.data.lore = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 };
+    await window.__spyder.freePlay('kitchen', 'kid');
+    const before = S.progress.tokens;
+    window.__spyder.clearRoom();
+    for (let i = 0; i < 30; i++) window.__spyder.advance(1 / 60);
+    return { before, after: S.progress.tokens, best: Boolean(S.progress.freePlayBest('kitchen', 'kid')) };
+  });
+  check('tokens: a real clear earns brass tokens', clearTokens.after > clearTokens.before && clearTokens.best, JSON.stringify(clearTokens));
+
+} catch (err) {
+  check('prompt 24 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (prompt-24 page)', p24Errors.length === 0, p24Errors.join(' | '));
+  await p24Page.close();
+}
+
+console.log('── prompt 25: settings, touch, access & title ──');
+const p25Page = await context.newPage();
+const p25Errors = watchErrors(p25Page, 'prompt-25');
+try {
+  await p25Page.emulateMedia({ reducedMotion: 'reduce' });
+  await openQa(p25Page, gameUrl('qa=1&room=living-room&cutscenes=off'));
+  const menuOrder = await p25Page.evaluate(() => [...document.querySelectorAll('[data-card="title"] [data-menu] button[data-action]')].map((b) => b.dataset.action));
+  const wanted = ['continue', 'new-game', 'free-play', 'daily', 'scrapbook', 'workshop', 'ledger', 'highscores', 'settings', 'howto', 'credits'];
+  check('title menu retains prompt-24 buttons in the prompt-25 order', JSON.stringify(menuOrder) === JSON.stringify(wanted), menuOrder.join(' → '));
+
+  await p25Page.click('[data-card="title"] [data-action="settings"]');
+  await p25Page.locator('[data-tab="difficulty"]').click();
+  await p25Page.locator('[data-custom-difficulty]').evaluate((el) => { el.value = '7'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const custom = await p25Page.evaluate(() => ({ settings: window.Spyder.progress.settings, selected: document.querySelector('input[name="difficulty"]:checked')?.value }));
+  check('settings: Custom difficulty saves level 7 and selects Custom', custom.settings.difficulty === 'custom' && custom.settings.customDifficulty === 7 && custom.selected === 'custom', `${custom.settings.difficulty}/${custom.settings.customDifficulty}/${custom.selected}`);
+
+  await p25Page.locator('[data-tab="sound"]').click();
+  for (const [name, value] of [['master', 60], ['music', 40], ['sfx', 75]]) {
+    await p25Page.locator(`[data-volume="${name}"]`).evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }, value);
+  }
+  await p25Page.locator('input[name="captions"]').check();
+  await p25Page.locator('[data-tab="visual"]').click();
+  for (const name of ['crt', 'reduceFlashing', 'highContrast']) await p25Page.locator(`input[name="${name}"][value="on"]`).check();
+  await p25Page.locator('[data-setting="glow"]').evaluate((el) => { el.value = '60'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p25Page.locator('[data-tab="controls"]').click();
+  await p25Page.locator('input[name="autoFire"]').check();
+  await p25Page.locator('input[name="aimAssist"][value="2"]').check();
+  await p25Page.locator('[data-rebind="fire"]').click();
+  await p25Page.keyboard.press('KeyF');
+  await p25Page.locator('[data-rebind="fire"]').click();
+  await p25Page.keyboard.press('KeyA');
+  const controls = await p25Page.evaluate(() => ({ settings: window.Spyder.progress.settings, note: document.querySelector('[data-rebind-note]').textContent }));
+  check('settings: volume, visual and control options save; remapping catches conflicts', controls.settings.volume.master === 0.6 && controls.settings.volume.music === 0.4 && controls.settings.volume.sfx === 0.75 && controls.settings.crt && controls.settings.glow === 0.6 && controls.settings.reduceFlashing && controls.settings.highContrast && controls.settings.captions && controls.settings.autoFire && controls.settings.aimAssist === 2 && controls.settings.keymap.fire[0] === 'KeyF' && /already assigned/.test(controls.note), JSON.stringify({ volume: controls.settings.volume, crt: controls.settings.crt, glow: controls.settings.glow, reduceFlashing: controls.settings.reduceFlashing, highContrast: controls.settings.highContrast, captions: controls.settings.captions, autoFire: controls.settings.autoFire, aimAssist: controls.settings.aimAssist, fire: controls.settings.keymap.fire, note: controls.note }));
+  await p25Page.locator('[data-reset-bindings]').click();
+  await p25Page.keyboard.press('Escape');
+  check('settings: reset restores default keys and Esc backs out', (await p25Page.evaluate(() => window.Spyder.progress.settings.keymap.fire.join(','))) === 'Space,KeyJ,KeyK' && (await p25Page.evaluate(() => window.__spyder.screen)) === 'title');
+
+  await p25Page.evaluate(async () => {
+    const S = window.Spyder;
+    S.progress.updateSettings({ gameSpeed: 100, autoFire: false, aimAssist: 1 });
+    await window.__spyder.setup('dirty');
+    const w = window.__spyder.liveWorld;
+    w.critters.splice(0, w.critters.length);
+    w.hero.x = 760;
+    w.spawn('crawler', { lair: { x: 1200, y: 570 }, emerged: true, seed: 2501 });
+    window.__touchKill = 0;
+    w.on('kill', () => { window.__touchKill++; });
+    window.__spyder.play();
+  });
+  const movement = await p25Page.evaluate(async () => {
+    window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 50, pointerType: 'touch', isPrimary: true }));
+    const pad = document.querySelector('[data-touch-control="move"]');
+    const r = pad.getBoundingClientRect();
+    const id = 51;
+    const event = (type, x, y) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: type === 'pointerup' ? 0 : 1 });
+    const w = window.__spyder.liveWorld;
+    const before = { x: w.hero.x, y: w.hero.y };
+    pad.dispatchEvent(event('pointerdown', r.left + r.width / 2, r.top + r.height / 2));
+    pad.dispatchEvent(event('pointermove', r.left + r.width * 0.78, r.top + r.height * 0.16));
+    await new Promise((resolve) => setTimeout(resolve, 320));
+    const after = { x: w.hero.x, y: w.hero.y };
+    pad.dispatchEvent(event('pointerup', r.left + r.width * 0.78, r.top + r.height * 0.16));
+    return { before, after, touch: document.documentElement.classList.contains('is-touch'), overlay: !document.querySelector('[data-touch-overlay]').hidden };
+  });
+  check('touch: first touch reveals brass controls and moves/jumps through the real input path', movement.touch && movement.overlay && movement.after.x > movement.before.x + 15 && movement.after.y < movement.before.y - 20, JSON.stringify(movement));
+
+  let touchKills = 0;
+  for (let shot = 0; shot < 8 && touchKills === 0; shot++) {
+    await p25Page.evaluate(() => {
+      const pad = document.querySelector('[data-touch-control="aim"]');
+      const r = pad.getBoundingClientRect();
+      const w = window.__spyder.liveWorld;
+      const target = w.critters.find((c) => c.alive)?.rig?.hitCenter();
+      if (!target) return;
+      const sh = w.hero.shoulder();
+      const nx = Math.max(-0.9, Math.min(0.9, (target.x - sh.x) / 520));
+      const ny = Math.max(-0.9, Math.min(0.9, (target.y - sh.y) / 430));
+      const x = r.left + r.width * (0.5 + nx * 0.5);
+      const y = r.top + r.height * (0.5 + ny * 0.5);
+      const init = { bubbles: true, cancelable: true, pointerId: 52, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 1 };
+      pad.dispatchEvent(new PointerEvent('pointerdown', init));
+      pad.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }));
+    });
+    await pause(240);
+    touchKills = await p25Page.evaluate(() => window.__touchKill);
+  }
+  check('touch: aim pad tap fires and clears a real spider', touchKills > 0, `kill events ${touchKills}`);
+
+  const caption = await p25Page.evaluate(() => {
+    const w = window.__spyder.liveWorld;
+    w.sfx('roar');
+    const slip = document.querySelector('[data-caption]');
+    return { text: slip.textContent, visible: !slip.hidden };
+  });
+  check('captions: an informative boss cue appears in the paper slip', caption.visible && caption.text === 'A boss changes phase.', caption.text);
+  check('reduced motion: title pan is disabled by the user preference', await p25Page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('[data-title-exterior]')).animationName === 'none'));
+} catch (err) {
+  check('prompt 25 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (prompt-25 page)', p25Errors.length === 0, p25Errors.join(' | '));
+  await p25Page.close();
+}
+
+console.log('── prompt 26 fix 1: bathroom clear, QA hooks, HUD dots, storage slip ──');
+const p26Page = await context.newPage();
+const p26Errors = watchErrors(p26Page, 'prompt-26');
+try {
+  await openQa(p26Page, gameUrl('qa=1&room=living-room&cutscenes=off'));
+
+  // D2: freePlay() and daily() must enter the room so it actually runs.
+  const fp = await p26Page.evaluate(() => window.__spyder.freePlay('living-room', 'kid'));
+  await p26Page.evaluate(() => window.__spyder.play());
+  const t0 = await p26Page.evaluate(() => window.__spyder.liveWorld.time);
+  let fpState = { time: t0, critters: 0 };
+  for (let i = 0; i < 40 && !(fpState.time > t0 + 0.2 && fpState.critters > 0); i++) {
+    await p26Page.waitForTimeout(250);
+    fpState = await p26Page.evaluate(() => ({ time: window.__spyder.liveWorld.time, critters: window.__spyder.liveWorld.critters.length }));
+  }
+  check('freePlay(): after play() the room clock advances and a spider spawns', fp === true && fpState.time > t0 + 0.2 && fpState.critters > 0, JSON.stringify({ fp, t0, ...fpState }));
+  const screenFp = await p26Page.evaluate(() => window.__spyder.screen);
+  check('freePlay(): no screen is left over the room', !screenFp || screenFp === null, String(screenFp));
+
+  const dj = await p26Page.evaluate(async () => {
+    const job = await window.__spyder.daily('2026-12-01');
+    window.__spyder.play();
+    return { ok: Boolean(job), t: window.__spyder.liveWorld.time };
+  });
+  await p26Page.waitForTimeout(1500);
+  const dj2 = await p26Page.evaluate(() => window.__spyder.liveWorld.time);
+  check('daily(): after play() the room clock advances', dj.ok && dj2 > dj.t + 0.2, JSON.stringify({ before: dj.t, after: dj2 }));
+
+  // D1: the Upstairs Bathroom basket stops once the quota is met, and the room clears.
+  await p26Page.evaluate(() => window.__spyder.freePlay('upstairs-bathroom', 'exterminator'));
+  await p26Page.evaluate(() => window.__spyder.play());
+  const basket = await p26Page.evaluate(async () => {
+    const sp = window.__spyder;
+    const w = sp.liveWorld;
+    const baseline = w.critters.length;
+    // Before the quota: the basket spills when its timer runs out.
+    w.live.basketTimer = 0.01;
+    sp.advance(0.5);
+    const spilledBefore = w.critters.filter((c) => c.alive && c.kind === 'hatchling').length;
+    // Meet the quota and kill what is alive.
+    for (const c of w.critters) if (c.alive) c.kill(w, 'shot');
+    w.stats.kills = w.rules.quota;
+    w.live.basketTimer = 0.01;
+    sp.advance(0.5);
+    const spilledAfter = w.critters.filter((c) => c.alive).length;
+    sp.advance(40); // longer than a full basket interval
+    const aliveLater = w.critters.filter((c) => c.alive).length;
+    // Tear the silk the way play does; with the quota met and nothing alive the room must clear.
+    for (const web of w.webs) for (const seg of web.segments) seg.alive = false;
+    sp.advance(6);
+    return { baseline, spilledBefore, spilledAfter, aliveLater, state: sp.state };
+  });
+  check('bathroom: the basket still spills before the quota', basket.spilledBefore > 0, JSON.stringify(basket));
+  check('bathroom: no basket spill after the quota is met', basket.spilledAfter === 0 && basket.aliveLater === 0, JSON.stringify(basket));
+  check('bathroom: the room reaches the makeover once the quota is met', ['makeover', 'restored'].includes(basket.state), JSON.stringify(basket));
+
+  // D3: an empty pressure dot is a hollow ring, a charged dot is filled.
+  await p26Page.addStyleTag({ content: '.tag__dots i { transition: none !important; }' });
+  const dots = await p26Page.evaluate(() => {
+    const hud = document.querySelector('.tag__dots');
+    const dotEls = [...hud.querySelectorAll('i')];
+    const sty = (el) => { const c = getComputedStyle(el); return { bg: c.backgroundColor, bw: c.borderTopWidth, bc: c.borderTopColor, w: el.offsetWidth || parseFloat(c.width) }; };
+    dotEls.forEach((d) => d.classList.remove('is-on'));
+    const empty = sty(dotEls[0]);
+    dotEls.forEach((d) => d.classList.add('is-on'));
+    const full = sty(dotEls[0]);
+    document.documentElement.classList.add('high-contrast');
+    document.body.classList.add('high-contrast');
+    dotEls.forEach((d) => d.classList.remove('is-on'));
+    const emptyHc = sty(dotEls[0]);
+    document.documentElement.classList.remove('high-contrast');
+    document.body.classList.remove('high-contrast');
+    return { n: dotEls.length, empty, full, emptyHc };
+  });
+  check('dots: an empty dot is a hollow ring (transparent fill, outline), a charged dot is filled', dots.empty.bg === 'rgba(0, 0, 0, 0)' && parseFloat(dots.empty.bw) >= 2 && dots.full.bg !== 'rgba(0, 0, 0, 0)' && dots.empty.w === dots.full.w, JSON.stringify(dots));
+  check('dots: the ring outline is darker with high-contrast HUD on', dots.emptyHc.bc !== dots.empty.bc, `${dots.empty.bc} -> ${dots.emptyHc.bc}`);
+
+  // D5: normal storage shows no slip on the title.
+  await openQa(p26Page, gameUrl('qa=1&room=living-room&cutscenes=off'));
+  const normalSlip = await p26Page.evaluate(() => document.querySelector('[data-storage-slip]').hidden);
+  check('storage slip: not shown when storage works', normalSlip === true);
+} catch (err) {
+  check('prompt 26 checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (prompt-26 page)', p26Errors.length === 0, p26Errors.join(' | '));
+  await p26Page.close();
+}
+
+// D5: storage blocked: the slip shows once on the title, then hides on input.
+const blockedContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+await blockedContext.addInitScript(() => {
+  Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } });
+});
+const blockedPage = await blockedContext.newPage();
+const blockedErrors = watchErrors(blockedPage, 'prompt-26-blocked');
+try {
+  await openQa(blockedPage, gameUrl('qa=1&room=living-room&cutscenes=off'));
+  const shown = await blockedPage.evaluate(() => {
+    const el = document.querySelector('[data-storage-slip]');
+    return { hidden: el.hidden, text: el.textContent, storage: window.__spyder.progress.storageAvailable, display: getComputedStyle(el).display };
+  });
+  check('storage slip: shown on the title when storage is blocked', shown.storage === false && shown.hidden === false && shown.display !== 'none' && /not keeping anything/i.test(shown.text), JSON.stringify(shown));
+  await blockedPage.mouse.click(300, 600);
+  const afterInput = await blockedPage.evaluate(() => document.querySelector('[data-storage-slip]').hidden);
+  check('storage slip: hides on any input', afterInput === true);
+  await blockedPage.evaluate(() => window.__spyder.setup('title'));
+  const again = await blockedPage.evaluate(() => document.querySelector('[data-storage-slip]').hidden);
+  check('storage slip: shown only once', again === true);
+  // Hides by itself after about six seconds.
+  await openQa(blockedPage, gameUrl('qa=1&room=living-room&cutscenes=off'));
+  await blockedPage.waitForTimeout(6600);
+  const timed = await blockedPage.evaluate(() => document.querySelector('[data-storage-slip]').hidden);
+  check('storage slip: hides by itself after about six seconds', timed === true);
+} catch (err) {
+  check('storage slip checks completed without uncaught error', false, err.message);
+} finally {
+  check('no console errors (prompt-26 blocked-storage page)', blockedErrors.length === 0, blockedErrors.join(' | '));
+  await blockedContext.close();
+}
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 await browser.close();
